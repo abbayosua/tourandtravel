@@ -126,7 +126,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                 </select>
             </div>
             <div class="col-md-4 d-flex align-items-end gap-2">
-                <button type="submit" name="save_settings" class="btn btn-primary"><?= t('Simpan Mode') ?></button>
+                <button type="submit" name="save_settings" class="btn btn-primary btn-sm text-nowrap"><?= t('Simpan') ?></button>
                 <div class="alert py-2 px-3 mb-0 small flex-fill <?= tripayInstantEnabled() ? 'alert-success' : 'alert-secondary' ?>">
                     <?= tripayInstantEnabled() ? t('Instant AKTIF via ').e(tripayGateway()) : t('Berjalan MANUAL — semua gateway nonaktif') ?>
                 </div>

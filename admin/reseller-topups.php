@@ -103,7 +103,7 @@ require_once 'includes/admin-header.php';
             <option value="rejected" <?= $filterStatus === 'rejected' ? 'selected' : '' ?>><?= t('Rejected') ?></option>
         </select>
     </div>
-    <div class="col-md-2"><button class="btn btn-sm btn-primary"><?= t('Filter') ?></button></div>
+    <div class="col-md-2"><button class="btn btn-sm btn-primary w-100"><?= t('Filter') ?></button></div>
 </form>
 
 <?php if (empty($topups)): ?>

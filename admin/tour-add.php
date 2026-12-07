@@ -187,7 +187,7 @@ require_once 'includes/admin-header.php';
         <div class="col-md-4">
             <div class="card border-0 shadow-sm mb-3">
                 <div class="card-body">
-                    <?= i18nInputs(t('Kategori'), 'category', $formVals) ?>
+                    <?= i18nInputs(t('Kategori') . ' <span class="text-danger">*</span>', 'category', $formVals) ?>
                     <div class="mb-3">
                         <label class="form-label fw-semibold"><?= t('Harga') ?></label>
                         <div class="input-group">
@@ -196,7 +196,7 @@ require_once 'includes/admin-header.php';
                                 <option value="SGD"><?= t('S$ (SGD)') ?></option>
                                 <option value="USD">$ (USD)</option>
                             </select>
-                            <input type="number" name="price" class="form-control" min="0" required>
+                            <input type="number" name="price" class="form-control" min="0" required value="<?= e($_POST['price'] ?? '') ?>">
                         </div>
                     </div>
                     <div class="mb-3">

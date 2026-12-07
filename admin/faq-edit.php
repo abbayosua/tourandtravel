@@ -45,7 +45,7 @@ $pageTitle = $isAdd ? t('Tambah FAQ') : t('Edit FAQ');
 require_once 'includes/admin-header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="fw-bold mb-0"><?= $isAdd ? t('Tambah') : t('Edit') ?><?= t('FAQ') ?></h4>
+    <h4 class="fw-bold mb-0"><?= ($isAdd ? t('Tambah') : t('Edit')) . ' ' . t('FAQ') ?></h4>
     <a href="faq.php" class="btn btn-outline-secondary btn-sm">&larr; <?= t('Kembali') ?></a>
 </div>
 <?php if ($error): ?><div class="alert alert-danger py-2"><?=$error?></div><?php endif; ?>

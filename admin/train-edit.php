@@ -31,6 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $isActive = (int)($_POST['is_active'] ?? 1);
 
     if (!$name || !$routeFrom || !$routeTo) $error = t('Nama, asal, dan tujuan wajib diisi');
+    elseif ($routeFrom === $routeTo) $error = t('Asal dan tujuan tidak boleh sama');
+    elseif ($price <= 0) $error = t('Harga harus lebih dari 0');
+    elseif ($departureTime !== '' && $arrivalTime !== '' && $departureTime === $arrivalTime) $error = t('Jam berangkat dan tiba tidak boleh sama');
 
     if (!$error) {
         $slug = buatSlug($name);

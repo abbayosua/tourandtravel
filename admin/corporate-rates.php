@@ -92,11 +92,11 @@ require_once 'includes/admin-header.php';
                         <tr>
                             <td><?= e($c['name']) ?></td>
                             <td>
-                                <form method="POST" data-submit-once class="d-flex gap-1">
+                                <form method="POST" data-submit-once class="d-flex gap-1 flex-nowrap align-items-center">
                                     <input type="hidden" name="action" value="update_pct">
                                     <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
-                                    <input type="number" name="discount_percent" class="form-control form-control-sm" min="0" max="100" step="0.5" value="<?= (float)$c['discount_percent'] ?>">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">✓</button>
+                                    <input type="number" name="discount_percent" class="form-control form-control-sm" style="min-width:90px" min="0" max="100" step="0.5" value="<?= (float)$c['discount_percent'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">✓ <?= t('OK') ?></button>
                                 </form>
                             </td>
                             <td><span class="badge <?= $c['is_active'] ? 'bg-success' : 'bg-secondary' ?>"><?= $c['is_active'] ? t('Aktif') : t('Nonaktif') ?></span></td>

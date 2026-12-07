@@ -114,8 +114,8 @@ require_once 'includes/admin-header.php';
                         <label class="form-check-label small" for="activeCheck"><?= t('Aktif') ?></label>
                     </div>
                 </div>
-                <div class="col-md-2 d-grid">
-                    <button type="submit" class="btn btn-primary"><?= $editData ? t('Update') : t('Tambah') ?></button>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100"><?= $editData ? t('Update') : t('Tambah') ?></button>
                     <?php if ($editData): ?>
                         <a href="reseller-pricing.php" class="btn btn-outline-secondary btn-sm mt-1"><?= t('Batal') ?></a>
                     <?php endif; ?>

@@ -81,7 +81,7 @@ require_once 'includes/admin-header.php';
 <?php if ($editId >= 0 && ($editItem || $editId === 0)): ?>
 <div class="card border-0 shadow-sm mb-3">
     <div class="card-body p-3">
-        <h5 class="fw-semibold mb-3"><?= $editId > 0 ? t('Edit') : t('Tambah') ?><?= t('Kode Promo') ?></h5>
+        <h5 class="fw-semibold mb-3"><?= ($editId > 0 ? t('Edit') : t('Tambah')) . ' ' . t('Kode Promo') ?></h5>
         <form method="POST" data-submit-once class="row g-2">
             <input type="hidden" name="id" value="<?= $editId ?>">
             <div class="col-md-3">
@@ -144,7 +144,7 @@ require_once 'includes/admin-header.php';
 <tbody><?php if (empty($items)): ?><tr><td colspan="10" class="text-center text-muted py-4"><?= $q !== '' ? t('Tidak ada hasil untuk pencarian Anda.') : t('Belum ada data.') ?></td></tr><?php endif; ?><?php foreach ($items as $i): ?><tr>
 <td><?=$i['id']?></td><td><strong><?=e($i['code'])?></strong></td>
 <td><?=$i['discount_type']==='percentage'?'%':'Rp'?></td>
-<td><?=$i['discount_type']==='percentage'?$i['discount_value'].'%':formatRupiah($i['discount_value'])?></td>
+<td><?=$i['discount_type']==='percentage'?rtrim(rtrim(number_format((float)$i['discount_value'],2), '0'), '.').'%':formatRupiah($i['discount_value'])?></td>
 <td><?=$i['min_purchase']?formatRupiah($i['min_purchase']):'-'?></td>
 <td><?=$i['max_discount']?formatRupiah($i['max_discount']):'-'?></td>
 <td><?=$i['used_count']?> / <?=$i['usage_limit']??'∞'?></td>

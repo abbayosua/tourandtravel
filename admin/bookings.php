@@ -263,16 +263,23 @@ if (!$typeFilter || $typeFilter === 'ferry') {
 }
 
 usort($all, function ($a, $b) { return strtotime($b['created_at']) - strtotime($a['created_at']); });
+$allTotal = count($all);
+$perPage = 50;
+$page = max(1, (int)($_GET['page'] ?? 1));
+$maxPage = max(1, (int)ceil($allTotal / $perPage));
+if ($page > $maxPage) $page = $maxPage;
+$paged = array_slice($all, ($page - 1) * $perPage, $perPage);
+// Modal/pax map: batasi ke baris halaman ini agar query ringan
+$tourBookingIds = [];
+foreach ($paged as $r) { if (($r['btype'] ?? '') === 'tour') $tourBookingIds[] = (int)$r['id']; }
+$participantMap = getBookingParticipantsMap($tourBookingIds);
 $q = trim($_GET['q'] ?? '');
 if ($q !== '') $all = array_values(array_filter($all, fn($r) => stripos(json_encode($r), $q) !== false));
 
 $typeName = ['tour' => t('Tour'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'hotel' => t('Hotel'), 'flight' => t('Pesawat')];
 $typeBadge = ['tour' => 'primary', 'attraction' => 'info', 'transfer' => 'warning text-dark', 'train' => 'success', 'esim' => 'secondary', 'hotel' => 'danger', 'flight' => 'dark'];
 
-// Daftar peserta multi-peserta (tour)
-$tourBookingIds = [];
-foreach ($all as $r) { if (($r['btype'] ?? '') === 'tour') $tourBookingIds[] = (int)$r['id']; }
-$participantMap = getBookingParticipantsMap($tourBookingIds);
+// Daftar peserta multi-peserta (tour) — dipindah ke atas (pagination)
 
 $pageTitle = t('Kelola Booking');
 if (!function_exists('bookingStatusLabel')) { function bookingStatusLabel($st) { $m = ['pending' => t('Pending'), 'confirmed' => t('Dikonfirmasi'), 'cancelled' => t('Dibatalkan'), 'paid' => t('Dibayar'), 'refunded' => t('Refund')]; return $m[$st] ?? ucfirst((string)$st); } }
@@ -334,7 +341,7 @@ require_once 'includes/admin-header.php';
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($all as $b): ?>
+                    <?php foreach ($paged as $b): ?>
                     <?php $btype = $b['btype']; ?>
                     <tr>
                         <td><?= $b['id'] ?></td>
@@ -382,8 +389,9 @@ require_once 'includes/admin-header.php';
                         </td>
                         <td class="table-action">
                             <div class="dropdown">
-                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><?= t('Ubah Status') ?></button>
-                                <ul class="dropdown-menu">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-display="static"><?= t('Ubah Status') ?></button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><h6 class="dropdown-header"><?= t('Status booking') ?></h6></li>
                                     <li><a class="dropdown-item" href="bookings.php?update_status=<?= $b['id'] ?>&status=pending&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><?= t('Pending') ?></a></li>
                                     <li><a class="dropdown-item text-success" href="bookings.php?update_status=<?= $b['id'] ?>&status=confirmed&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><?= t('Confirmed') ?></a></li>
                                     <li><a class="dropdown-item text-primary" href="bookings.php?update_status=<?= $b['id'] ?>&status=paid&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)" data-testid="mark-paid"><?= t('Paid') ?></a></li>
@@ -391,6 +399,7 @@ require_once 'includes/admin-header.php';
                                     <li><a class="dropdown-item text-danger" href="bookings.php?update_status=<?= $b['id'] ?>&status=cancelled&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><?= t('Cancelled') ?></a></li>
                                     <?php if ($btype === 'tour' && ($b['refund_status'] ?? 'none') === 'requested'): ?>
                                     <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header"><?= t('Pengajuan refund') ?></h6></li>
                                     <li><a class="dropdown-item text-success fw-bold" href="bookings.php?refund_action=approve&id=<?= $b['id'] ?>&type=tour" data-testid="refund-approve-<?= $b['id'] ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Setujui refund booking ini? Dana akan dikredit ke TravelPoints user.')), ENT_QUOTES) ?>)"><i class="bi bi-check-circle"></i> <?= t('Setujui Refund') ?></a></li>
                                     <li><a class="dropdown-item text-danger" href="bookings.php?refund_action=reject&id=<?= $b['id'] ?>&type=tour" data-testid="refund-reject-<?= $b['id'] ?>" onclick="return confirm('<?= t('Tolak pengajuan refund ini?') ?>')"><i class="bi bi-x-circle"></i> <?= t('Tolak Refund') ?></a></li>
                                     <?php endif; ?>
@@ -415,18 +424,25 @@ require_once 'includes/admin-header.php';
                         </td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (empty($all)): ?>
+                    <?php if (empty($paged)): ?>
                     <tr><td colspan="12" class="text-center py-4 text-muted"><?= $q !== '' ? t('Tidak ada hasil untuk pencarian Anda.') : t('Belum ada booking') ?></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
+            <?php if ($maxPage > 1): $qsBase = $_GET; unset($qsBase['page']); $qs = http_build_query($qsBase); $qs = $qs !== '' ? $qs . '&' : ''; ?>
+            <nav class="p-2"><ul class="pagination pagination-sm mb-0 justify-content-center">
+                <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>"><a class="page-link" href="?<?= $qs ?>page=<?= max(1, $page - 1) ?>">&laquo;</a></li>
+                <li class="page-item disabled"><span class="page-link"><?= $page ?> / <?= $maxPage ?> · <?= number_format($allTotal) ?> <?= t('booking') ?></span></li>
+                <li class="page-item <?= $page >= $maxPage ? 'disabled' : '' ?>"><a class="page-link" href="?<?= $qs ?>page=<?= min($maxPage, $page + 1) ?>">&raquo;</a></li>
+            </ul></nav>
+            <?php endif; ?>
         </div>
     </div>
 </div>
 
 
 <?php // Modal pax di luar <table> agar position:fixed bekerja benar ?>
-<?php foreach ($all as $b): $btype = $b['btype']; ?>
+<?php foreach ($paged as $b): $btype = $b['btype']; ?>
 <?php if ($btype === 'tour' && !empty($participantMap[$b['id']])): ?>
                             <div class="modal fade" id="paxModal<?= $b['id'] ?>" tabindex="-1">
                               <div class="modal-dialog modal-lg modal-dialog-scrollable">

@@ -153,11 +153,11 @@ $fGrants = $formError !== '' ? array_values((array)($_POST['grants'] ?? [])) : $
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold"><?= t('Username') ?></label>
-                    <input type="text" name="username" class="form-control" value="<?= e($fUsername) ?>" required maxlength="50">
+                    <input type="text" name="username" class="form-control" value="<?= e($fUsername) ?>" required maxlength="50" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold"><?= t('Password') ?></label>
-                    <input type="password" name="password" class="form-control" minlength="6" <?= $action === 'create' ? 'required' : '' ?> placeholder="<?= $action === 'edit' ? e(t('Biarkan kosong jika tidak diubah')) : '' ?>">
+                    <input type="password" name="password" class="form-control" minlength="6" autocomplete="new-password" <?= $action === 'create' ? 'required' : '' ?> placeholder="<?= $action === 'edit' ? e(t('Biarkan kosong jika tidak diubah')) : '' ?>">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold"><?= t('Peran') ?></label>

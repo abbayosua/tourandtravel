@@ -60,7 +60,7 @@ require_once 'includes/admin-header.php';
             <h6 class="fw-semibold"><?= t('Status') ?></h6>
             <?php if ($tawkPropertyId): ?>
                 <span class="badge bg-success" data-testid="tawk-status-on"><?= t('Aktif') ?></span>
-                <p class="small text-muted mt-2 mb-0">https://embed.tawk.to/<?= e($tawkPropertyId) ?>/<?= e($tawkWidgetId) ?></p>
+                <p class="small text-muted mt-2 mb-0"><?= t('Aktif bila Property ID 24 hex valid — contoh dummy berurutan tidak lolos validasi.') ?></p>
             <?php else: ?>
                 <span class="badge bg-secondary" data-testid="tawk-status-off"><?= t('Nonaktif') ?></span>
                 <p class="small text-muted mt-2 mb-0"><?= t('Widget tidak dirender sampai Property ID diisi.') ?></p>

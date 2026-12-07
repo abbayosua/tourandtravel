@@ -107,10 +107,10 @@ require_once __DIR__ . '/includes/admin-header.php';
                         <td><?= (int)$r['id'] ?></td>
                         <td class="small"><?= e($r['to_email']) ?></td>
                         <td class="small"><?= e($r['subject']) ?></td>
-                        <td><span class="badge bg-light text-dark border"><?= e($r['event'] ?? '-') ?></span></td>
+                        <td><span class="badge bg-light text-dark border" title="<?= e($r['event'] ?? '-') ?>"><?= e(str_replace('_', '-', (string)($r['event'] ?? '-'))) ?></span></td>
                         <td><small><?= e($r['driver']) ?></small></td>
                         <td>
-                            <span class="badge <?= $r['status'] === 'sent' ? 'bg-success' : 'bg-danger' ?>"><?= ucfirst(t($r['status'])) ?></span>
+                            <span class="badge <?= $r['status'] === 'sent' ? 'bg-success' : 'bg-danger' ?>" title="<?= t('Tercatat di log; terkirim hanya bila driver API') ?>"><?= ucfirst(t($r['status'])) ?></span>
                             <?php if ($r['error']): ?><div class="text-danger" style="font-size:10px; max-width:180px;"><?= e($r['error']) ?></div><?php endif; ?>
                         </td>
                         <td><small class="text-muted"><?= date('d/m H:i', strtotime($r['created_at'])) ?></small></td>
