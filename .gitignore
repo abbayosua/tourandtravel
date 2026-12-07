@@ -8,6 +8,7 @@ node_modules/
 test-results/
 scripts/out/social-proof-cache.json
 .env
+.server.env
 android-app/build/
 android-app/app/build/
 android-app/.gradle/

@@ -1,8 +1,9 @@
 <?php
 // Muat .env lokal bila ada (tanpa dependensi composer). Env server tetap menang bila sudah diset.
+// .server.env = kredensial khusus server deploy (gitignored), dimuat setelah .env.
 (function () {
-    $f = __DIR__ . '/../.env';
-    if (!is_readable($f)) return;
+    foreach ([__DIR__ . '/../.env', __DIR__ . '/../.server.env'] as $f) {
+    if (!is_readable($f)) continue;
     foreach (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
         $line = trim($line);
         if ($line === '' || $line[0] === '#') continue;
@@ -10,9 +11,10 @@
         if ($pos === false) continue;
         $k = trim(substr($line, 0, $pos));
         $v = trim(substr($line, $pos + 1));
-        if ($k === '' || getenv($k) !== false) continue;
+        if ($k === '') continue;
         putenv($k . '=' . $v);
         $_ENV[$k] = $v;
+    }
     }
 })();
 
