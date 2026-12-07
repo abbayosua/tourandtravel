@@ -20,18 +20,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
     setSetting('payment_gateway', $gateway);
     $env = ($_POST['midtrans_env'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox';
     setSetting('midtrans_env', $env);
-    setSetting('midtrans_server_key', trim($_POST['midtrans_server_key'] ?? ''));
-    setSetting('midtrans_client_key', trim($_POST['midtrans_client_key'] ?? ''));
+    // Secret: hanya timpa bila diisi (hindari kosong tak sengaja + tak tampil plaintext di value)
+    if (trim((string)($_POST['midtrans_server_key'] ?? '')) !== '') setSetting('midtrans_server_key', trim((string)$_POST['midtrans_server_key']));
+    if (trim((string)($_POST['midtrans_client_key'] ?? '')) !== '') setSetting('midtrans_client_key', trim((string)$_POST['midtrans_client_key']));
     $tripayEnv = ($_POST['tripay_env'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox';
     setSetting('tripay_env', $tripayEnv);
-    setSetting('tripay_api_key', trim($_POST['tripay_api_key'] ?? ''));
-    setSetting('tripay_private_key', trim($_POST['tripay_private_key'] ?? ''));
+    if (trim((string)($_POST['tripay_api_key'] ?? '')) !== '') setSetting('tripay_api_key', trim((string)$_POST['tripay_api_key']));
+    if (trim((string)($_POST['tripay_private_key'] ?? '')) !== '') setSetting('tripay_private_key', trim((string)$_POST['tripay_private_key']));
     setSetting('tripay_merchant_code', trim($_POST['tripay_merchant_code'] ?? ''));
     $sgEnv = ($_POST['singapay_env'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox';
     setSetting('singapay_env', $sgEnv);
-    setSetting('singapay_client_id', trim($_POST['singapay_client_id'] ?? ''));
-    setSetting('singapay_client_secret', trim($_POST['singapay_client_secret'] ?? ''));
-    setSetting('singapay_api_key', trim($_POST['singapay_api_key'] ?? ''));
+    if (trim((string)($_POST['singapay_client_id'] ?? '')) !== '') setSetting('singapay_client_id', trim((string)$_POST['singapay_client_id']));
+    if (trim((string)($_POST['singapay_client_secret'] ?? '')) !== '') setSetting('singapay_client_secret', trim((string)$_POST['singapay_client_secret']));
+    if (trim((string)($_POST['singapay_api_key'] ?? '')) !== '') setSetting('singapay_api_key', trim((string)$_POST['singapay_api_key']));
     setSetting('singapay_account_id', trim($_POST['singapay_account_id'] ?? ''));
     $xndEnv = ($_POST['xendit_env'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox';
     setSetting('xendit_env', $xndEnv);
@@ -175,11 +176,11 @@ require_once __DIR__ . '/includes/admin-header.php';
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-semibold"><?= t('Server Key') ?></label>
-                <input type="text" name="midtrans_server_key" class="form-control" value="<?= e(getSetting('midtrans_server_key')) ?>">
+                <input type="password" name="midtrans_server_key" class="form-control" value="" autocomplete="new-password" placeholder="<?= getSetting('midtrans_server_key') !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : '' ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-semibold"><?= t('Client Key') ?></label>
-                <input type="text" name="midtrans_client_key" class="form-control" value="<?= e(getSetting('midtrans_client_key')) ?>">
+                <input type="password" name="midtrans_client_key" class="form-control" value="" autocomplete="new-password" placeholder="<?= getSetting('midtrans_client_key') !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : '' ?>">
             </div>
             <div class="col-md-1 d-flex align-items-end">
                 <div class="form-check form-switch">
@@ -199,11 +200,11 @@ require_once __DIR__ . '/includes/admin-header.php';
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-semibold"><?= t('API Key') ?></label>
-                <input type="text" name="tripay_api_key" class="form-control" data-testid="tripay-api-key" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" value="<?= e(getSetting('tripay_api_key')) ?>">
+                <input type="password" name="tripay_api_key" class="form-control" data-testid="tripay-api-key" autocomplete="new-password" value="" placeholder="<?= getSetting('tripay_api_key') !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : '' ?>">
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-semibold"><?= t('Private Key') ?></label>
-                <input type="password" name="tripay_private_key" class="form-control" data-testid="tripay-private-key" autocomplete="new-password" value="<?= e(getSetting('tripay_private_key')) ?>">
+                <input type="password" name="tripay_private_key" class="form-control" data-testid="tripay-private-key" autocomplete="new-password" value="" placeholder="<?= getSetting('tripay_private_key') !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : '' ?>">
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-semibold"><?= t('Merchant Code') ?></label>
@@ -221,15 +222,15 @@ require_once __DIR__ . '/includes/admin-header.php';
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-semibold"><?= t('Client ID') ?></label>
-                <input type="text" name="singapay_client_id" class="form-control" data-testid="singapay-client-id" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" value="<?= e(getSetting('singapay_client_id')) ?>">
+                <input type="password" name="singapay_client_id" class="form-control" data-testid="singapay-client-id" autocomplete="new-password" value="" placeholder="<?= getSetting('singapay_client_id') !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : '' ?>">
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-semibold"><?= t('Client Secret') ?></label>
-                <input type="password" name="singapay_client_secret" class="form-control" data-testid="singapay-client-secret" autocomplete="new-password" value="<?= e(getSetting('singapay_client_secret')) ?>">
+                <input type="password" name="singapay_client_secret" class="form-control" data-testid="singapay-client-secret" autocomplete="new-password" value="" placeholder="<?= getSetting('singapay_client_secret') !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : '' ?>">
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-semibold"><?= t('API Key') ?></label>
-                <input type="text" name="singapay_api_key" class="form-control" data-testid="singapay-api-key" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" value="<?= e(getSetting('singapay_api_key')) ?>">
+                <input type="password" name="singapay_api_key" class="form-control" data-testid="singapay-api-key" autocomplete="new-password" value="" placeholder="<?= getSetting('singapay_api_key') !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : '' ?>">
             </div>
             <div class="col-md-2">
                 <label class="form-label small fw-semibold"><?= t('Account ID') ?></label>

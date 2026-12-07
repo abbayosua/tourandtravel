@@ -37,8 +37,8 @@ $totalPending = $agg['pending'];
 $totalConfirmed = $agg['success'];
 $totalRevenue = $agg['revenue'];
 $netProfit = $totalRevenue - $agg['cogs'] - $totalExpenses;
-$aov = $totalConfirmed > 0 ? $totalRevenue / $totalConfirmed : 0.0;
-$convBase = $totalConfirmed + $agg['cancelled'];
+$aov = $totalBookings > 0 ? $totalRevenue / $totalBookings : 0.0;
+$convBase = $totalBookings;
 $conversionRate = $convBase > 0 ? round($totalConfirmed / $convBase * 100, 1) : 0.0;
 
 // Booking terbaru (union ternormalisasi)
@@ -91,13 +91,13 @@ require_once 'includes/admin-header.php';
     <?php
     $kpiCards = [
         [t('Tour Aktif'), number_format($totalTours), 'bi-map', 'primary', t('Aktif')],
-        [t('Total Booking'), number_format($totalBookings), 'bi-ticket-perforated', 'info', t('Semua status')],
+        [t('Total Booking'), number_format($totalBookings), 'bi-ticket-perforated', 'info', t('Semua status, 8 vertikal')],
         [t('Pending'), number_format($totalPending), 'bi-hourglass-split', 'warning', t('Menunggu')],
-        [t('Confirmed'), number_format($totalConfirmed), 'bi-check-circle', 'success', t('Terkonfirmasi')],
-        [t('Revenue'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', t('Pendapatan')],
+        [t('Confirmed'), number_format($totalConfirmed), 'bi-check-circle', 'success', t('Confirmed+Paid, 8 vertikal')],
+        [t('Revenue'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', t('Confirmed+Paid, 8 vertikal')],
         [t('Net Profit'), formatRupiah($netProfit), 'bi-graph-up-arrow', $netProfit >= 0 ? 'success' : 'danger', t('Laba bersih')],
-        [t('Avg Order Value'), formatRupiah($aov), 'bi-receipt', 'info', t('Rata-rata per transaksi')],
-        [t('Conversion Rate'), $conversionRate . '%', 'bi-percent', 'warning', t('Tingkat konversi')],
+        [t('Avg Order Value'), formatRupiah($aov), 'bi-receipt', 'info', t('Revenue / total transaksi')],
+        [t('Conversion Rate'), $conversionRate . '%', 'bi-percent', 'warning', t('Confirmed+Paid / total booking')],
     ];
     $valueClass = ['Revenue', 'Net Profit', 'Avg Order Value'];
     foreach ($kpiCards as [$label, $val, $icon, $color, $foot]):

@@ -166,7 +166,7 @@ require_once 'includes/admin-header.php';
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-semibold"><?= t('Token Akun WUZAPI') ?></label>
-                            <input type="text" name="token" class="form-control" value="<?= e($wa_settings['token']) ?>" placeholder="abbayosua">
+                            <input type="password" name="token" class="form-control" value="" autocomplete="new-password" placeholder="<?= $wa_settings['token'] !== '' ? '•••••••• (' . t('terisi, kosongkan bila tidak diubah') . ')' : 'abbayosua' ?>">
                             <div class="form-text"><?= t('Token akun pengirim WA. Kosongkan jika tidak diubah.') ?></div>
                         </div>
                         <div class="mb-3">
@@ -235,8 +235,10 @@ function loadStatus() {
     const el = document.getElementById('connectionStatus');
     el.innerHTML = '<div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary me-2"></div><span class="text-muted small"><?= t('Memuat status...') ?></span></div>';
 
-    fetch(WA_AJAX + '?action=status')
-        .then(r => r.json())
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    fetch(WA_AJAX + '?action=status', { signal: ctrl.signal })
+        .then(r => { clearTimeout(timer); return r.json(); })
         .then(data => {
             if (data.success && data.data) {
                 const s = data.data;
@@ -274,7 +276,8 @@ function loadStatus() {
             }
         })
         .catch(e => {
-                el.innerHTML = `<div class="alert alert-danger py-2 mb-0"><?= t('Error: ') ?>${e.message}</div>`;
+                const msg = e.name === 'AbortError' ? '<?= t('Timeout: server WA tidak menjawab dalam 15 detik. Cek URL server lalu Refresh.') ?>' : ('<?= t('Error: ') ?>' + e.message);
+                el.innerHTML = `<div class="alert alert-danger py-2 mb-0">${msg}</div>`;
         });
 }
 

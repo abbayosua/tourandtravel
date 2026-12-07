@@ -10,7 +10,7 @@ requireAdminPage();
 if (isset($_GET['action']) && $_GET['action'] === 'check') {
     require_once '../includes/price-alert-checker.php';
     $result = checkPriceAlerts();
-    header('Location: price-alerts.php?msg=checked&n=' . $result['notified']);
+    header('Location: price-alerts.php?msg=checked&n=' . $result['notified'] . '&c=' . $result['checked']);
     exit;
 }
 
@@ -30,7 +30,7 @@ require_once 'includes/admin-header.php';
 <?php if (isset($_GET['msg'])): ?>
     <div class="alert alert-success py-2">
         <?php if ($_GET['msg'] === 'checked'): ?>
-            <?= t('Pengecekan selesai') ?> — <?= (int)($_GET['n'] ?? 0) ?> <?= t('alert dinotifikasi') ?>
+            <?= t('Pengecekan selesai') ?> — <?= (int)($_GET['c'] ?? 0) ?> <?= t('alert dicek') ?>, <?= (int)($_GET['n'] ?? 0) ?> <?= t('alert dinotifikasi') ?>
         <?php else: ?>
             <?= t('Berhasil dihapus') ?>
         <?php endif; ?>

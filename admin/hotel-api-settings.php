@@ -102,7 +102,7 @@ require_once 'includes/admin-header.php';
                 </div>
                 <div class="mb-3">
                     <label class="form-label"><?= t('NusaTrip rkey (lama/opsional)') ?></label>
-                    <textarea name="nusatrip_rkey" class="form-control" rows="3" placeholder="<?= t('opsional, legacy scraping') ?>" data-testid="nusatrip-rkey"><?= e($rkey) ?></textarea>
+                    <input type="password" name="nusatrip_rkey" class="form-control" autocomplete="new-password" value="" data-testid="nusatrip-rkey" placeholder="<?= $rkey !== '' ? '•••••••• ('.t('terisi, kosongkan bila tidak diubah').')' : t('opsional, legacy scraping') ?>">
                     <div class="form-text">
                         <?= t('Native API aktif tanpa rkey. rkey lama hanya untuk fallback scraping bila diperlukan.') ?>
                     </div>
@@ -153,6 +153,7 @@ require_once 'includes/admin-header.php';
             <h6 class="fw-semibold"><?= t('Status') ?></h6>
             <?php if ($liveEnabled): ?>
                 <span class="badge bg-success" data-testid="hotel-live-status-on"><?= t('Aktif') ?></span>
+                <p class="small text-warning mt-2 mb-0"><i class="bi bi-exclamation-triangle me-1"></i><?= t('Aktif = pengaturan menyala, bukan jaminan live OK. Klik Uji di kiri untuk verifikasi.') ?></p>
             <?php else: ?>
                 <span class="badge bg-secondary" data-testid="hotel-live-status-off"><?= t('Nonaktif') ?></span>
             <?php endif; ?>

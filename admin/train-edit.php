@@ -41,8 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st->execute([$name, $slug, $routeFrom, $routeTo, $depTime, $arrTime, $duration, $price, $class, $isActive]);
             header('Location: trains.php?msg=added'); exit;
         } else {
+            $oldPrice = (float)($item['price'] ?? 0);
             $st = db()->prepare("UPDATE trains SET name=?, name_en=?, slug=?, route_from=?, route_to=?, departure_time=?, arrival_time=?, duration=?, price=?, class=?, is_active=? WHERE id=?");
             $st->execute([$name, $nameEn, $slug, $routeFrom, $routeTo, $depTime, $arrTime, $duration, $price, $class, $isActive, $id]);
+            if (abs($oldPrice - $price) > 0.005) {
+                try { db()->prepare("INSERT INTO train_price_history (train_id, old_price, new_price, admin_id) VALUES (?, ?, ?, ?)")->execute([$id, $oldPrice, $price, (int)($_SESSION['admin_id'] ?? 0)]); } catch (Throwable $e) {}
+            }
             header('Location: trains.php?msg=updated'); exit;
         }
     }
@@ -72,6 +76,12 @@ require_once 'includes/admin-header.php';
     <div class="mb-3"><label class="form-label"><?= t('Keberangkatan') ?></label><input name="departure_time" type="time" class="form-control" value="<?=e($item['departure_time']??'')?>" required></div>
     <div class="mb-3"><label class="form-label"><?= t('Tiba') ?></label><input name="arrival_time" type="time" class="form-control" value="<?=e($item['arrival_time']??'')?>" required></div>
     <div class="mb-3"><label class="form-label"><?= t('Harga (Rp)') ?></label><input name="price" type="number" class="form-control" value="<?=$item['price']??0?>" required></div>
+    <?php if (!$isAdd): $hist = [];
+    try { $hs = db()->prepare("SELECT old_price, new_price, created_at FROM train_price_history WHERE train_id = ? ORDER BY id DESC LIMIT 5"); $hs->execute([$id]); $hist = $hs->fetchAll(); } catch (Throwable $e) {}
+    if ($hist): ?>
+    <div class="mb-3"><label class="form-label small text-muted"><?= t('Riwayat harga (5 terakhir)') ?></label>
+    <ul class="small mb-0"><?php foreach ($hist as $h): ?><li><?= formatRupiah((float)$h['old_price']) ?> → <?= formatRupiah((float)$h['new_price']) ?> <span class="text-muted">(<?= e($h['created_at']) ?>)</span></li><?php endforeach; ?></ul></div>
+    <?php endif; endif; ?>
     <div class="mb-3"><label class="form-label"><?= t('Kelas') ?></label><input name="class" class="form-control" value="<?=e($item['class']??'')?>" placeholder="<?= t('Eksekutif, Bisnis, ...') ?>"></div>
     <div class="mb-3">
         <label class="form-label"><?= t('Status') ?></label>

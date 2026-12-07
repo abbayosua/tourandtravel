@@ -214,8 +214,8 @@ require_once 'includes/admin-header.php';
                         <input type="number" name="max_participants" class="form-control" min="1" value="20">
                     </div>
                     <div class="mb-3 form-check">
-                        <input type="checkbox" name="is_active" class="form-check-input" id="isActive" checked>
-                        <label class="form-check-label" for="isActive"><?= t('Aktif') ?></label>
+                        <input type="checkbox" name="is_active" class="form-check-input" id="isActive">
+                        <label class="form-check-label" for="isActive"><?= t('Aktif (tampilkan di halaman publik)') ?></label>
                     </div>
                 </div>
             </div>
