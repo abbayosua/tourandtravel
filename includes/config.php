@@ -22,20 +22,31 @@ define('DB_NAME', getenv('DB_NAME') ?: 'tourandtravel');
 define('DB_USER', getenv('DB_USER') ?: 'root');
 define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
 
-// URL website — auto-detect localhost
-if (getenv('BASE_URL')) {
-    define('BASE_URL', getenv('BASE_URL'));
-} elseif (($_SERVER['HTTP_HOST'] ?? '') === 'localhost' || str_starts_with($_SERVER['HTTP_HOST'] ?? '', '127.')) {
-    // Detect subdirectory from SCRIPT_NAME (e.g. /tourandtravel/index.php → /tourandtravel)
-    // Potong segmen '/admin' beserta apapun di bawahnya agar BASE tetap root aplikasi
-    // walau dipanggil dari admin/* (mis. admin/ajax/tour-translate-ai.php)
-    $scriptDir = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
-    if (preg_match('#^(.*)/admin(/|$)#', $scriptDir, $m)) {
-        $scriptDir = $m[1];
-    }
-    define('BASE_URL', 'http://localhost' . $scriptDir);
+// URL website — auto-detect dari host (localhost, royal, utama).
+// Env BASE_URL hanya dipakai bila host BUKAN localhost/127 (server prod).
+// Ini mencegah env global mesin dev membocorkan URL produksi ke localhost.
+$cfgHost = $_SERVER['HTTP_HOST'] ?? '';
+$cfgIsLocal = ($cfgHost === 'localhost' || str_starts_with($cfgHost, '127.'));
+$cfgEnvBase = getenv('BASE_URL');
+if ($cfgEnvBase && !$cfgIsLocal) {
+    define('BASE_URL', $cfgEnvBase);
 } else {
-    define('BASE_URL', 'https://tourandtravel.web.id');
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    if ($host === 'localhost' || str_starts_with($host, '127.')) {
+        // Detect subdirectory from SCRIPT_NAME (e.g. /tourandtravel/index.php → /tourandtravel)
+        // Potong segmen '/admin' beserta apapun di bawahnya agar BASE tetap root aplikasi
+        // walau dipanggil dari admin/* (mis. admin/ajax/tour-translate-ai.php)
+        $scriptDir = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+        if (preg_match('#^(.*)/admin(/|$)#', $scriptDir, $m)) {
+            $scriptDir = $m[1];
+        }
+        define('BASE_URL', 'http://localhost' . $scriptDir);
+    } elseif ($host !== '') {
+        define('BASE_URL', $scheme . '://' . $host);
+    } else {
+        define('BASE_URL', 'https://tourandtravel.web.id');
+    }
 }
 define('SITE_NAME', 'TourAndTravel');
 

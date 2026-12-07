@@ -64,7 +64,7 @@ require_once 'includes/admin-header.php';
                 <?php foreach ($langs as $i => $lg): ?>
                 <li class="nav-item">
                     <button class="nav-link <?= $i === 0 ? 'active' : '' ?>" data-bs-toggle="tab" data-bs-target="#tab-<?= $lg ?>" type="button">
-                        <?= $$lg === 'id' ? t('Indonesia') : ($lg === 'en' ? t('English') : '中文') ?>
+                        <?= $lg === 'id' ? t('Indonesia') : ($lg === 'en' ? t('English') : '中文') ?>
                         <?php if ($lg !== 'id'): ?><span class="text-muted small">(<?= t('opsional') ?>)</span><?php endif; ?>
                     </button>
                 </li>

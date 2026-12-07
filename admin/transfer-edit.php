@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$error) {
         $slug = buatSlug($name);
         if ($isAdd) {
-            $st = db()->prepare("INSERT INTO transfers (name, slug, from_city, to_city, from_type, to_type, price, vehicle_type, max_passengers, description, instant_confirmation, free_cancellation, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $st = db()->prepare("INSERT INTO transfers (name, name_en, slug, from_city, to_city, from_type, to_type, price, vehicle_type, max_passengers, description, instant_confirmation, free_cancellation, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
             $st->execute([$name, $nameEn, $slug, $fromCity, $toCity, $fromType, $toType, $price, $vehicleType, $maxPassengers, $desc, $instantConf, $freeCancel, $isActive]);
             header('Location: transfers.php?msg=added'); exit;
         } else {
