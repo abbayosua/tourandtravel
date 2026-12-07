@@ -367,67 +367,6 @@ require_once 'includes/admin-header.php';
                             <button type="button" class="btn btn-sm btn-outline-secondary d-block mt-1" data-bs-toggle="modal" data-bs-target="#paxModal<?= $b['id'] ?>" data-testid="pax-view-<?= $b['id'] ?>"><i class="bi bi-people"></i> <?= t('Peserta') ?> (<?= count($participantMap[$b['id']]) ?>)</button>
                             <?php endif; ?>
                         </td>
-                    </tr>
-                    <?php endforeach; ?>
-                    <?php if (empty($all)): ?>
-                    <tr><td colspan="12" class="text-center py-4 text-muted"><?= $q !== '' ? t('Tidak ada hasil untuk pencarian Anda.') : t('Belum ada booking') ?></td></tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-
-<?php // Modal admin dipindah ke luar <table> agar position:fixed bekerja benar ?>
-<?php foreach ($all as $b): $btype = $b['btype']; ?>
-                            <?php if ($btype === 'tour' && !empty($participantMap[$b['id']])): ?>
-                            <div class="modal fade" id="paxModal<?= $b['id'] ?>" tabindex="-1">
-                              <div class="modal-dialog modal-lg modal-dialog-scrollable">
-                                <div class="modal-content">
-                                  <div class="modal-header py-2"><h6 class="modal-title"><?= t('Data Peserta') ?> — <?= e($b['booking_code'] ?? '') ?></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-                                  <form method="POST" data-submit-once>
-                                    <input type="hidden" name="pax_update" value="1">
-                                    <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">
-                                    <div class="modal-body">
-                                      <div class="d-flex flex-column gap-2">
-                                        <?php foreach ($participantMap[$b['id']] as $pi => $p): ?>
-                                        <div class="border rounded p-2">
-                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="badge bg-light text-dark">#<?= $pi + 1 ?></span>
-                                            <div class="d-flex gap-1 align-items-center">
-                                              <?php if ($p['passport_photo']): ?><button type="button" class="btn btn-sm btn-outline-primary" data-passport="../uploads/passports/<?= e($p['passport_photo']) ?>"><?= t('Foto') ?></button><?php else: ?><span class="text-muted small"><?= t('Tanpa paspor') ?></span><?php endif; ?>
-                                              <a href="bookings.php?delete_pax=<?= (int)$p['id'] ?>&booking=<?= (int)$b['id'] ?>" class="btn btn-sm btn-outline-danger" data-testid="pax-del-<?= (int)$p['id'] ?>" onclick="return confirm('<?= t('Hapus peserta ini?') ?>')"><i class="bi bi-trash"></i></a>
-                                            </div>
-                                          </div>
-                                          <input type="text" name="pax_name[<?= (int)$p['id'] ?>]" class="form-control form-control-sm" value="<?= e($p['full_name']) ?>" placeholder="<?= t('Nama lengkap sesuai paspor') ?>" data-testid="pax-name-<?= (int)$p['id'] ?>">
-                                        </div>
-                                        <?php endforeach; ?>
-                                      </div>
-                                    </div>
-                                    <div class="modal-footer py-2 justify-content-end">
-                                      <button type="submit" class="btn btn-primary btn-sm" data-testid="pax-save-<?= (int)$b['id'] ?>"><?= t('Simpan Nama') ?></button>
-                                    </div>
-                                  </form>
-                                  <form method="POST" data-submit-once enctype="multipart/form-data" class="border-top p-2">
-                                    <input type="hidden" name="pax_add" value="1">
-                                    <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">
-                                    <div class="d-flex gap-2 align-items-end flex-wrap">
-                                      <div class="flex-grow-1">
-                                        <label class="form-label small mb-1"><?= t('Tambah peserta') ?></label>
-                                        <input type="text" name="new_pax_name" class="form-control form-control-sm" placeholder="<?= t('Nama lengkap sesuai paspor') ?>" data-testid="pax-new-name-<?= (int)$b['id'] ?>">
-                                      </div>
-                                      <div class="flex-grow-1">
-                                        <input type="file" name="new_pax_file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
-                                      </div>
-                                      <button type="submit" class="btn btn-outline-primary btn-sm" data-testid="pax-add-<?= (int)$b['id'] ?>"><i class="bi bi-plus-lg"></i></button>
-                                    </div>
-                                  </form>
-                                </div>
-                              </div>
-                            </div>
-                            <?php endif; ?>
-                        </td>
                         <td>
                             <span class="badge bg-<?= in_array($b['status'], ['confirmed', 'paid'], true) ? 'success' : ($b['status'] === 'pending' ? 'warning text-dark' : ($b['status'] === 'refunded' ? 'info' : 'danger')) ?>">
                                 <?= e(bookingStatusLabel($b['status'])) ?>
@@ -473,6 +412,67 @@ require_once 'includes/admin-header.php';
                                 </div>
                               </div>
                             </div>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($all)): ?>
+                    <tr><td colspan="12" class="text-center py-4 text-muted"><?= $q !== '' ? t('Tidak ada hasil untuk pencarian Anda.') : t('Belum ada booking') ?></td></tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<?php // Modal pax di luar <table> agar position:fixed bekerja benar ?>
+<?php foreach ($all as $b): $btype = $b['btype']; ?>
+<?php if ($btype === 'tour' && !empty($participantMap[$b['id']])): ?>
+                            <div class="modal fade" id="paxModal<?= $b['id'] ?>" tabindex="-1">
+                              <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                                <div class="modal-content">
+                                  <div class="modal-header py-2"><h6 class="modal-title"><?= t('Data Peserta') ?> — <?= e($b['booking_code'] ?? '') ?></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                                  <form method="POST" data-submit-once>
+                                    <input type="hidden" name="pax_update" value="1">
+                                    <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">
+                                    <div class="modal-body">
+                                      <div class="d-flex flex-column gap-2">
+                                        <?php foreach ($participantMap[$b['id']] as $pi => $p): ?>
+                                        <div class="border rounded p-2">
+                                          <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="badge bg-light text-dark">#<?= $pi + 1 ?></span>
+                                            <div class="d-flex gap-1 align-items-center">
+                                              <?php if ($p['passport_photo']): ?><button type="button" class="btn btn-sm btn-outline-primary" data-passport="../uploads/passports/<?= e($p['passport_photo']) ?>"><?= t('Foto') ?></button><?php else: ?><span class="text-muted small"><?= t('Tanpa paspor') ?></span><?php endif; ?>
+                                              <a href="bookings.php?delete_pax=<?= (int)$p['id'] ?>&booking=<?= (int)$b['id'] ?>" class="btn btn-sm btn-outline-danger" data-testid="pax-del-<?= (int)$p['id'] ?>" onclick="return confirm('<?= t('Hapus peserta ini?') ?>')"><i class="bi bi-trash"></i></a>
+                                            </div>
+                                          </div>
+                                          <input type="text" name="pax_name[<?= (int)$p['id'] ?>]" class="form-control form-control-sm" value="<?= e($p['full_name']) ?>" placeholder="<?= t('Nama lengkap sesuai paspor') ?>" data-testid="pax-name-<?= (int)$p['id'] ?>">
+                                        </div>
+                                        <?php endforeach; ?>
+                                      </div>
+                                    </div>
+                                    <div class="modal-footer py-2 justify-content-end">
+                                      <button type="submit" class="btn btn-primary btn-sm" data-testid="pax-save-<?= (int)$b['id'] ?>"><?= t('Simpan Nama') ?></button>
+                                    </div>
+                                  </form>
+                                  <form method="POST" data-submit-once enctype="multipart/form-data" class="border-top p-2">
+                                    <input type="hidden" name="pax_add" value="1">
+                                    <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">
+                                    <div class="d-flex gap-2 align-items-end flex-wrap">
+                                      <div class="flex-grow-1">
+                                        <label class="form-label small mb-1"><?= t('Tambah peserta') ?></label>
+                                        <input type="text" name="new_pax_name" class="form-control form-control-sm" placeholder="<?= t('Nama lengkap sesuai paspor') ?>" data-testid="pax-new-name-<?= (int)$b['id'] ?>">
+                                      </div>
+                                      <div class="flex-grow-1">
+                                        <input type="file" name="new_pax_file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                                      </div>
+                                      <button type="submit" class="btn btn-outline-primary btn-sm" data-testid="pax-add-<?= (int)$b['id'] ?>"><i class="bi bi-plus-lg"></i></button>
+                                    </div>
+                                  </form>
+                                </div>
+                              </div>
+                            </div>
+<?php endif; ?>
 <?php endforeach; ?>
 
 <?php require_once __DIR__ . '/../includes/components/passport-modal.php'; ?>
