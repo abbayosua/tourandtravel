@@ -193,7 +193,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                 </div>
 
                 <!-- Actual Content (hidden initially, shown after load) -->
-                <div id="tourContent" style="display: none;">
+                <div id="tourContent">
                 <?php if (count($tours) > 0): ?>
                 <div class="row g-3" id="tourGrid">
                     <?php foreach ($tours as $tour): ?>

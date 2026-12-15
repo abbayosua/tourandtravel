@@ -356,7 +356,7 @@ require_once 'includes/header-shared.php';
             <div class="d-flex flex-wrap gap-3 mb-3">
                 <span class="badge bg-primary"><?= e(tContent($tour, 'category')) ?></span>
                 <span class="text-muted"><i class="bi bi-people-fill me-1"></i> <?= t('Max') ?> <?= $tour['max_participants'] ?> <?= t('peserta') ?></span>
-                <?php $realR = getRealRating($tour['id']); $realC = getReviewCount($tour['id']); ?><span class="text-muted"><?= renderStars($realC > 0 ? $realR : $tour['rating']) ?> <?= $realC > 0 ? $realR : $tour['rating'] ?> (<?= $realC > 0 ? $realC : $tour['total_reviews'] ?> <?= t('ulasan') ?>)</span>
+                <?php $realR = getRealRating($tour['id']); $realC = getReviewCount($tour['id']); ?><span class="text-muted"><?= renderStars($realR) ?> <?= $realR ?> (<?= $realC ?> <?= t('ulasan') ?>)</span>
             </div>
             <p class="lead"><?= nl2br(e(str_replace('\\n', "\n", tContent($tour, 'description')))) ?></p>
 
@@ -635,8 +635,8 @@ require_once 'includes/header-shared.php';
             <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 80px; z-index: 100;">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-2 small mb-2">
-                        <?= renderStars($realC > 0 ? $realR : $tour['rating']) ?>
-                        <span class="text-muted">(<?= $realC > 0 ? $realC : $tour['total_reviews'] ?> <?= t('ulasan') ?>)</span>
+                        <?= renderStars($realR) ?>
+                        <span class="text-muted">(<?= $realC ?> <?= t('ulasan') ?>)</span>
                     </div>
                     <?php $diskon = getDiskonPersen($tour); ?>
                     <?php $flashDetail = getFlashSalePrice((float)$tour['price'], 'tour', (int)$tour['id']); ?>

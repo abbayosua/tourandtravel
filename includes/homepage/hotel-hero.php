@@ -30,7 +30,7 @@ require_once __DIR__ . '/../components/date-picker.php';
         <form class="voyage-search" method="GET" action="hotels.php" id="voyageHotelForm">
             <div class="voyage-field" style="position:relative">
                 <label><?= t('Kota / Hotel') ?></label>
-                <input type="text" name="city" id="voyageHotelCity" placeholder="<?= t('Mau menginap di mana?') ?>" value="<?= e($hotelCityV) ?>" autocomplete="off" list="voyageHotelCityList">
+                <input type="text" name="city" id="voyageHotelCity" placeholder="<?= t('Kota / Hotel tujuan') ?>" value="<?= e($hotelCityV) ?>" autocomplete="off" list="voyageHotelCityList">
                 <datalist id="voyageHotelCityList">
                     <?php foreach ($hotelCities as $hc): ?><option value="<?= e($hc) ?>"></option><?php endforeach; ?>
                 </datalist>

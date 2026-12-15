@@ -47,6 +47,8 @@ try {
         'discount_type' => 'percentage',
         'discount_value' => (float)$promo['discount'],
         'discount' => $promo['discount'],
+        'max_discount' => $promo['max_discount'] ?? null,
+        'min_purchase' => $promo['min_purchase'] ?? null,
         'total' => (float)$_POST['subtotal'] - $promo['discount'],
     ]);
 } catch (Throwable $e) {

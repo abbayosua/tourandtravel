@@ -122,9 +122,9 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                                 <div class="col-12">
                                     <label class="form-label small fw-semibold text-muted"><?= t('Harga per Malam') ?></label>
                                     <div class="mb-1 d-flex justify-content-between small fw-semibold">
-                                        <span id="hPriceMinLabel">Rp <?= number_format((float)($minPrice ?: 0), 0, ',', '.') ?></span>
+                                        <span id="hPriceMinLabel"><?= formatCurrency((float)($minPrice ?: 0), getActiveCurrency(), 'IDR') ?></span>
                                         <span class="text-muted fw-normal">–</span>
-                                        <span id="hPriceMaxLabel">Rp <?= number_format((float)($maxPrice ?: 5000000), 0, ',', '.') ?></span>
+                                        <span id="hPriceMaxLabel"><?= formatCurrency((float)($maxPrice ?: 5000000), getActiveCurrency(), 'IDR') ?></span>
                                     </div>
                                     <div class="h-dual-range">
                                         <div class="h-dual-track"><div class="h-dual-fill" id="hPriceFill"></div></div>
@@ -222,7 +222,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                 </div>
 
                 <!-- Actual Content (hidden initially, shown after load) -->
-                <div id="hotelContent" style="display: none;">
+                <div id="hotelContent">
                 <?php if (count($displayHotels) > 0): ?>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
@@ -387,7 +387,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var ABS_MAX = parseInt(minR.max, 10) || 5000000;
     var GAP = parseInt(minR.step, 10) || 250000;
     var loc = (window.I18N && window.I18N.locale) || 'id-ID';
-    var fmt = function(n) { return 'Rp ' + Number(n).toLocaleString(loc); };
+    var fmt = function(n) { try { if (window.CurrencySwitcher && CurrencySwitcher.format) return CurrencySwitcher.format(CurrencySwitcher.convert(n, 'IDR', CurrencySwitcher.currentCurrency), CurrencySwitcher.currentCurrency); } catch(e) {} return 'Rp ' + Number(n).toLocaleString(loc); };
     function sync(from) {
         var lo = parseInt(minR.value, 10), hi = parseInt(maxR.value, 10);
         // Jepit agar tidak saling lewat (sisakan 1 step gap)

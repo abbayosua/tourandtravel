@@ -1182,7 +1182,7 @@ function validatePromoCode(string $code, float $subtotal): ?array {
         $discount = (float)$promo['discount_value'];
     }
     $discount = min($discount, $subtotal);
-    return ['code' => $code, 'discount' => round($discount, 2)];
+    return ['code' => $code, 'discount' => round($discount, 2), 'max_discount' => $promo['max_discount'] !== null ? (float)$promo['max_discount'] : null, 'min_purchase' => $promo['min_purchase'] !== null ? (float)$promo['min_purchase'] : null];
 }
 
 /** CSRF token per session (untuk form publik). */
@@ -1265,7 +1265,11 @@ function getTourImages($tourId) {
 function getTourGalleryUrls($tour) {
     $imgs = getTourImages($tour['id'] ?? 0);
     if (!empty($imgs)) {
-        return array_map(fn($r) => BASE_URL . '/uploads/' . ltrim($r['image_path'], '/'), $imgs);
+        return array_map(function ($r) {
+            $p = (string)($r['image_path'] ?? '');
+            if (preg_match('#^https?://#i', $p)) return $p;
+            return BASE_URL . '/uploads/' . ltrim($p, '/');
+        }, $imgs);
     }
     $kws = getGalleryKeywords($tour);
     $urls = [];

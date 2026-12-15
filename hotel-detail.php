@@ -662,7 +662,7 @@ require_once 'includes/header-shared.php';
                             <div class="bg-light rounded-3 p-3 mb-3">
                                 <div class="d-flex justify-content-between small mb-1">
                                     <span class="text-muted"><?= t('Subtotal') ?> — <?= t('Harga') ?> × <span id="nightsDisplay"><?= $nights ?></span> <?= t('malam') ?></span>
-                                    <span id="nightlySummary"><?= formatRupiah(array_sum($nightlyPrices)) ?><?= count($nightlyPrices) > 1 && count(array_unique($nightlyPrices)) > 1 ? ' (' . t('harga bervariasi per tanggal') . ')' : '' ?></span>
+                                    <span id="nightlySummary"><?= formatCurrencySpan(array_sum($nightlyPrices), 'IDR') ?><?= count($nightlyPrices) > 1 && count(array_unique($nightlyPrices)) > 1 ? ' (' . t('harga bervariasi per tanggal') . ')' : '' ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between small mt-1 text-success" id="promoDiscountRow" style="display:none">
                                     <span><?= t('Diskon promo') ?></span>
@@ -670,7 +670,7 @@ require_once 'includes/header-shared.php';
                                 </div>
                                 <div class="d-flex justify-content-between fw-bold border-top pt-2">
                                     <span><?= t('Total') ?></span>
-                                    <span class="text-primary fs-5" id="totalDisplay"><?= formatRupiah($totalPrice) ?></span>
+                                    <span class="text-primary fs-5" id="totalDisplay"><?= formatCurrencySpan($totalPrice, 'IDR') ?></span>
                                 </div>
                             </div>
 
@@ -740,15 +740,37 @@ require_once 'includes/header-shared.php';
                             }
                             return { total: sum * rooms, nights: Math.max(1, n) };
                         }
+                        function fmtHotelIDR(n) {
+                            try {
+                                if (window.CurrencySwitcher && CurrencySwitcher.rates) {
+                                    var c = CurrencySwitcher.currentCurrency;
+                                    var v = CurrencySwitcher.convert(n, 'IDR', c);
+                                    return CurrencySwitcher.format(v, c);
+                                }
+                            } catch(e) {}
+                            return 'Rp ' + Math.round(n).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
+                        }
+                        document.addEventListener('currency:changed', function(){ updateTotal(); });
                         var hotelPromo = { code: '', discount: 0 };
-                        function resetHotelPromo() {
+                        function resetHotelPromo(keepInput) {
                             hotelPromo = { code: '', discount: 0 };
                             var row = document.getElementById('promoDiscountRow');
                             if (row) row.style.display = 'none';
-                            var inp = document.getElementById('promoCodeHotel');
-                            if (inp) inp.value = '';
-                            var res = document.getElementById('promoResultHotel');
-                            if (res) res.textContent = '';
+                            var rowDisp = document.getElementById('promoDiscountDisplay');
+                            if (rowDisp) rowDisp.textContent = '—';
+                            if (!keepInput) {
+                                var inp = document.getElementById('promoCodeHotel');
+                                if (inp) inp.value = '';
+                                var res = document.getElementById('promoResultHotel');
+                                if (res) res.textContent = '';
+                            }
+                            // Total kembali ke subtotal riil (konsisten, tak ada angka basi)
+                            var selR = document.getElementById('roomSelect');
+                            var optR = selR ? selR.options[selR.selectedIndex] : null;
+                            var rateR = (optR && optR.value) ? parseFloat(optR.dataset.rate) : NaN;
+                            var rr = calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value), rateR);
+                            var td = document.getElementById('totalDisplay');
+                            if (td) td.textContent = fmtHotelIDR(rr.total);
                         }
                         function applyPromoHotel() {
                             var code = (document.getElementById('promoCodeHotel').value || '').trim().toUpperCase();
@@ -766,15 +788,14 @@ require_once 'includes/header-shared.php';
                                 if (d.success) {
                                     hotelPromo = { code: code, discount: parseFloat(d.discount) || 0 };
                                     document.getElementById('promoDiscountRow').style.display = 'flex';
-                                    document.getElementById('promoDiscountDisplay').textContent = '- Rp ' + Math.round(hotelPromo.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
-                                    document.getElementById('totalDisplay').textContent = 'Rp ' + Math.round(sub - hotelPromo.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
-                                    result.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>' + (d.message || '<?= t('Kode promo berlaku!') ?>') + ' <strong>Rp ' + Number(d.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + '</strong> — <?= t('Total setelah diskon') ?> Rp ' + Math.round(sub - hotelPromo.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
+                                    document.getElementById('promoDiscountDisplay').textContent = '- ' + fmtHotelIDR(hotelPromo.discount);
+                                    document.getElementById('totalDisplay').textContent = fmtHotelIDR(sub - hotelPromo.discount);
+                                    result.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>' + (d.message || '<?= t('Kode promo berlaku!') ?>') + ' <strong>Rp ' + Number(d.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + '</strong>' + (d.max_discount ? ' <span class="text-muted">(<?= t('maks.') ?> Rp ' + Number(d.max_discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + ')</span>' : '') + ' — <?= t('Total setelah diskon') ?> ' + fmtHotelIDR(sub - hotelPromo.discount);
                                     result.className = 'klook-promo-result small mt-1 text-success';
                                 } else {
-                                    resetHotelPromo();
+                                    resetHotelPromo(true);
                                     result.innerHTML = '<i class="bi bi-x-circle-fill text-danger me-1"></i>' + (d.message || '<?= t('Kode promo tidak berlaku') ?>');
                                     result.className = 'klook-promo-result small mt-1 text-danger';
-                                    document.getElementById('promoCodeHotel').value = code;
                                 }
                             })
                             .catch(function(){ result.textContent = '<?= t('Terjadi kesalahan. Coba lagi nanti.') ?>'; result.className = 'klook-promo-result small mt-1 text-danger'; });
@@ -785,9 +806,9 @@ require_once 'includes/header-shared.php';
                             var roomRate = (opt && opt.value) ? parseFloat(opt.dataset.rate) : NaN;
                             var r = calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value), roomRate);
                             document.getElementById('nightsDisplay').textContent = r.nights;
-                            document.getElementById('nightlySummary').textContent = 'Rp ' + Math.round(r.total / r.nights * parseInt(roomsSelect.value)).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + (r.nights > 1 ? ' × ' + r.nights : '');
+                            document.getElementById('nightlySummary').textContent = fmtHotelIDR(r.total / r.nights * parseInt(roomsSelect.value)) + (r.nights > 1 ? ' × ' + r.nights : '');
                             if (hotelPromo.discount > 0) { resetHotelPromo(); }
-                            document.getElementById('totalDisplay').textContent = 'Rp ' + Math.round(r.total).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
+                            document.getElementById('totalDisplay').textContent = fmtHotelIDR(r.total);
                             syncRoomUI();
                         }
                         function syncRoomUI() {
