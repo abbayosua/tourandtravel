@@ -3,7 +3,14 @@
  * Converts prices from any source currency to the user's selected currency
  */
 const CurrencySwitcher = {
-    currentCurrency: localStorage.getItem('currency') || 'IDR',
+    currentCurrency: (() => {
+        const m = document.cookie.match(/(?:^|;\s*)currency=([^;]+)/);
+        if (m) return decodeURIComponent(m[1]);
+        const ls = localStorage.getItem('currency');
+        if (ls) return ls;
+        const lang = (document.documentElement.lang || '').slice(0, 2);
+        return lang === 'id' ? 'IDR' : 'IDR';
+    })(),
     rates: null,
 
     currencies: {
@@ -85,6 +92,7 @@ const CurrencySwitcher = {
         if (this.currencies[currency]) {
             this.currentCurrency = currency;
             localStorage.setItem('currency', currency);
+            document.cookie = 'currency=' + encodeURIComponent(currency) + '; path=/; max-age=31536000; SameSite=Lax';
             this.render();
         }
     },

@@ -658,19 +658,19 @@ require_once 'includes/header-shared.php';
                                 </div>
                             </div>
 
-                            <!-- Price Breakdown -->
+                            <!-- Price Breakdown: Subtotal → Diskon → Total -->
                             <div class="bg-light rounded-3 p-3 mb-3">
                                 <div class="d-flex justify-content-between small mb-1">
-                                    <span class="text-muted"><?= t('Harga') ?> × <span id="nightsDisplay"><?= $nights ?></span> <?= t('malam') ?></span>
+                                    <span class="text-muted"><?= t('Subtotal') ?> — <?= t('Harga') ?> × <span id="nightsDisplay"><?= $nights ?></span> <?= t('malam') ?></span>
                                     <span id="nightlySummary"><?= formatRupiah(array_sum($nightlyPrices)) ?><?= count($nightlyPrices) > 1 && count(array_unique($nightlyPrices)) > 1 ? ' (' . t('harga bervariasi per tanggal') . ')' : '' ?></span>
-                                </div>
-                                <div class="d-flex justify-content-between fw-bold border-top pt-2">
-                                    <span><?= t('Total') ?></span>
-                                    <span class="text-primary fs-5" id="totalDisplay"><?= formatRupiah($totalPrice) ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between small mt-1 text-success" id="promoDiscountRow" style="display:none">
                                     <span><?= t('Diskon promo') ?></span>
                                     <span id="promoDiscountDisplay">—</span>
+                                </div>
+                                <div class="d-flex justify-content-between fw-bold border-top pt-2">
+                                    <span><?= t('Total') ?></span>
+                                    <span class="text-primary fs-5" id="totalDisplay"><?= formatRupiah($totalPrice) ?></span>
                                 </div>
                             </div>
 
@@ -819,6 +819,7 @@ require_once 'includes/header-shared.php';
                                 document.getElementById('guestsSelect').addEventListener('change', syncRoomUI);
                             }
                             // Date picker ditangani komponen date-picker (onChange updateTotal).
+                        });
                         document.querySelectorAll('.room-select-btn').forEach(function(btn) {
                             btn.addEventListener('click', function() {
                                 var roomId = btn.dataset.room;
@@ -829,10 +830,10 @@ require_once 'includes/header-shared.php';
                             });
                         });
                         // ===== Passenger Profile Auto-fill =====
-                        <?php if (isLoggedIn()): ?>
                         (function() {
                             var sel = document.getElementById('passengerSelectHotel');
                             if (!sel) return;
+                            <?php if (isLoggedIn()): ?>
                             fetch('profile-ajax.php').then(function(r){return r.json()}).then(function(d){
                                 (d.profiles||[]).forEach(function(p){
                                     var opt = document.createElement('option');
@@ -841,6 +842,7 @@ require_once 'includes/header-shared.php';
                                     sel.appendChild(opt);
                                 });
                             });
+                            <?php endif; ?>
                         })();
                         function fillPassengerHotel(sel) {
                             if (!sel.value) return;
@@ -852,7 +854,6 @@ require_once 'includes/header-shared.php';
                                 if (phoneEl) phoneEl.value = p.phone || '';
                             } catch(e) { console.warn('profile parse error', e); }
                         }
-                        <?php endif; ?>
                         </script>
 
                         <!-- GLightbox Initialization -->
