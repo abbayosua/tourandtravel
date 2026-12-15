@@ -270,9 +270,10 @@ if ($sort === 'price' || $sort === 'rating') {
 require_once 'includes/components/breadcrumb.php';
 require_once 'includes/header-shared.php';
 ?>
-<?php if (!$doSearch): require __DIR__ . '/includes/homepage/flight-hero.php'; endif; ?>
+<?php require __DIR__ . '/includes/homepage/flight-hero.php'; ?>
 
 <?php if ($doSearch): ?>
+<?php if (!empty($nusaError)): ?><div class="container mt-3"><div class="alert alert-warning py-2 mb-3 small" data-testid="flight-search-error"><?= e($nusaError) ?></div></div><?php endif; ?>
 <div class="voyage-spreader"></div>
 <section class="py-4 bg-light" style="min-height:60vh;">
     <div class="container">

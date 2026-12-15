@@ -91,7 +91,6 @@ $heroSlides = getHeroSlides('hotel');
 require_once 'includes/header-shared.php';
 require __DIR__ . '/includes/homepage/hotel-hero.php';
 ?>
-<?php if ($hotelSearched): ?>
 <section class="py-4 bg-light">
     <div class="container">
 
@@ -261,7 +260,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                     </button>
                     <div class="row g-0">
                         <div class="col-md-3 col-4" style="min-height: 160px;">
-                            <img src="https://placehold.co/640x480?text=<?= urlencode($h['name']) ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e($h['name']) ?>" loading="lazy">
+                            <img src="<?= e($h['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=640&q=80') ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e($h['name']) ?>" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=640&q=80'">
                         </div>
                         <div class="col-md-9 col-8">
                             <div class="card-body p-3 d-flex flex-column h-100">
@@ -327,10 +326,8 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
         </div>
     </div>
 </section>
-<?php endif; ?>
 
 <!-- Peta harga -->
-<?php if ($hotelSearched): ?>
 <section class="pb-4 bg-light">
     <div class="container">
         <div class="card border-0 shadow-sm">
@@ -353,7 +350,6 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
         </div>
     </div>
 </section>
-<?php endif; ?>
 <?php require_once 'includes/footer-shared.php'; ?>
 <style>
 .h-dual-range { position: relative; height: 28px; }

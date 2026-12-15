@@ -34,6 +34,10 @@ if ($from && !$fromCode) {
             $fromName = $ports[0]['label'] ?? '';
         }
     }
+    if (!$fromCode) {
+        global $PELNI_PORT_CODE_MAP;
+        if (isset($PELNI_PORT_CODE_MAP[$from])) { $fromCode = $PELNI_PORT_CODE_MAP[$from]; $fromName = $from; }
+    }
 }
 
 if ($to && !$toCode) {
@@ -51,6 +55,10 @@ if ($to && !$toCode) {
             $toName = $ports[0]['label'] ?? '';
         }
     }
+    if (!$toCode) {
+        global $PELNI_PORT_CODE_MAP;
+        if (isset($PELNI_PORT_CODE_MAP[$to])) { $toCode = $PELNI_PORT_CODE_MAP[$to]; $toName = $to; }
+    }
 }
 
 $trips = [];
@@ -59,7 +67,31 @@ $pelniError = null;
 if ($search && $fromCode && $toCode) {
     $trips = pelniSearchTrips($fromCode, $toCode, $date, $adults, $children, $adults, $children, $fromName, $toName);
     if (empty($trips)) {
-        $pelniError = t('Tidak ada jadwal kapal ditemukan untuk rute/tanggal ini.');
+        // Fallback demo: jadwal lokal untuk rute promosi (live API kosong)
+        try {
+            $st = db()->prepare("SELECT * FROM pelni_schedules WHERE is_active = 1 AND from_port = ? AND to_port = ? AND departure_date = ? ORDER BY departure_time ASC");
+            $st->execute([$fromName ?: $from, $toName ?: $to, $date]);
+            $local = $st->fetchAll();
+            foreach ($local as $lr) {
+                $trips[] = [
+                    'ship_name' => $lr['ship_name'] ?? 'KM Pelni',
+                    'ship_price' => (float)($lr['price'] ?? 0),
+                    'ship_from' => $lr['from_port'],
+                    'ship_to' => $lr['to_port'],
+                    'ship_date' => $lr['departure_date'],
+                    'ship_code' => '',
+                    'ship_class' => '',
+                    'ship_number' => '',
+                    'ship_from_code' => $fromCode,
+                    'ship_to_code' => $toCode,
+                    'departure_time' => $lr['departure_time'] ?? '',
+                    'arrival_time' => $lr['arrival_time'] ?? '',
+                ];
+            }
+        } catch (Throwable $e) {}
+    }
+    if (empty($trips)) {
+        $pelniError = t('Tidak ada jadwal kapal ditemukan untuk rute/tanggal ini. Coba tanggal lain.');
     }
 } elseif ($search && (!$fromCode || !$toCode)) {
     $pelniError = t('Pelabuhan asal/tujuan tidak ditemukan. Coba: Batam, Jakarta.');

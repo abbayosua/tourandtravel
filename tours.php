@@ -222,8 +222,9 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                 <?php endif; ?>
                 <?php else: ?>
                 <div class="text-center py-5">
-                    <i class="bi bi-search fs-1 text-muted"></i>
-                    <p class="mt-2 text-muted"><?= t('Tidak ada tour ditemukan') ?></p>
+                    <i class="bi bi-search fs-1 text-secondary"></i>
+                    <p class="mt-2 text-body fw-semibold"><?= t('Tidak ada tour ditemukan') ?></p>
+                    <p class="text-body-secondary small"><?= t('Coba ubah filter atau kata kunci pencarian.') ?></p>
                     <a href="tours.php" class="btn btn-primary rounded-pill px-4"><?= t('Reset Filter') ?></a>
                 </div>
                 <?php endif; ?>

@@ -75,7 +75,7 @@ if (empty($ferries)) {
     $sql = "SELECT * FROM ferries WHERE is_active = 1";
     $params = [];
     if ($from && $to) {
-        $sql .= " AND (route_from LIKE ? OR route_to LIKE ?)";
+        $sql .= " AND route_from LIKE ? AND route_to LIKE ?";
         $params[] = "%$from%";
         $params[] = "%$to%";
     }

@@ -62,7 +62,7 @@ require_once 'includes/header-shared.php';
         ]); ?>
         <div class="row">
             <div class="col-lg-8">
-                <img src="https://placehold.co/800x400?text=<?= urlencode($car['name']) ?>" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 400px; object-fit: cover;" alt="">
+                <img src="<?= e($car['cover_image'] ?: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=80') ?>" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 400px; object-fit: cover;" alt="<?= e($car['name']) ?>" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=80'">
                 <h4 class="fw-bold"><?= e(tContent($car, 'name')); ?></h4>
                 <div class="d-flex flex-wrap gap-3 mb-2 small">
                     <span><i class="bi bi-geo-alt text-primary"></i> <?= e($car['city']) ?></span>

@@ -5,7 +5,7 @@
  * Sad path: response kosong/gagal → widget tidak muncul, tanpa error.
  */
 ?>
-<div id="socialProofToast" class="position-fixed bottom-0 end-0 p-3 d-none" style="z-index: 1080;" data-testid="social-proof-toast">
+<div id="socialProofToast" class="position-fixed bottom-0 end-0 p-3 d-none" style="z-index: 1040; pointer-events: none;" data-testid="social-proof-toast">
     <div class="card border-0 shadow-sm" style="max-width: 300px;">
         <div class="card-body p-2 d-flex align-items-center gap-2">
             <div class="flex-shrink-0 bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
@@ -15,7 +15,7 @@
                 <div class="fw-semibold" id="spName"></div>
                 <div class="text-muted" id="spText"></div>
             </div>
-            <button type="button" class="btn-close btn-close-sm ms-auto" aria-label="<?= e(t('Tutup')) ?>" onclick="document.getElementById('socialProofToast').classList.add('d-none')"></button>
+            <button type="button" class="btn-close btn-close-sm ms-auto flex-shrink-0" aria-label="<?= e(t('Tutup')) ?>" onclick="var t=document.getElementById('socialProofToast');t.classList.add('d-none');t.setAttribute('data-sp-closed','1')"></button>
         </div>
     </div>
 </div>
@@ -35,7 +35,15 @@
         if (diff < 1) return labels.ago_now;
         return labels.ago_min.replace(':m', diff);
     }
+    var closedSession = false;
+    function formActive() {
+        var a = document.activeElement;
+        if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA')) return true;
+        return !!document.querySelector('form:focus-within');
+    }
     function show(items, i) {
+        if (closedSession) return;
+        if (formActive()) { setTimeout(function(){ show(items, i); }, 5000); return; }
         if (!items.length) return;
         var it = items[i % items.length];
         document.getElementById('spName').textContent = it.name;

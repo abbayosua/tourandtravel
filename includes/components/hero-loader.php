@@ -6,17 +6,29 @@
  * - Return array ['image', 'alt', 'title', 'subtitle', 'cta_text', 'cta_link'].
  */
 function getHeroSlides($siteFocus) {
+    // Fallback per moda — JANGAN pakai gambar pesawat untuk ferry/PELNI/kereta.
+    $perMode = [
+        'tour'   => 'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1920&q=80',
+        'hotel'  => 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=80',
+        'flight' => 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1920&q=80',
+        'ferry'  => 'assets/img/ferry/batam.jpg',
+        'pelni'  => 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2070&q=80',
+        'train'  => 'assets/img/kai.jpeg',
+    ];
     $default = [
-        ['image' => 'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1920&q=80', 'alt' => 'Bali Beach', 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null],
-        ['image' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80', 'alt' => 'Beach Paradise', 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null],
-        ['image' => 'https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=1920&q=80', 'alt' => 'Travel Destination', 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null],
+        ['image' => $perMode['tour'], 'alt' => 'Bali Beach', 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null],
+        ['image' => $perMode['tour'], 'alt' => 'Beach Paradise', 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null],
+        ['image' => $perMode['tour'], 'alt' => 'Travel Destination', 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null],
     ];
 
     try {
         $stmt = db()->prepare("SELECT * FROM hero_slides WHERE is_active = 1 AND (focus = ? OR focus = 'all') ORDER BY sort_order ASC, id ASC");
         $stmt->execute([$siteFocus]);
         $rows = $stmt->fetchAll();
-        if (!count($rows)) return $default;
+        if (!count($rows)) {
+            $img = $perMode[$siteFocus] ?? ($perMode['tour'] ?? $default[0]['image']);
+            return [['image' => $img, 'alt' => $siteFocus, 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null]] + $default;
+        }
         return array_map(fn($s) => [
             'image'     => $s['image_url'],
             'alt'       => $s['title'] ?? '',

@@ -271,7 +271,7 @@ require_once 'includes/header-shared.php';
                         <?php endif; ?>
 
                         <div class="d-flex gap-2 justify-content-center">
-                            <a href="my-bookings.php" class="btn btn-primary rounded-pill px-4" data-testid="btn-my-bookings">
+                            <a href="<?= !empty($_SESSION['user_id']) ? 'my-bookings.php' : 'track.php?code=' . urlencode($bookingCode ?? '') ?>" class="btn btn-primary rounded-pill px-4" data-testid="btn-my-bookings">
                                 <i class="bi bi-ticket-perforated me-1"></i><?= t('Lihat Booking') ?>
                             </a>
                             <a href="ferries.php" class="btn btn-outline-secondary rounded-pill px-4">

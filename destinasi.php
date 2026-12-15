@@ -7,8 +7,37 @@ $city = $_GET['city'] ?? '';
 $cityClean = trim($city);
 
 if (!$cityClean) {
-    header('Location: tours.php');
-    exit;
+    // Landing: daftar destinasi dari data nyata (link footer "Destinasi")
+    $pageTitle = t('Destinasi');
+    try {
+        $destRows = db()->query("SELECT route_cities AS city, COUNT(*) AS n FROM tours WHERE is_active = 1 AND route_cities IS NOT NULL AND route_cities <> '' GROUP BY route_cities ORDER BY n DESC LIMIT 24")->fetchAll();
+    } catch (Throwable $e) { $destRows = []; }
+    require_once 'includes/components/breadcrumb.php';
+    require_once 'includes/header-shared.php';
+    ?>
+    <section class="py-5">
+        <div class="container">
+            <?php renderBreadcrumb([['label' => t('Destinasi'), 'url' => null]]); ?>
+            <h1 class="fw-bold mb-3"><?= t('Destinasi') ?></h1>
+            <?php if (!$destRows): ?>
+                <p class="text-muted"><?= t('Belum ada destinasi tersedia.') ?></p>
+            <?php else: ?>
+                <div class="row g-3">
+                    <?php foreach ($destRows as $d): ?>
+                    <div class="col-md-4 col-lg-3">
+                        <a href="destinasi.php?city=<?= urlencode($d['city']) ?>" class="card border-0 shadow-sm h-100 text-decoration-none">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-1"><?= e($d['city']) ?></h6>
+                                <small class="text-muted"><?= (int)$d['n'] ?> <?= t('Paket Tour') ?></small>
+                            </div>
+                        </a>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+    <?php require_once 'includes/footer-shared.php'; exit;
 }
 
 $pageTitle = str_replace(':city', $cityClean, t('Paket Tour ke :city'));

@@ -49,7 +49,7 @@ $tsDefaultBg = $isPelni
             ? 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=2070&q=80'
             : 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2070&q=80'));
 $tsBg = $tsBg ?? (($heroSlides[0]['image'] ?? '') ?: $tsDefaultBg);
-$tsTitleB = $tsTitleB ?? ($isFerry ? 'Ferry' : ($isTrain ? 'Train' : 'Flight'));
+$tsTitleB = $tsTitleB ?? ($isFerry ? t('Ferry') : ($isTrain ? t('Kereta') : t('Pesawat')));
 $tsSub = $tsSub ?? ($isFerry ? t('Pesan tiket ferry — booking instan, harga terbaik.') : ($isTrain ? t('Tiket kereta pilihan — booking instan, harga terbaik.') : t('Tiket pesawat pilihan — booking instan, harga terbaik.')));
 $tsProof = $tsProof ?? ($isFerry ? t('ferries') : ($isTrain ? t('trains') : t('flights')));
 $tsChips = $tsChips ?? ($isFerry

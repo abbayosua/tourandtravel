@@ -25,6 +25,15 @@ $keretaError = null;
 if ($search && $routeFrom && $routeTo) {
     $fromCode = $KERETA_STATION_CODE_MAP[$routeFrom] ?? '';
     $toCode = $KERETA_STATION_CODE_MAP[$routeTo] ?? '';
+    // Normalisasi kata kunci chip ("Jakarta Kota, Jakarta" → label stasiun penuh)
+    if (!$fromCode) {
+        $key = strtolower(explode(',', $routeFrom)[0]);
+        foreach ($KERETA_STATION_MAP as $c => $lbl) { if (stripos($lbl, $key) !== false) { $fromCode = $c; break; } }
+    }
+    if (!$toCode) {
+        $key = strtolower(explode(',', $routeTo)[0]);
+        foreach ($KERETA_STATION_MAP as $c => $lbl) { if (stripos($lbl, $key) !== false) { $toCode = $c; break; } }
+    }
 
     if ($fromCode && $toCode) {
         $fromLabel = keretaStationLabel($fromCode);
@@ -75,7 +84,20 @@ if ($search && $routeFrom && $routeTo) {
 if (empty($trains)) {
     $sql = "SELECT * FROM trains WHERE is_active = 1";
     $params = [];
-    if ($routeFrom) { $sql .= " AND route_from LIKE ?"; $params[] = "%$routeFrom%"; }
+    $fbFrom = $routeFrom;
+    $fbTo = $routeTo;
+    if ($fbFrom && isset($fromCode) && $fromCode) { $fl = keretaStationLabel($fromCode); if ($fl) $fbFrom = preg_replace('/^\S+ - [^,]+/', '$0', $fl); $fbFrom = explode(' - ', $fl)[1] ?? $fbFrom; }
+    if ($fbTo && isset($toCode) && $toCode) { $fl = keretaStationLabel($toCode); $fbTo = explode(' - ', $fl)[1] ?? $fbTo; }
+    if ($fbFrom && $fbTo) {
+        // Cocokkan token stasiun (mis. "Gambir, Jakarta" → Gambir) agar chip "Jakarta Kota" tetap kena
+        $fromToken = trim(explode(',', explode(' - ', keretaStationLabel($fromCode ?? '') ?: $fbFrom)[1] ?? $fbFrom)[0]);
+        $toToken = trim(explode(',', explode(' - ', keretaStationLabel($toCode ?? '') ?: $fbTo)[1] ?? $fbTo)[0]);
+        $sql .= " AND (route_from LIKE ? OR route_from LIKE ?) AND (route_to LIKE ? OR route_to LIKE ?)";
+        $params[] = "%$fromToken%";
+        $params[] = "%$fbFrom%";
+        $params[] = "%$toToken%";
+        $params[] = "%$fbTo%";
+    } elseif ($fbFrom) { $sql .= " AND route_from LIKE ?"; $params[] = "%$fbFrom%"; }
     if ($routeTo) { $sql .= " AND route_to LIKE ?"; $params[] = "%$routeTo%"; }
     if ($class) { $sql .= " AND class = ?"; $params[] = $class; }
     $sortCol = match($sort) { 'price' => 'price ASC', 'price_desc' => 'price DESC', 'name' => 'name ASC', 'duration' => 'duration ASC', default => 'price ASC' };

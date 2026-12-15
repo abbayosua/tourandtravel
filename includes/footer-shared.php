@@ -72,7 +72,7 @@ $footMenus = getNavMenus();
             <div class="col-md-3">
                 <h6 class="fw-bold mb-3"><?= t('Kontak') ?></h6>
                 <ul class="list-unstyled small">
-                    <?php $fcWa = preg_replace('/[^0-9]/', '', (string)siteContact('wa')); $fcPhone = preg_replace('/[^0-9+]/', '', (string)siteContact('phone')); ?>
+                    <?php $fcWaRaw = preg_replace('/[^0-9]/', '', (string)siteContact('wa')); $fcWa = str_starts_with($fcWaRaw, '0') ? '62' . substr($fcWaRaw, 1) : $fcWaRaw; $fcPhone = preg_replace('/[^0-9+]/', '', (string)siteContact('phone')); ?>
                     <li class="mb-2" data-testid="brand-contact-address"><i class="bi bi-geo-alt-fill me-2"></i><?= e(siteContact('address')) ?></li>
                     <li class="mb-2" data-testid="brand-contact-phone"><i class="bi bi-telephone-fill me-2"></i><a href="tel:<?= e($fcPhone) ?>" class="text-secondary text-decoration-none"><?= e(siteContact('phone')) ?></a></li>
                     <li class="mb-2" data-testid="brand-contact-wa"><i class="bi bi-whatsapp me-2"></i><a href="https://wa.me/<?= e($fcWa) ?>" target="_blank" rel="noopener" class="text-secondary text-decoration-none"><?= e(siteContact('wa')) ?></a></li>
