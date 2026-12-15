@@ -205,7 +205,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
     $email = trim($_POST['email'] ?? '');
-    $roomId = (int)($_POST['room_id'] ?? ($_POST['room_id_select'] ?? 0));
+    $roomId = (int)($_POST['room_id'] ?? 0);
+    if ($roomId <= 0) $roomId = (int)($_POST['room_id_select'] ?? 0);
     $room = null;
     if ($roomId > 0) {
         $roomStmt = db()->prepare("SELECT * FROM hotel_rooms WHERE id = ? AND hotel_id = ? AND is_active = 1");
@@ -227,6 +228,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $cur = strtotime('+1 day', $cur);
             }
             $total = array_sum($nightly) * $rooms;
+            // Promo: divalidasi dari server dengan basis TOTAL transaksi (bukan per malam)
+            $promoCode = strtoupper(trim((string)($_POST['promo_code'] ?? '')));
+            $discount = 0.0;
+            if ($promoCode !== '') {
+                $promo = validatePromoCode($promoCode, $total);
+                if ($promo) {
+                    $discount = (float)$promo['discount'];
+                    $total = max(0, $total - $discount);
+                }
+            }
             $walletDeduct = 0;
             if (!empty($_SESSION['user_id']) && !empty($_POST['use_wallet'])) {
                 require_once 'includes/wallet.php';
@@ -236,9 +247,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $total -= $walletDeduct;
                 }
             }
-            $insert = db()->prepare("INSERT INTO hotel_bookings (hotel_id, room_id, user_id, checkin, checkout, rooms, guests, name, phone, email, total_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $insert->execute([$hotel['id'], $room['id'] ?? null, $_SESSION['user_id'] ?? null, $ci, $co, $rooms, $g, $name, $phone, $email ?: null, $total]);
+            $subtotalBeforePromo = $total + $discount;
+            $insert = db()->prepare("INSERT INTO hotel_bookings (hotel_id, room_id, user_id, checkin, checkout, rooms, guests, name, phone, email, total_price, booking_code, promo_code, discount_amount, subtotal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $insert->execute([$hotel['id'], $room['id'] ?? null, $_SESSION['user_id'] ?? null, $ci, $co, $rooms, $g, $name, $phone, $email ?: null, $total, null, $promoCode !== '' ? $promoCode : null, $discount, $subtotalBeforePromo]);
             $bookingId = (int)db()->lastInsertId();
+            db()->prepare("UPDATE hotel_bookings SET booking_code = ? WHERE id = ?")->execute(['HTB-' . $bookingId, $bookingId]);
             if (!empty($_SESSION['user_id'])) {
                 require_once 'includes/notifications.php';
                 $hbDetail = $ci . ' → ' . $co . ' • ' . $rooms . ' ' . t('Kamar');
@@ -249,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 spendWallet($_SESSION['user_id'], $walletDeduct, 'hotel_booking', $bookingId);
             }
             // PRG: hindari re-submit saat refresh — simpan pesan lalu redirect ke GET.
-            $_SESSION['hotel_booking_flash'] = t('Booking berhasil! Total:') . ' ' . formatRupiah($total);
+            $_SESSION['hotel_booking_flash'] = t('Booking berhasil! Kode:') . ' HTB-' . $bookingId . ' — ' . t('Total:') . ' ' . formatRupiah($total) . ($discount > 0 ? ' (' . t('Diskon:') . ' ' . formatRupiah($discount) . ')' : '');
 
             // Save passenger profile if checkbox checked
             if (!empty($_SESSION['user_id']) && !empty($_POST['save_passenger'])) {
@@ -613,7 +626,7 @@ require_once 'includes/header-shared.php';
                                 <label class="form-label small"><?= t('Kode Promo (opsional)') ?></label>
                                 <div class="input-group input-group-sm">
                                     <input type="text" name="promo_code" class="form-control klook-promo-input" placeholder="HEMAT10" id="promoCodeHotel" autocomplete="off">
-                                    <button type="button" class="btn btn-outline-primary klook-promo-btn" onclick="applyPromo('promoCodeHotel','promoResultHotel',<?= (float)$hotel['price_per_night'] ?>)"><?= t('Pakai') ?></button>
+                                    <button type="button" class="btn btn-outline-primary klook-promo-btn" onclick="applyPromoHotel()"><?= t('Pakai') ?></button>
                                 </div>
                                 <div class="klook-promo-result small mt-1" id="promoResultHotel"></div>
                             </div>
@@ -654,6 +667,10 @@ require_once 'includes/header-shared.php';
                                 <div class="d-flex justify-content-between fw-bold border-top pt-2">
                                     <span><?= t('Total') ?></span>
                                     <span class="text-primary fs-5" id="totalDisplay"><?= formatRupiah($totalPrice) ?></span>
+                                </div>
+                                <div class="d-flex justify-content-between small mt-1 text-success" id="promoDiscountRow" style="display:none">
+                                    <span><?= t('Diskon promo') ?></span>
+                                    <span id="promoDiscountDisplay">—</span>
                                 </div>
                             </div>
 
@@ -723,6 +740,43 @@ require_once 'includes/header-shared.php';
                             }
                             return { total: sum * rooms, nights: Math.max(1, n) };
                         }
+                        var hotelPromo = { code: '', discount: 0 };
+                        function resetHotelPromo() {
+                            hotelPromo = { code: '', discount: 0 };
+                            var row = document.getElementById('promoDiscountRow');
+                            if (row) row.style.display = 'none';
+                            var inp = document.getElementById('promoCodeHotel');
+                            if (inp) inp.value = '';
+                            var res = document.getElementById('promoResultHotel');
+                            if (res) res.textContent = '';
+                        }
+                        function applyPromoHotel() {
+                            var code = (document.getElementById('promoCodeHotel').value || '').trim().toUpperCase();
+                            var result = document.getElementById('promoResultHotel');
+                            if (!code) { result.textContent = '<?= t('Masukkan kode promo') ?>'; result.className = 'klook-promo-result small mt-1 text-danger'; return; }
+                            var sel2 = document.getElementById('roomSelect');
+                            var opt2 = sel2 ? sel2.options[sel2.selectedIndex] : null;
+                            var roomRate2 = (opt2 && opt2.value) ? parseFloat(opt2.dataset.rate) : NaN;
+                            var sub = calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value), roomRate2).total;
+                            fetch('apply-promo-ajax.php', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: 'code=' + encodeURIComponent(code) + '&subtotal=' + encodeURIComponent(sub) })
+                            .then(function(r){ return r.json(); })
+                            .then(function(d){
+                                if (d.success) {
+                                    hotelPromo = { code: code, discount: parseFloat(d.discount) || 0 };
+                                    document.getElementById('promoDiscountRow').style.display = 'flex';
+                                    document.getElementById('promoDiscountDisplay').textContent = '- Rp ' + Math.round(hotelPromo.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
+                                    document.getElementById('totalDisplay').textContent = 'Rp ' + Math.round(sub - hotelPromo.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
+                                    result.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>' + (d.message || '<?= t('Kode promo berlaku!') ?>') + ' <strong>Rp ' + Number(d.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + '</strong> — <?= t('Total setelah diskon') ?> Rp ' + Math.round(sub - hotelPromo.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
+                                    result.className = 'klook-promo-result small mt-1 text-success';
+                                } else {
+                                    resetHotelPromo();
+                                    result.innerHTML = '<i class="bi bi-x-circle-fill text-danger me-1"></i>' + (d.message || '<?= t('Kode promo tidak berlaku') ?>');
+                                    result.className = 'klook-promo-result small mt-1 text-danger';
+                                    document.getElementById('promoCodeHotel').value = code;
+                                }
+                            })
+                            .catch(function(){ result.textContent = '<?= t('Terjadi kesalahan. Coba lagi nanti.') ?>'; result.className = 'klook-promo-result small mt-1 text-danger'; });
+                        }
                         function updateTotal() {
                             var sel = document.getElementById('roomSelect');
                             var opt = sel ? sel.options[sel.selectedIndex] : null;
@@ -730,6 +784,7 @@ require_once 'includes/header-shared.php';
                             var r = calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value), roomRate);
                             document.getElementById('nightsDisplay').textContent = r.nights;
                             document.getElementById('nightlySummary').textContent = 'Rp ' + Math.round(r.total / r.nights * parseInt(roomsSelect.value)).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + (r.nights > 1 ? ' × ' + r.nights : '');
+                            if (hotelPromo.discount > 0) { resetHotelPromo(); }
                             document.getElementById('totalDisplay').textContent = 'Rp ' + Math.round(r.total).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
                             syncRoomUI();
                         }

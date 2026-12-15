@@ -95,7 +95,7 @@ if (empty($ferries)) {
             'price' => $f['price'],
             'from_terminal' => $f['route_from'],
             'to_terminal' => $f['route_to'],
-            'date' => date('Y-m-d'),
+            'date' => $date,
         ];
     }
 }

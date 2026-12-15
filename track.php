@@ -10,16 +10,102 @@ $code = trim($_GET['code'] ?? '');
 // QR voucher disembunyikan sementara (belum ada fitur scan). Ubah ke true untuk menampilkan kembali.
 $showTrackQr = false;
 
-$stmt = db()->prepare("
-    SELECT b.*, t.title as tour_title, t.title_en as tour_title_en, t.title_zh as tour_title_zh, t.slug as tour_slug, t.price as tour_price,
-           td.departure_date, td.return_date
-    FROM bookings b
-    JOIN tours t ON b.tour_id = t.id
-    JOIN tour_dates td ON b.tour_date_id = td.id
-    WHERE b.booking_code = ?
-");
-$stmt->execute([$code]);
-$booking = $stmt->fetch();
+// Lookup multi-vertikal: tour (booking_code), ferry (FB*), hotel (HTB-{id}), flight (FLB-{id}), rental (RC*)
+$booking = null;
+$trackType = '';
+$trackItem = '';
+$trackDate = '';
+$trackQty = '';
+if ($code !== '') {
+    $stmt = db()->prepare("
+        SELECT b.*, t.title as tour_title, t.title_en as tour_title_en, t.title_zh as tour_title_zh, t.slug as tour_slug, t.price as tour_price,
+               td.departure_date, td.return_date
+        FROM bookings b
+        JOIN tours t ON b.tour_id = t.id
+        JOIN tour_dates td ON b.tour_date_id = td.id
+        WHERE b.booking_code = ?
+    ");
+    $stmt->execute([$code]);
+    $booking = $stmt->fetch();
+    if ($booking) {
+        $trackType = 'tour';
+        $trackItem = tContent(['title' => $booking['tour_title'], 'title_en' => $booking['tour_title_en'] ?? '', 'title_zh' => $booking['tour_title_zh'] ?? ''], 'title');
+        $trackDate = $booking['departure_date'];
+        $trackQty = $booking['participants'] . ' ' . t('orang');
+    }
+}
+
+if (!$booking && preg_match('/^FB[A-F0-9]{10}$/i', $code)) {
+    try {
+        $st = db()->prepare("SELECT * FROM ferry_bookings WHERE booking_code = ? LIMIT 1");
+        $st->execute([strtoupper($code)]);
+        $r = $st->fetch();
+        if ($r) {
+            $booking = $r;
+            $booking['tour_title'] = trim($r['company'] . ($r['vessel_name'] ? ' ' . $r['vessel_name'] : ''));
+            $booking['tour_slug'] = 'ferries.php';
+            $booking['participants'] = $r['passengers'];
+            $trackType = 'ferry';
+            $trackItem = ($r['route_from'] ?: $r['company']) . ' → ' . ($r['route_to'] ?: '');
+            $trackDate = $r['departure_date'];
+            $trackQty = $r['passengers'] . ' ' . t('orang');
+        }
+    } catch (Throwable $e) {}
+}
+
+if (!$booking && preg_match('/^HTB-(\d+)$/', $code, $hm)) {
+    try {
+        $st = db()->prepare("SELECT hb.*, h.name AS hotel_name, hr.name AS room_name FROM hotel_bookings hb JOIN hotels h ON hb.hotel_id = h.id LEFT JOIN hotel_rooms hr ON hb.room_id = hr.id WHERE hb.id = ? LIMIT 1");
+        $st->execute([(int)$hm[1]]);
+        $r = $st->fetch();
+        if ($r) {
+            $booking = $r;
+            $booking['tour_title'] = $r['hotel_name'];
+            $booking['tour_slug'] = 'hotels.php';
+            $booking['participants'] = $r['guests'];
+            $trackType = 'hotel';
+            $trackItem = $r['hotel_name'] . ($r['room_name'] ? ' — ' . $r['room_name'] : '');
+            $trackDate = $r['checkin'];
+            $trackQty = ($r['rooms'] ?? 1) . ' ' . t('Kamar') . ' · ' . ($r['guests'] ?? 0) . ' ' . t('Tamu');
+        }
+    } catch (Throwable $e) {}
+}
+
+if (!$booking && preg_match('/^FLB-(\d+)$/', $code, $fm)) {
+    try {
+        $st = db()->prepare("SELECT fb.*, f.airline, f.flight_number, fs.departure_date FROM flight_bookings fb JOIN flight_schedules fs ON fb.schedule_id = fs.id JOIN flights f ON fs.flight_id = f.id WHERE fb.id = ? LIMIT 1");
+        $st->execute([(int)$fm[1]]);
+        $r = $st->fetch();
+        if ($r) {
+            $booking = $r;
+            $booking['tour_title'] = trim(($r['airline'] ?? '') . ' ' . ($r['flight_number'] ?? ''));
+            $booking['tour_slug'] = 'flights.php';
+            $booking['participants'] = $r['pax'] ?? 1;
+            $trackType = 'flight';
+            $trackItem = $booking['tour_title'];
+            $trackDate = $r['departure_date'];
+            $trackQty = ($r['pax'] ?? 1) . ' pax';
+        }
+    } catch (Throwable $e) {}
+}
+
+if (!$booking && preg_match('/^RC[A-F0-9]{10}$/i', $code)) {
+    try {
+        $st = db()->prepare("SELECT * FROM rental_bookings WHERE booking_code = ? LIMIT 1");
+        $st->execute([strtoupper($code)]);
+        $r = $st->fetch();
+        if ($r) {
+            $booking = $r;
+            $booking['tour_title'] = $r['car_name'] ?? t('Rental Mobil');
+            $booking['tour_slug'] = 'rental-cars.php';
+            $booking['participants'] = $r['days'];
+            $trackType = 'rental';
+            $trackItem = $r['car_name'] ?? t('Rental Mobil');
+            $trackDate = $r['pickup_date'];
+            $trackQty = $r['days'] . ' ' . t('Hari');
+        }
+    } catch (Throwable $e) {}
+}
 
 $participants = [];
 if ($booking) {
@@ -109,11 +195,11 @@ require_once 'includes/header-shared.php';
                     <div class="card-body p-4">
                         <h6 class="fw-semibold mb-3"><?= t('Detail Pesanan') ?></h6>
                         <table class="table table-borderless mb-0 small">
-                            <tr><td class="text-muted ps-0"><?= t('Paket Tour') ?></td><td class="fw-semibold"><?= e($booking['tour_title']) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Nama') ?></td><td class="fw-semibold"><?= e($booking['name']) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('WhatsApp') ?></td><td class="fw-semibold"><?= e($booking['phone']) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Keberangkatan') ?></td><td class="fw-semibold"><?= formatDate($booking['departure_date']) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Peserta') ?></td><td class="fw-semibold"><?= $booking['participants'] ?> <?= t('orang') ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= $trackType === 'tour' ? t('Paket Tour') : ($trackType === 'ferry' ? t('Ferry') : ($trackType === 'hotel' ? t('Hotel') : ($trackType === 'rental' ? t('Rental Mobil') : t('Pesawat')))) ?></td><td class="fw-semibold"><?= e($trackItem) ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Nama') ?></td><td class="fw-semibold"><?= e($booking['name'] ?? '') ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('WhatsApp') ?></td><td class="fw-semibold"><?= e($booking['phone'] ?? '') ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Keberangkatan') ?></td><td class="fw-semibold"><?= $trackDate ? formatDate($trackDate) : '-' ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Peserta') ?></td><td class="fw-semibold"><?= e($trackQty) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Total') ?></td><td class="fw-semibold text-primary"><?= formatRupiah($booking['total_price']) ?></td></tr>
                             <?php if ($participants): ?>
                             <tr><td class="text-muted ps-0"><?= t('Data Peserta') ?></td><td>

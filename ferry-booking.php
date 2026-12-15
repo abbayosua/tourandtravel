@@ -24,6 +24,20 @@ if (!$company || !$routeFrom || !$routeTo || !$departDate || !$departTime || $pr
     exit;
 }
 
+// Jadwal sudah lewat tidak boleh dibooking (tanggal terpilih harus persis dari search)
+$departTs = strtotime($departDate);
+if ($departTs === false || $departDate < date('Y-m-d')) {
+    header('Location: ferries.php');
+    exit;
+}
+if ($departDate === date('Y-m-d')) {
+    $todayTs = strtotime($departDate . ' ' . $departTime);
+    if ($todayTs !== false && $todayTs < time()) {
+        header('Location: ferries.php');
+        exit;
+    }
+}
+
 $totalPrice = $pricePerPax * $passengers;
 $pageTitle  = t('Pesan Ferry') . ' — ' . e($company);
 $errors     = [];

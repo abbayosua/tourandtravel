@@ -12,12 +12,20 @@ if (!$car) { header('Location: rental-cars.php'); exit; }
 $pageTitle = tContent($car, 'name');
 
 $bookingSuccess = '';
+$bookingError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $days = (int)($_POST['days'] ?? 1);
     $name = trim($_POST['name'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
-    if ($name && $phone && $days > 0) {
+    $email = trim($_POST['email'] ?? '');
+    $pickup = trim((string)($_POST['pickup_date'] ?? ''));
+    if ($pickup === '' || $pickup < date('Y-m-d')) $bookingError = t('Tanggal pickup wajib diisi dan tidak boleh hari lampau');
+    elseif ($name && $phone && $days > 0) {
         $total = $car['price_per_day'] * $days;
+        $code = 'RC' . strtoupper(bin2hex(random_bytes(5)));
+        $ins = db()->prepare("INSERT INTO rental_bookings (booking_code, car_id, user_id, pickup_date, days, price_per_day, total_price, name, phone, email, car_name, city, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
+        $ins->execute([$code, (int)$car['id'], $_SESSION['user_id'] ?? null, $pickup, $days, (float)$car['price_per_day'], $total, $name, $phone, $email ?: null, $car['name'], $car['city'] ?? null]);
+        $rentalId = (int)db()->lastInsertId();
         $walletDeduct = 0;
         if (!empty($_SESSION['user_id']) && !empty($_POST['use_wallet'])) {
             require_once 'includes/wallet.php';
@@ -29,10 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($walletDeduct > 0 && !empty($_SESSION['user_id'])) {
             require_once 'includes/wallet.php';
-            spendWallet($_SESSION['user_id'], $walletDeduct, 'rental_booking', 0);
+            spendWallet($_SESSION['user_id'], $walletDeduct, 'rental_booking', $rentalId);
         }
-        // PRG: hindari re-submit (double wallet deduct) saat refresh.
-        $_SESSION['rental_booking_flash'] = t('Booking berhasil! Total:') . ' ' . formatRupiah($total) . ' (' . $days . ' ' . t('hari') . ')';
+        $_SESSION['rental_booking_flash'] = t('Booking berhasil! Kode:') . ' ' . $code . ' — ' . t('Total:') . ' ' . formatRupiah($total) . ' (' . $days . ' ' . t('hari') . ', ' . t('Pickup:') . ' ' . $pickup . ') <a href="track.php?code=' . $code . '">' . t('Lacak booking') . '</a>';
         header('Location: rental-car-detail.php?' . http_build_query(['slug' => $car['slug'], 'booking' => 'success']));
         exit;
     }
@@ -76,6 +83,7 @@ require_once 'includes/header-shared.php';
                     <div class="card-body">
                         <h5 class="fw-bold text-primary"><?= formatRupiah($car['price_per_day']) ?> <small class="fw-normal text-muted">/<?= t('hari') ?></small></h5>
                         <?php if ($bookingSuccess): ?><div class="alert alert-success py-2 small"><?= $bookingSuccess ?></div><?php endif; ?>
+                        <?php if ($bookingError): ?><div class="alert alert-danger py-2 small"><?= e($bookingError) ?></div><?php endif; ?>
                         <?php if (!isLoggedIn()): ?>
                             <div class="alert alert-warning py-2 small mb-2"><i class="bi bi-info-circle me-1"></i><?= t('Anda dapat booking sebagai tamu.') ?></div>
                         <?php endif; ?>
@@ -87,8 +95,10 @@ require_once 'includes/header-shared.php';
                                 </div>
                                 <div class="klook-promo-result small mt-1" id="promoResultRental"></div>
                             </div>
+                            <div class="mb-2"><label class="form-label small"><?= t('Tanggal Pickup') ?> <span class="text-danger">*</span></label><?php require_once 'includes/components/date-picker.php'; renderDatePicker(['name' => 'pickup_date', 'value' => date('Y-m-d', strtotime('+1 day')), 'min' => 'today', 'required' => true, 'cls' => 'form-control form-control-sm']); ?></div>
                             <div class="mb-2"><label class="form-label small"><?= t('Jumlah Hari') ?></label><input type="number" name="days" class="form-control form-control-sm" min="1" value="1" required></div>
                             <div class="mb-2"><label class="form-label small"><?= t('Nama') ?></label><input type="text" name="name" class="form-control form-control-sm" required></div>
+                            <div class="mb-2"><label class="form-label small"><?= t('Email') ?></label><input type="email" name="email" class="form-control form-control-sm"></div>
                             <div class="mb-2"><label class="form-label small"><?= t('No. Telepon') ?></label><input type="text" name="phone" class="form-control form-control-sm" required></div>
                             <button type="submit" class="btn btn-primary w-100 mt-2"><?= t('Sewa Sekarang') ?></button>
                             <?php if (!empty($_SESSION['user_id'])): require_once 'includes/wallet.php'; $walletBal = getWalletBalance($_SESSION['user_id']); ?>

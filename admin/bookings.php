@@ -28,6 +28,7 @@ $tableMap = [
     'hotel' => 'hotel_bookings',
     'flight' => 'flight_bookings',
     'ferry' => 'ferry_bookings',
+    'rental' => 'rental_bookings',
 ];
 
 
@@ -262,7 +263,22 @@ if (!$typeFilter || $typeFilter === 'ferry') {
     } catch (Throwable $e) { /* tabel ferry_bookings belum ada */ }
 }
 
+// Rentals
+if (!$typeFilter || $typeFilter === 'rental') {
+    try {
+        $sql = "SELECT rb.*, rb.car_name as item_title, 'rental' AS btype, CONCAT(rb.days, ' hari') AS qty_label, rb.days AS qty_num, 'hari' AS qty_unit, rb.pickup_date AS date_label
+                FROM rental_bookings rb";
+        $params = [];
+        if ($statusFilter) { $sql .= " WHERE rb.status = ?"; $params[] = $statusFilter; }
+        $sql .= " ORDER BY rb.created_at DESC";
+        $st = db()->prepare($sql); $st->execute($params);
+        $all = array_merge($all, $st->fetchAll());
+    } catch (Throwable $e) { /* tabel rental_bookings belum ada */ }
+}
+
 usort($all, function ($a, $b) { return strtotime($b['created_at']) - strtotime($a['created_at']); });
+$q = trim($_GET['q'] ?? '');
+if ($q !== '') $all = array_values(array_filter($all, fn($r) => stripos(json_encode($r), $q) !== false));
 $allTotal = count($all);
 $perPage = 50;
 $page = max(1, (int)($_GET['page'] ?? 1));
@@ -273,11 +289,9 @@ $paged = array_slice($all, ($page - 1) * $perPage, $perPage);
 $tourBookingIds = [];
 foreach ($paged as $r) { if (($r['btype'] ?? '') === 'tour') $tourBookingIds[] = (int)$r['id']; }
 $participantMap = getBookingParticipantsMap($tourBookingIds);
-$q = trim($_GET['q'] ?? '');
-if ($q !== '') $all = array_values(array_filter($all, fn($r) => stripos(json_encode($r), $q) !== false));
 
-$typeName = ['tour' => t('Tour'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'hotel' => t('Hotel'), 'flight' => t('Pesawat')];
-$typeBadge = ['tour' => 'primary', 'attraction' => 'info', 'transfer' => 'warning text-dark', 'train' => 'success', 'esim' => 'secondary', 'hotel' => 'danger', 'flight' => 'dark'];
+$typeName = ['tour' => t('Tour'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'ferry' => t('Ferry'), 'rental' => t('Rental')];
+$typeBadge = ['tour' => 'primary', 'attraction' => 'info', 'transfer' => 'warning text-dark', 'train' => 'success', 'esim' => 'secondary', 'hotel' => 'danger', 'flight' => 'dark', 'ferry' => 'info', 'rental' => 'warning text-dark'];
 
 // Daftar peserta multi-peserta (tour) — dipindah ke atas (pagination)
 
