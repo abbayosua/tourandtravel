@@ -1,4 +1,5 @@
 <!-- Collection: <?= e($coll['name']) ?> -->
+<?php if (!empty($collTours)): ?>
 <section class="py-4">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -15,3 +16,4 @@
         </div>
     </div>
 </section>
+<?php endif; ?>

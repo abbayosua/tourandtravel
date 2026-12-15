@@ -90,13 +90,14 @@ require_once 'includes/header-shared.php';
                         <form method="POST" data-submit-once>
                             <div class="mb-2"><label class="form-label small"><?= t('Kode Promo (opsional)') ?></label>
                                 <div class="input-group input-group-sm">
-                                    <input type="text" name="promo_code" class="form-control klook-promo-input" placeholder="HEMAT10" id="promoCodeRental" autocomplete="off">
+                                    <input type="text" name="promo_code" class="form-control klook-promo-input" placeholder="<?= t('Masukkan kode promo') ?>" id="promoCodeRental" autocomplete="off">
                                     <button type="button" class="btn btn-outline-primary klook-promo-btn" onclick="applyPromo('promoCodeRental','promoResultRental',<?= (float)$car['price_per_day'] ?>)"><?= t('Pakai') ?></button>
                                 </div>
                                 <div class="klook-promo-result small mt-1" id="promoResultRental"></div>
                             </div>
                             <div class="mb-2"><label class="form-label small"><?= t('Tanggal Pickup') ?> <span class="text-danger">*</span></label><?php require_once 'includes/components/date-picker.php'; renderDatePicker(['name' => 'pickup_date', 'value' => date('Y-m-d', strtotime('+1 day')), 'min' => 'today', 'required' => true, 'cls' => 'form-control form-control-sm']); ?></div>
-                            <div class="mb-2"><label class="form-label small"><?= t('Jumlah Hari') ?></label><input type="number" name="days" class="form-control form-control-sm" min="1" value="1" required></div>
+                            <div class="mb-2"><label class="form-label small"><?= t('Jumlah Hari') ?></label><input type="number" name="days" id="rentalDays" class="form-control form-control-sm" min="1" value="1" required></div>
+                            <div class="bg-light rounded p-2 mb-2 small d-flex justify-content-between"><span id="rentalBreakdown"><?= formatRupiah($car['price_per_day']) ?> × 1 <?= t('hari') ?></span><strong class="text-primary" id="rentalTotal"><?= formatRupiah($car['price_per_day']) ?></strong></div>
                             <div class="mb-2"><label class="form-label small"><?= t('Nama') ?></label><input type="text" name="name" class="form-control form-control-sm" required></div>
                             <div class="mb-2"><label class="form-label small"><?= t('Email') ?></label><input type="email" name="email" class="form-control form-control-sm"></div>
                             <div class="mb-2"><label class="form-label small"><?= t('No. Telepon') ?></label><input type="text" name="phone" class="form-control form-control-sm" required></div>
@@ -117,3 +118,6 @@ require_once 'includes/header-shared.php';
     </div>
 </section>
 <?php require_once 'includes/footer-shared.php'; ?>
+<script>
+(function(){var d=document.getElementById('rentalDays');if(!d)return;var f=function(){var n=Math.max(1,parseInt(d.value||1,10));var t=document.getElementById('rentalTotal');var b=document.getElementById('rentalBreakdown');if(t)t.textContent='Rp '+Math.round(<?= (float)$car['price_per_day'] ?>*n).toLocaleString('id-ID');if(b)b.textContent='Rp '+Math.round(<?= (float)$car['price_per_day'] ?>).toLocaleString('id-ID')+' × '+n+' <?= t('hari') ?>';};d.addEventListener('input',f);f();})();
+</script>

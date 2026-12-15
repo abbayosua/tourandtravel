@@ -58,8 +58,11 @@ foreach ($collections as $coll) {
         $st->execute($ids);
         $collectionTours[$coll['id']] = $st->fetchAll();
     } else {
-        // Fallback: best seller tours
-        $collectionTours[$coll['id']] = db()->query("SELECT * FROM tours WHERE is_active = 1 AND best_seller = 1 LIMIT 4")->fetchAll();
+        // Fallback: best seller tours, lalu rating tertinggi bila flag kosong
+        $collectionTours[$coll['id']] = db()->query("SELECT * FROM tours WHERE is_active = 1 AND best_seller = 1 ORDER BY rating DESC LIMIT 4")->fetchAll();
+        if (empty($collectionTours[$coll['id']])) {
+            $collectionTours[$coll['id']] = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY rating DESC, total_reviews DESC LIMIT 4")->fetchAll();
+        }
     }
 }
 

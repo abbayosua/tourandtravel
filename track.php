@@ -15,6 +15,7 @@ $booking = null;
 $trackType = '';
 $trackItem = '';
 $trackDate = '';
+$trackDate2 = '';
 $trackQty = '';
 if ($code !== '') {
     $stmt = db()->prepare("
@@ -31,6 +32,7 @@ if ($code !== '') {
         $trackType = 'tour';
         $trackItem = tContent(['title' => $booking['tour_title'], 'title_en' => $booking['tour_title_en'] ?? '', 'title_zh' => $booking['tour_title_zh'] ?? ''], 'title');
         $trackDate = $booking['departure_date'];
+        $trackDate2 = $booking['return_date'] ?? '';
         $trackQty = $booking['participants'] . ' ' . t('orang');
     }
 }
@@ -66,6 +68,7 @@ if (!$booking && preg_match('/^HTB-(\d+)$/', $code, $hm)) {
             $trackType = 'hotel';
             $trackItem = $r['hotel_name'] . ($r['room_name'] ? ' — ' . $r['room_name'] : '');
             $trackDate = $r['checkin'];
+            $trackDate2 = $r['checkout'];
             $trackQty = ($r['rooms'] ?? 1) . ' ' . t('Kamar') . ' · ' . ($r['guests'] ?? 0) . ' ' . t('Tamu');
         }
     } catch (Throwable $e) {}
@@ -102,6 +105,7 @@ if (!$booking && preg_match('/^RC[A-F0-9]{10}$/i', $code)) {
             $trackType = 'rental';
             $trackItem = $r['car_name'] ?? t('Rental Mobil');
             $trackDate = $r['pickup_date'];
+            $trackDate2 = date('Y-m-d', strtotime($r['pickup_date'] . ' +' . max(1, (int)$r['days']) . ' days'));
             $trackQty = $r['days'] . ' ' . t('Hari');
         }
     } catch (Throwable $e) {}
@@ -198,7 +202,7 @@ require_once 'includes/header-shared.php';
                             <tr><td class="text-muted ps-0"><?= $trackType === 'tour' ? t('Paket Tour') : ($trackType === 'ferry' ? t('Ferry') : ($trackType === 'hotel' ? t('Hotel') : ($trackType === 'rental' ? t('Rental Mobil') : t('Pesawat')))) ?></td><td class="fw-semibold"><?= e($trackItem) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Nama') ?></td><td class="fw-semibold"><?= e($booking['name'] ?? '') ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('WhatsApp') ?></td><td class="fw-semibold"><?= e($booking['phone'] ?? '') ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Keberangkatan') ?></td><td class="fw-semibold"><?= $trackDate ? formatDate($trackDate) : '-' ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= $trackType === 'hotel' ? t('Check-in') : ($trackType === 'rental' ? t('Tanggal Pickup') : t('Keberangkatan')) ?></td><td class="fw-semibold"><?= $trackDate ? formatDate($trackDate) : '-' ?><?= $trackDate2 ? ' → ' . formatDate($trackDate2) : '' ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Peserta') ?></td><td class="fw-semibold"><?= e($trackQty) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Total') ?></td><td class="fw-semibold text-primary"><?= formatRupiah($booking['total_price']) ?></td></tr>
                             <?php if ($participants): ?>

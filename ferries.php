@@ -114,7 +114,8 @@ require_once 'includes/header-shared.php';
 <div class="voyage-spreader"></div>
 <section class="py-4 bg-light" style="min-height:60vh;">
     <div class="container">
-        <?php if (!empty($ferries)): ?>
+        <?php if (!empty($_GET['error'])): ?><div class="alert alert-danger py-2 mb-3 small"><?= e($_GET['error']) ?></div><?php endif; ?>
+<?php if (!empty($ferries)): ?>
         <?php $minPrice = min(array_column($ferries, 'price')); ?>
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div><h5 class="fw-bold mb-0"><?= count($ferries) ?> <?= t('Jadwal Ferry') ?></h5><small class="text-muted"><?= formatDate($date) ?> · <?= e($from) ?> → <?= e($to) ?> · <?= $passengers ?> <?= t('pax') ?></small></div>
@@ -122,6 +123,8 @@ require_once 'includes/header-shared.php';
         <div class="row g-3">
             <?php foreach ($ferries as $f):
                 $isCheapest = (float)$f['price'] === (float)$minPrice;
+                $fDate = $f['date'] ?? $date;
+                $fPast = strtotime($fDate . ' ' . ($f['departure_time'] ?? '00:00')) < time();
                 $logo = easybookCompanyLogo($f['company']);
                 $bookUrl = 'ferry-booking.php?company=' . urlencode($f['company']) . '&from=' . urlencode($f['from_terminal'] ?: $from) . '&to=' . urlencode($f['to_terminal'] ?: $to) . '&date=' . e($f['date'] ?? $date) . '&time=' . urlencode($f['departure_time']) . '&price=' . (float)$f['price'] . '&passengers=' . $passengers . '&vessel=' . urlencode($f['vessel_name'] ?? '') . '&from_terminal=' . urlencode($f['from_terminal'] ?? '') . '&to_terminal=' . urlencode($f['to_terminal'] ?? '') . '&arrival_time=' . urlencode($f['arrival_time'] ?? '');
             ?>
@@ -144,7 +147,7 @@ require_once 'includes/header-shared.php';
                             </div>
                             <div class="col-md-2 text-center"><?php if ($isCheapest): ?><span class="badge bg-success rounded-pill"><?= t('Hemat') ?></span><?php else: ?><span class="badge bg-light text-dark border rounded-pill"><?= t('Ferry') ?></span><?php endif; ?><small class="d-block text-muted mt-1" style="font-size:11px"><i class="bi bi-ticket-perforated me-1"></i><?= t('e-ticket') ?></small></div>
                             <div class="col-md-2 text-center"><div class="fs-6 fw-bold text-primary"><?= formatRupiah($f['price']) ?></div><small class="text-muted">/ <?= t('orang') ?></small></div>
-                            <div class="col-md-2 text-md-end"><a href="<?= $bookUrl ?>" class="btn btn-primary rounded-pill px-4 fw-semibold w-100" data-testid="btn-book-ferry"><?= t('Pesan') ?></a></div>
+                            <div class="col-md-2 text-md-end"><?php if ($fPast): ?><span class="badge bg-secondary rounded-pill px-3 py-2" data-testid="ferry-past"><?= t('Sudah berangkat') ?></span><?php else: ?><a href="<?= $bookUrl ?>" class="btn btn-primary rounded-pill px-4 fw-semibold w-100" data-testid="btn-book-ferry"><?= t('Pesan') ?></a><?php endif; ?></div>
                         </div>
                     </div>
                 </div>

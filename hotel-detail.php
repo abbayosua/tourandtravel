@@ -625,7 +625,7 @@ require_once 'includes/header-shared.php';
                             <div class="mb-2">
                                 <label class="form-label small"><?= t('Kode Promo (opsional)') ?></label>
                                 <div class="input-group input-group-sm">
-                                    <input type="text" name="promo_code" class="form-control klook-promo-input" placeholder="HEMAT10" id="promoCodeHotel" autocomplete="off">
+                                    <input type="text" name="promo_code" class="form-control klook-promo-input" placeholder="<?= t('Masukkan kode promo') ?>" id="promoCodeHotel" autocomplete="off">
                                     <button type="button" class="btn btn-outline-primary klook-promo-btn" onclick="applyPromoHotel()"><?= t('Pakai') ?></button>
                                 </div>
                                 <div class="klook-promo-result small mt-1" id="promoResultHotel"></div>
@@ -758,6 +758,8 @@ require_once 'includes/header-shared.php';
                             var opt2 = sel2 ? sel2.options[sel2.selectedIndex] : null;
                             var roomRate2 = (opt2 && opt2.value) ? parseFloat(opt2.dataset.rate) : NaN;
                             var sub = calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value), roomRate2).total;
+                            result.textContent = '<?= t('Memeriksa kode promo') ?>...';
+                            result.className = 'klook-promo-result small mt-1 text-muted';
                             fetch('apply-promo-ajax.php', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: 'code=' + encodeURIComponent(code) + '&subtotal=' + encodeURIComponent(sub) })
                             .then(function(r){ return r.json(); })
                             .then(function(d){

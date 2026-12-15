@@ -48,7 +48,7 @@ $navMenuItems = array_values(array_filter($voyageMenus, fn($m) => !empty($m['sho
         <a class="voyage-icon position-relative" href="notifications.php" title="<?= t('Notifikasi') ?>"><i class="bi bi-bell"></i><?php if ($navUnread > 0): ?><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px;"><?= $navUnread > 9 ? '9+' : $navUnread ?></span><?php endif; ?></a>
         <?php endif; ?>
         <div class="dropdown voyage-drop">
-            <a class="voyage-icon nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="currencyDropdown" aria-label="<?= e(t('Mata Uang')) ?>"><i class="bi bi-currency-exchange"></i> <span id="currencyLabel">IDR</span></a>
+            <a class="voyage-icon nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="currencyDropdown" aria-label="<?= e(t('Mata Uang')) ?>"><i class="bi bi-currency-exchange"></i> <span id="currencyLabel"><?= e(getActiveCurrency()) ?></span></a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="currencyDropdown">
                 <li><a class="dropdown-item currency-btn" href="#" data-currency="IDR">IDR (Rp)</a></li>
                 <li><a class="dropdown-item currency-btn" href="#" data-currency="SGD">SGD (S$)</a></li>

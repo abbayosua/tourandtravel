@@ -26,7 +26,18 @@ if ($subtotal <= 0) {
 try {
     $promo = validatePromoCode((string)($_POST['code'] ?? ''), (float)($_POST['subtotal'] ?? 0));
     if (!$promo) {
-        echo json_encode(['success' => false, 'message' => t('Kode promo tidak berlaku')]);
+        $row = db()->prepare("SELECT * FROM promo_codes WHERE code = ? LIMIT 1");
+        $row->execute([strtoupper(trim($_POST['code'] ?? ''))]);
+        $pr = $row->fetch();
+        $reason = t('Kode promo tidak berlaku');
+        if ($pr) {
+            $today = date('Y-m-d');
+            if (!$pr['is_active']) $reason = t('Kode promo tidak aktif');
+            elseif ($today < $pr['valid_from'] || $today > $pr['valid_until']) $reason = t('Kode promo sudah kedaluwarsa atau belum berlaku');
+            elseif ($pr['usage_limit'] !== null && (int)$pr['used_count'] >= (int)$pr['usage_limit']) $reason = t('Kuota kode promo sudah habis');
+            elseif ($pr['min_purchase'] !== null && (float)$_POST['subtotal'] < (float)$pr['min_purchase']) $reason = t('Minimal belanja') . ' ' . formatRupiah((float)$pr['min_purchase']);
+        }
+        echo json_encode(['success' => false, 'message' => $reason]);
         exit;
     }
     echo json_encode([

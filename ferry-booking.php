@@ -27,13 +27,13 @@ if (!$company || !$routeFrom || !$routeTo || !$departDate || !$departTime || $pr
 // Jadwal sudah lewat tidak boleh dibooking (tanggal terpilih harus persis dari search)
 $departTs = strtotime($departDate);
 if ($departTs === false || $departDate < date('Y-m-d')) {
-    header('Location: ferries.php');
+    header('Location: ferries.php?error=' . urlencode(t('Jadwal ini sudah lewat dan tidak tersedia. Silakan pilih jadwal lain.')));
     exit;
 }
 if ($departDate === date('Y-m-d')) {
     $todayTs = strtotime($departDate . ' ' . $departTime);
     if ($todayTs !== false && $todayTs < time()) {
-        header('Location: ferries.php');
+        header('Location: ferries.php?error=' . urlencode(t('Jadwal ini sudah berangkat dan tidak tersedia. Silakan pilih jadwal lain.')));
         exit;
     }
 }

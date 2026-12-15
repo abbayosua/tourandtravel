@@ -139,13 +139,16 @@ document.addEventListener('submit', function (e) {
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    var current = localStorage.getItem('currency') || 'IDR';
+    var m = document.cookie.match(/(?:^|;\s*)currency=([^;]+)/);
+    var current = m ? decodeURIComponent(m[1]) : (localStorage.getItem('currency') || 'IDR');
+    if (m) { try { localStorage.setItem('currency', current); } catch(e) {} }
     var label = document.getElementById('currencyLabel');
     if (label) label.textContent = current;
     document.querySelectorAll('.currency-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             setTimeout(function() {
-                var c = localStorage.getItem('currency') || 'IDR';
+                var mm = document.cookie.match(/(?:^|;\s*)currency=([^;]+)/);
+                var c = mm ? decodeURIComponent(mm[1]) : (localStorage.getItem('currency') || 'IDR');
                 if (label) label.textContent = c;
             }, 50);
         });

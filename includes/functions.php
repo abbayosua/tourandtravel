@@ -42,6 +42,20 @@ function getDefaultCurrency() {
 }
 
 /**
+ * Mata uang aktif untuk request ini (Assignment 2 B13):
+ * 1) cookie `currency` manual pengguna menang;
+ * 2) bahasa id → IDR; en/zh → default DB.
+ * Dipakai navbar label + formatCurrencySpan agar header/filter/detail konsisten.
+ */
+function getActiveCurrency(): string {
+    if (!empty($_COOKIE['currency']) && in_array($_COOKIE['currency'], ['IDR', 'SGD', 'USD'], true)) {
+        return $_COOKIE['currency'];
+    }
+    if (function_exists('getCurrentLang') && getCurrentLang() === 'id') return 'IDR';
+    return getDefaultCurrency();
+}
+
+/**
  * Set default currency in DB
  */
 function setDefaultCurrency($code) {
@@ -181,8 +195,8 @@ function convertCurrency($amount, $from, $to) {
  * Format price with currency code
  */
 function formatCurrency($amount, $currency = null, $sourceCurrency = null) {
-    if (!$currency) $currency = getDefaultCurrency();
-    if (!$sourceCurrency) $sourceCurrency = getDefaultCurrency();
+    if (!$currency) $currency = getActiveCurrency();
+    if (!$sourceCurrency) $sourceCurrency = getActiveCurrency();
     $converted = convertCurrency($amount, $sourceCurrency, $currency);
     $config = getSupportedCurrencies()[$currency] ?? getSupportedCurrencies()['IDR'];
 
@@ -200,7 +214,7 @@ function formatCurrency($amount, $currency = null, $sourceCurrency = null) {
  */
 function formatCurrencySpan($amount, $sourceCurrency = null, $extraClass = '') {
     if (!$sourceCurrency) $sourceCurrency = getDefaultCurrency();
-    return '<span class="currency-price ' . $extraClass . '" data-price="' . htmlspecialchars($amount) . '" data-from-currency="' . htmlspecialchars($sourceCurrency) . '">' . formatCurrency($amount, getDefaultCurrency(), $sourceCurrency) . '</span>';
+    return '<span class="currency-price ' . $extraClass . '" data-price="' . htmlspecialchars($amount) . '" data-from-currency="' . htmlspecialchars($sourceCurrency) . '">' . formatCurrency($amount, getActiveCurrency(), $sourceCurrency) . '</span>';
 }
 
 /**
@@ -915,11 +929,12 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
         }
     }
 
-    // Sort — gunakan harga efektif (flash sale bila aktif) agar urutan = harga yang dilihat user
-    $effPrice = "CASE WHEN fs.id IS NOT NULL THEN ROUND(tours.price * (100 - fs.discount_percent) / 100, 2) ELSE tours.price END";
+    // Sort — gunakan harga efektif dalam IDR ternormalisasi (urutan = harga tampil user)
+    $effPriceIdr = "CASE tours.price_currency WHEN 'SGD' THEN (CASE WHEN fs.id IS NOT NULL THEN tours.price * (100 - fs.discount_percent) / 100 ELSE tours.price END) * 12300 WHEN 'USD' THEN (CASE WHEN fs.id IS NOT NULL THEN tours.price * (100 - fs.discount_percent) / 100 ELSE tours.price END) * 16500 ELSE (CASE WHEN fs.id IS NOT NULL THEN tours.price * (100 - fs.discount_percent) / 100 ELSE tours.price END) END";
+    $effPrice = $effPriceIdr;
     $sql .= match($sort) {
-        'termurah' => " ORDER BY $effPrice ASC",
-        'termahal' => " ORDER BY $effPrice DESC",
+        'termurah' => " ORDER BY $effPrice ASC, tours.id ASC",
+        'termahal' => " ORDER BY $effPrice DESC, tours.id ASC",
         'rating' => " ORDER BY rating DESC, total_reviews DESC",
         'popular' => " ORDER BY total_reviews DESC, rating DESC",
         default => " ORDER BY created_at DESC"
