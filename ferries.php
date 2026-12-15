@@ -105,9 +105,7 @@ require_once 'includes/components/hero-loader.php';
 $heroSlides = getHeroSlides('ferry');
 require_once 'includes/header-shared.php';
 ?>
-<?php if (!$search): ?>
 <?php $tsMode = 'ferry'; require __DIR__ . '/includes/homepage/transport-search.php'; ?>
-<?php endif; ?>
         
 
 <?php if ($search): ?>

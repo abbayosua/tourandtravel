@@ -202,9 +202,11 @@ require_once 'includes/header-shared.php';
                             <tr><td class="text-muted ps-0"><?= $trackType === 'tour' ? t('Paket Tour') : ($trackType === 'ferry' ? t('Ferry') : ($trackType === 'hotel' ? t('Hotel') : ($trackType === 'rental' ? t('Rental Mobil') : t('Pesawat')))) ?></td><td class="fw-semibold"><?= e($trackItem) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Nama') ?></td><td class="fw-semibold"><?= e($booking['name'] ?? '') ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('WhatsApp') ?></td><td class="fw-semibold"><?= e($booking['phone'] ?? '') ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= $trackType === 'hotel' ? t('Check-in') : ($trackType === 'rental' ? t('Tanggal Pickup') : t('Keberangkatan')) ?></td><td class="fw-semibold"><?= $trackDate ? formatDate($trackDate) : '-' ?><?= $trackDate2 ? ' → ' . formatDate($trackDate2) : '' ?></td></tr>
+                            <?php if ($trackType === 'hotel'): ?><tr><td class="text-muted ps-0"><?= t('Check-in') ?></td><td class="fw-semibold"><?= $trackDate ? formatDate($trackDate) : '-' ?></td></tr><tr><td class="text-muted ps-0"><?= t('Check-out') ?></td><td class="fw-semibold"><?= $trackDate2 ? formatDate($trackDate2) : '-' ?></td></tr>
+<?php elseif ($trackType === 'rental'): ?><tr><td class="text-muted ps-0"><?= t('Tanggal Pickup') ?></td><td class="fw-semibold"><?= $trackDate ? formatDate($trackDate) : '-' ?></td></tr><tr><td class="text-muted ps-0"><?= t('Tanggal Kembali') ?></td><td class="fw-semibold"><?= $trackDate2 ? formatDate($trackDate2) : '-' ?></td></tr>
+<?php else: ?><tr><td class="text-muted ps-0"><?= t('Keberangkatan') ?></td><td class="fw-semibold"><?= $trackDate ? formatDate($trackDate) : '-' ?><?= $trackDate2 ? ' → ' . formatDate($trackDate2) : '' ?></td></tr><?php endif; ?>
                             <tr><td class="text-muted ps-0"><?= t('Peserta') ?></td><td class="fw-semibold"><?= e($trackQty) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Total') ?></td><td class="fw-semibold text-primary"><?= formatRupiah($booking['total_price']) ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Total') ?></td><td class="fw-semibold text-primary"><?= formatCurrency($booking['total_price'], getActiveCurrency(), 'IDR') ?></td></tr>
                             <?php if ($participants): ?>
                             <tr><td class="text-muted ps-0"><?= t('Data Peserta') ?></td><td>
                                 <?php foreach ($participants as $pi => $p): ?>
@@ -227,7 +229,7 @@ require_once 'includes/header-shared.php';
                         <?php if ($manualPending): $manualBanks = getManualBankAccounts(); $manualNote = getManualPaymentNote(); ?>
                         <div class="bg-warning bg-opacity-10 border border-warning rounded-4 p-3 mt-4 text-start" data-testid="track-manual-payment">
                             <h6 class="fw-semibold mb-3"><i class="bi bi-bank me-1"></i><?= t('Instruksi Pembayaran') ?></h6>
-                            <p class="small mb-2"><?= t('Silakan transfer tepat sebesar') ?> <strong class="text-primary"><?= formatRupiah($booking['total_price']) ?></strong><?= !empty($manualBanks) ? ' ' . t('ke rekening berikut:') : '.' ?></p>
+                            <p class="small mb-2"><?= t('Silakan transfer tepat sebesar') ?> <strong class="text-primary"><?= formatCurrency($booking['total_price'], getActiveCurrency(), 'IDR') ?></strong><?= !empty($manualBanks) ? ' ' . t('ke rekening berikut:') : '.' ?></p>
                             <?php if (!empty($manualBanks)): ?>
                             <ul class="list-unstyled mb-2 small">
                                 <?php foreach ($manualBanks as $mb): ?>

@@ -9,9 +9,9 @@ if ($statDest <= 0) { try { $statDest = (int)db()->query("SELECT COUNT(DISTINCT 
 <section class="voyage-glass-sec border-bottom">
     <div class="container py-3">
         <div class="row text-center g-2">
-            <div class="col-3"><div class="fw-bold text-primary fs-5"><?= number_format($statTours) ?>+</div><small class="text-muted"><?= t('Paket Tour') ?></small></div>
-            <div class="col-3"><div class="fw-bold text-primary fs-5"><?= number_format($statCustomers) ?>+</div><small class="text-muted"><?= t('Pelanggan') ?></small></div>
-            <div class="col-3"><div class="fw-bold text-primary fs-5"><?= number_format($statDest) ?>+</div><small class="text-muted"><?= t('Destinasi') ?></small></div>
+            <div class="col-3"><div class="fw-bold text-primary fs-5"><?= number_format($statTours) ?></div><small class="text-muted"><?= t('Paket Tour') ?></small></div>
+            <div class="col-3"><div class="fw-bold text-primary fs-5"><?= number_format($statCustomers) ?></div><small class="text-muted"><?= t('Pelanggan') ?></small></div>
+            <div class="col-3"><div class="fw-bold text-primary fs-5"><?= number_format($statDest) ?></div><small class="text-muted"><?= t('Destinasi') ?></small></div>
             <div class="col-3"><div class="fw-bold text-primary fs-5">7</div><small class="text-muted"><?= t('Tahun') ?></small></div>
         </div>
     </div>

@@ -112,7 +112,6 @@ require_once 'includes/components/hero-loader.php';
 $heroSlides = getHeroSlides('train');
 require_once 'includes/header-shared.php';
 ?>
-<?php if (!$search): ?>
 <?php
 $tsMode = 'train';
 $tsAction = 'trains.php';
@@ -135,8 +134,6 @@ $tsPhFrom = t('Stasiun asal');
 $tsPhTo = t('Stasiun tujuan');
 require __DIR__ . '/includes/homepage/transport-search.php';
 ?>
-<?php endif; ?>
-
 <?php if ($search): ?>
 <section class="py-4">
     <div class="container">
@@ -155,7 +152,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 <select name="from" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($fromCities as $c): ?>
-                                        <option value="<?= e($c) ?>" <?= $routeFrom === $c ? 'selected' : '' ?>><?= e($c) ?></option>
+                                        <option value="<?= e($c) ?>" <?= ($routeFrom === $c || stripos($c, strtok($routeFrom, ',')) !== false) ? 'selected' : '' ?>><?= e($c) ?></option>
                                     <?php endforeach; ?>
                                 </select>
 
@@ -163,7 +160,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 <select name="to" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($toCities as $c): ?>
-                                        <option value="<?= e($c) ?>" <?= $routeTo === $c ? 'selected' : '' ?>><?= e($c) ?></option>
+                                        <option value="<?= e($c) ?>" <?= ($routeTo === $c || stripos($c, strtok($routeTo, ',')) !== false) ? 'selected' : '' ?>><?= e($c) ?></option>
                                     <?php endforeach; ?>
                                 </select>
 

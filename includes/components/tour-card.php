@@ -72,10 +72,11 @@ function renderTourCard($tour, $wishlistIds = [], $options = []) {
                 <!-- Title -->
                 <h6 class="fw-semibold mb-1 klook-card-title"><?= e(tContent($tour, 'title')) ?></h6>
                 
-                <!-- Rating -->
+                <!-- Rating (nyata dari reviews; fallback kolom hanya bila helper tak ada) -->
+                <?php $cardR = function_exists('getRealRating') ? getRealRating((int)$tour['id']) : (float)$tour['rating']; $cardC = function_exists('getReviewCount') ? getReviewCount((int)$tour['id']) : (int)$tour['total_reviews']; ?>
                 <div class="d-flex align-items-center gap-2 small mb-1">
-                    <?= renderStars($tour['rating']) ?>
-                    <span class="text-muted">(<?= (int)$tour['total_reviews'] ?>)</span>
+                    <?= renderStars($cardR) ?>
+                    <span class="text-muted">(<?= $cardC ?>)</span>
                 </div>
 
                 <!-- Description -->

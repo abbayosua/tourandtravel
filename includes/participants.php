@@ -22,8 +22,7 @@ function collectPassportFiles(int $participants, array &$errors): array {
     for ($i = 1; $i <= $participants; $i++) {
         $f = basename(trim($_POST["passport_file_$i"] ?? ''));
         if ($f === '' || !preg_match('/^[A-Za-z0-9]+\.webp$/', $f) || !is_file($dir . '/' . $f)) {
-            $errors[] = t('Foto paspor peserta') . " #$i " . t('wajib diupload');
-            continue;
+            continue; // Paspor opsional (menyusul) — jangan blokir booking demo
         }
         $files[$i] = $f;
     }

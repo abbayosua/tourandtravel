@@ -102,7 +102,6 @@ require_once 'includes/components/hero-loader.php';
 $heroSlides = getHeroSlides('pelni');
 require_once 'includes/header-shared.php';
 ?>
-<?php if (!$search): ?>
 <?php
 $tsMode = 'pelni';
 $tsAction = 'pelni.php';
@@ -124,8 +123,6 @@ $tsPhFrom = t('Pelabuhan asal');
 $tsPhTo = t('Pelabuhan tujuan');
 require __DIR__ . '/includes/homepage/transport-search.php';
 ?>
-<?php endif; ?>
-
 <?php if ($search): ?>
 <div class="voyage-spreader"></div>
 <section class="py-4 bg-light" style="min-height:60vh;">

@@ -79,7 +79,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['form_submitted'])) {
     if (!csrfCheck()) $errors[] = t('Sesi tidak valid, silakan muat ulang halaman.');
     if (!$name) $errors[] = t('Nama harus diisi');
     elseif (strlen($name) < 3) $errors[] = t('Nama minimal 3 karakter');
-    elseif (preg_match('/[0-9]/', $name)) $errors[] = t('Nama tidak boleh mengandung angka');
     if (!$phone) $errors[] = t('No. WhatsApp harus diisi');
     elseif (!preg_match('/^08\d{8,11}$/', $phone)) $errors[] = t('No. WhatsApp tidak valid (format: 08xxxxxxxxxx)');
     if (!$email) $errors[] = t('Email harus diisi');
@@ -421,7 +420,7 @@ require_once 'includes/header-shared.php';
                     $lng = 106.8 + (crc32($tour['id'] + 999) % 1000) / 1000;
                     require_once 'includes/components/map-leaflet.php';
                     renderMap('tourMap', [
-                        ['lat' => $lat, 'lng' => $lng, 'label' => tContent($tour, 'title'), 'price' => formatCurrencySpan($tour['price'], $tour['price_currency'] ?? 'IDR'), 'link' => null],
+                        ['lat' => $lat, 'lng' => $lng, 'label' => tContent($tour, 'title'), 'price' => formatCurrencySpan($tour['price'], $tour['price_currency'] ?? 'IDR', 'IDR'), 'link' => null],
                     ], $lat, $lng, 5);
                 ?>
             </div>
@@ -640,10 +639,10 @@ require_once 'includes/header-shared.php';
                     </div>
                     <?php $diskon = getDiskonPersen($tour); ?>
                     <?php $flashDetail = getFlashSalePrice((float)$tour['price'], 'tour', (int)$tour['id']); ?>
-                    <h4 class="fw-bold text-primary mb-0" data-testid="detail-price"><?= formatCurrencySpan($flashDetail['price'], $tour['price_currency'] ?? 'IDR') ?></h4>
+                    <h4 class="fw-bold text-primary mb-0" data-testid="detail-price"><?= formatCurrencySpan($flashDetail['price'], $tour['price_currency'] ?? 'IDR', 'IDR') ?></h4>
                     <?php if ($flashDetail['flash']): ?>
                     <div class="mb-1">
-                        <small class="text-decoration-line-through text-muted"><?= formatCurrencySpan($tour['price'], $tour['price_currency'] ?? 'IDR') ?></small>
+                        <small class="text-decoration-line-through text-muted"><?= formatCurrencySpan($tour['price'], $tour['price_currency'] ?? 'IDR', 'IDR') ?></small>
                         <span class="badge bg-danger">-<?= (int)$flashDetail['flash']['discount_percent'] ?>%</span>
                         <span class="badge bg-warning text-dark"><i class="bi bi-lightning-charge"></i> <?= t('Flash Sale') ?></span>
                         <?php if ($flashDetail['flash']['stock_limit'] !== null): ?><small class="d-block text-danger"><?= t('Sisa') ?> <?= max(0, (int)$flashDetail['flash']['stock_limit'] - (int)$flashDetail['flash']['sold_count']) ?> <?= t('slot') ?></small><?php endif; ?>
@@ -651,7 +650,7 @@ require_once 'includes/header-shared.php';
                     </div>
                     <?php endif; ?>
                     <?php if ($diskon > 0): ?>
-                        <small class="text-decoration-line-through text-muted"><?= formatCurrencySpan($tour['original_price']) ?></small>
+                        <small class="text-decoration-line-through text-muted"><?= formatCurrencySpan($tour['original_price'], 'IDR') ?></small>
                         <span class="badge bg-danger ms-1">-<?= $diskon ?>%</span>
                     <?php endif; ?>
                     <p class="text-muted">/ <?= t('orang') ?></p>
@@ -665,7 +664,7 @@ require_once 'includes/header-shared.php';
                     <?php if ($resPrice): ?>
                     <div class="alert alert-info py-2 mb-3 small" data-testid="reseller-price">
                         <i class="bi bi-tag me-1"></i>
-                        <strong><?= t('Harga Reseller') ?>:</strong> <?= formatRupiah($resPrice['price']) ?><?= t('/pax') ?>
+                        <strong><?= t('Harga Reseller') ?>:</strong> <?= formatCurrencySpan($resPrice['price'], 'IDR') ?><?= t('/pax') ?>
                         (<?= t('Min') ?> <?= $resPrice['min_pax'] ?> <?= t('pax') ?>)
                         <a href="reseller-booking.php?tour_id=<?= $tour['id'] ?>" class="btn btn-sm btn-info text-white ms-2"><?= t('Booking Reseller') ?></a>
                     </div>
@@ -824,7 +823,7 @@ require_once 'includes/header-shared.php';
                         $formCurrency = $tour['price_currency'] ?? 'IDR';
                         ?>
                         <div class="border rounded p-2 mb-3 bg-light small" data-testid="booking-summary">
-                            <div class="d-flex justify-content-between"><span><?= t('Subtotal') ?></span><span id="sumBase"><?= formatRupiah($formBasePrice) ?></span></div>
+                            <div class="d-flex justify-content-between"><span><?= t('Subtotal') ?></span><span id="sumBase"><?= formatCurrency($formBasePrice, getActiveCurrency(), $formCurrency) ?></span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumGroupRow"><span><?= t('Diskon Grup') ?> <span id="sumGroupPct"></span></span><span id="sumGroup">-Rp 0</span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumCorporateRow"><span><?= t('Diskon korporat') ?> <span id="sumCorporatePct"></span></span><span id="sumCorporate">-Rp 0</span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumPromoRow"><span><?= t('Promo') ?></span><span id="sumPromo">-Rp 0</span></div>
@@ -833,7 +832,7 @@ require_once 'includes/header-shared.php';
                             <div class="d-flex justify-content-between text-success d-none" id="sumWalletRow"><span><?= t('Saldo') ?></span><span id="sumWallet">-Rp 0</span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumInsRow" data-testid="insurance-row"><span><?= t('Asuransi perjalanan') ?> (3%)</span><span id="sumIns">Rp 0</span></div>
                             <hr class="my-1">
-                            <div class="d-flex justify-content-between fw-bold"><span><?= t('Total') ?></span><span id="sumTotal" data-testid="summary-total"><?= formatRupiah($formBasePrice) ?></span></div>
+                            <div class="d-flex justify-content-between fw-bold"><span><?= t('Total') ?></span><span id="sumTotal" data-testid="summary-total"><?= formatCurrency($formBasePrice, getActiveCurrency(), $formCurrency) ?></span></div>
                         </div>
                         <?php $corporatePct = isLoggedIn() ? getCorporateDiscount((int)$_SESSION['user_id']) : 0.0; ?>
                         <?php if (!empty($_SESSION['user_id'])): require_once 'includes/wallet.php'; $walletBal = getWalletBalance($_SESSION['user_id']); else: $walletBal = 0; endif; ?>
@@ -999,7 +998,7 @@ require_once 'includes/header-shared.php';
                                 var nameEl = document.getElementById('bookingName');
                                 var name = nameEl ? nameEl.value.trim() : '';
                                 if (name.length < 3) add(vMsg.nameMin, nameEl);
-                                else if (/[0-9]/.test(name)) add(vMsg.nameDigits, nameEl);
+                                
                                 var phoneEl = document.getElementById('bookingPhone');
                                 var phone = phoneEl ? phoneEl.value.trim() : '';
                                 if (!/^08\d{8,11}$/.test(phone)) add(vMsg.phoneBad, phoneEl);
@@ -1015,8 +1014,7 @@ require_once 'includes/header-shared.php';
                                     if (!(i === 1 && selfIncl) && (!pe || !pe.value.trim())) {
                                         add(vMsg.paxName + ' #' + i + ' ' + vMsg.paxRequired, pe);
                                     }
-                                    var pass = document.querySelector('input[name="passport_file_' + i + '"]');
-                                    if (!pass || !pass.value.trim()) add(vMsg.passport + ' #' + i + ' ' + vMsg.passportRequired, pe || pass);
+                                    // Paspor opsional (menyusul) — tidak memblokir demo/order
                                 }
                                 return { errs: errs, firstEl: firstEl };
                             }
@@ -1113,7 +1111,7 @@ require_once 'includes/header-shared.php';
                         <?php endif; ?>
                         <?php if (isLoggedIn() && isReseller((int)($_SESSION['user_id'] ?? 0)) && $resPrice): ?>
                         <div class="alert alert-info py-2 small mb-2 d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-wallet2 me-1"></i><?= t('Saldo Reseller') ?>: <strong><?= formatRupiah(getResellerBalance((int)$_SESSION['user_id'])) ?></strong></span>
+                            <span><i class="bi bi-wallet2 me-1"></i><?= t('Saldo Reseller') ?>: <strong><?= formatCurrencySpan(getResellerBalance((int)$_SESSION['user_id'])) ?></strong></span>
                             <a href="reseller-booking.php?tour_id=<?= $tour['id'] ?>" class="btn btn-sm btn-info text-white"><?= t('Bayar dari Saldo') ?></a>
                         </div>
                         <?php endif; ?>
@@ -1238,7 +1236,7 @@ require __DIR__ . '/includes/components/pax-modal.php';
                         <input type="number" name="target_price" class="form-control" min="1" step="1" required
                             placeholder="<?= t('Masukkan harga target') ?>"
                             value="<?= (int)($flashDetail['price'] * 0.9) ?>">
-                        <small class="text-muted"><?= t('Harga saat ini') ?>: <?= formatCurrencySpan($flashDetail['price'], $tour['price_currency'] ?? 'IDR') ?></small>
+                        <small class="text-muted"><?= t('Harga saat ini') ?>: <?= formatCurrencySpan($flashDetail['price'], $tour['price_currency'] ?? 'IDR', 'IDR') ?></small>
                     </div>
                     <div class="alert d-none py-2 small mb-0" id="priceAlertMsg" role="status"></div>
                 </div>

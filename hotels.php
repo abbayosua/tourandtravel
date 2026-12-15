@@ -27,7 +27,7 @@ $cities = db()->query("SELECT DISTINCT city FROM hotels WHERE is_active = 1 ORDE
 
 $whereSql = '';
 $params = [];
-if ($city) { $whereSql .= " AND city LIKE ?"; $params[] = "%$city%"; }
+if ($city) { $whereSql .= " AND (city LIKE ? OR name LIKE ?)"; $params[] = "%$city%"; $params[] = "%$city%"; }
 if ($stars) { $whereSql .= " AND star_rating = ?"; $params[] = (int)$stars; }
 if ($minPrice !== '') { $whereSql .= " AND price_per_night >= ?"; $params[] = (float)$minPrice; }
 if ($maxPrice !== '') { $whereSql .= " AND price_per_night <= ?"; $params[] = (float)$maxPrice; }
@@ -254,7 +254,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                     $displayPriceH = $flashH['price'];
                 ?>
                 <div class="card border-0 shadow-sm mb-3 overflow-hidden klook-hover-card position-relative">
-                    <button class="btn btn-sm position-absolute top-0 end-0 m-1 like-btn wishlist-btn klook-wishlist-btn text-white bg-dark bg-opacity-25" style="z-index:5;"
+                    <button class="btn btn-sm position-absolute top-0 start-0 m-1 like-btn wishlist-btn klook-wishlist-btn text-white bg-dark bg-opacity-25" style="z-index:5;"
                         onclick="return toggleWishlist(this, <?= (int)$h['id'] ?>, 'hotel', event)" title="<?= t('Simpan ke wishlist') ?>">
                         <i class="bi bi-heart<?= in_array((int)$h['id'], $hotelWishlistIds) ? '-fill text-danger' : '' ?>"></i>
                     </button>

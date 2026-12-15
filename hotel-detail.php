@@ -32,9 +32,9 @@ if (!empty($_GET['live'])) {
         $metaDesc = mb_substr(trim(strip_tags((string)($live['address'] ?? $live['desc'] ?? ''))), 0, 160);
         $isBooking = ($liveSrc === 'booking');
         $heroImgs = $isBooking ? ($live['images'] ?? []) : array_values(array_filter([$live['image'] ?? null]));
-        $hero = $heroImgs[0] ?? ('https://placehold.co/1200x500?text=' . urlencode($pageTitle));
+        $hero = $heroImgs[0] ?? ($hotel['cover_image'] ?? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80');
         $star = (int)($live['star'] ?? 0);
-        $priceText = isset($live['price']) && $live['price'] ? formatCurrencySpan((float)$live['price'], $live['currency'] ?? 'IDR') : '';
+        $priceText = isset($live['price']) && $live['price'] ? formatCurrency((float)$live['price'], getActiveCurrency(), $live['currency'] ?? 'IDR') : '';
         $lat = !empty($live['lat']) ? (float)$live['lat'] : null;
         $lng = !empty($live['lng']) ? (float)$live['lng'] : null;
         $srcLabel = ['oyorooms' => 'OYO', 'nusatrip' => 'NusaTrip', 'booking' => 'Booking.com'][$live['source'] ?? ''] ?? (string)($live['source'] ?? '');
@@ -64,7 +64,7 @@ if (!empty($_GET['live'])) {
                     <div class="col-lg-8">
                         <div class="card border-0 shadow-sm overflow-hidden mb-3">
                             <img src="<?= e($hero) ?>" class="w-100" style="height: 340px; object-fit: cover;" alt="<?= e($pageTitle) ?>"
-                                 onerror="this.src='https://placehold.co/1200x500?text=<?= urlencode($pageTitle) ?>'">
+                                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80'">
                             <?php if (count($heroImgs) > 1): ?>
                             <div class="d-flex gap-1 p-2 overflow-auto">
                                 <?php foreach (array_slice($heroImgs, 1, 5) as $im): ?>
@@ -335,16 +335,16 @@ require_once 'includes/header-shared.php';
             <div class="col-12 mb-3">
                 <div class="row g-2">
                     <div class="col-md-8">
-                        <a href="https://placehold.co/800x400?text=<?= urlencode($hotel['name']) ?>" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
-                            <img src="https://placehold.co/800x400?text=<?= urlencode($hotel['name']) ?>" class="w-100 rounded-4 shadow-sm lazy-image" style="height: 350px; object-fit: cover;" alt="" loading="lazy">
+                        <a href="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
+                            <img src="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="w-100 rounded-4 shadow-sm lazy-image" style="height: 350px; object-fit: cover;" alt="" loading="lazy">
                         </a>
                     </div>
                     <div class="col-md-4">
                         <div class="row g-2">
                             <?php for ($i=1; $i<=2; $i++): ?>
                             <div class="col-6 col-md-12">
-                                <a href="https://placehold.co/400x200?text=Gallery+<?= $i ?>" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?> - Gallery <?= $i ?>">
-                                    <img src="https://placehold.co/400x200?text=Gallery+<?= $i ?>" class="w-100 rounded-3 shadow-sm lazy-image" style="height: 170px; object-fit: cover;" alt="" loading="lazy">
+                                <a href="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
+                                    <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80" class="w-100 rounded-3 shadow-sm lazy-image" style="height: 170px; object-fit: cover;" alt="" loading="lazy">
                                 </a>
                             </div>
                             <?php endfor; ?>
@@ -412,7 +412,7 @@ require_once 'includes/header-shared.php';
                                             <?php if ($hr['breakfast']): ?><span class="badge bg-success-subtle text-success me-1"><?= t('Sarapan') ?></span><?php endif; ?>
                                             <?php if ($hr['refundable']): ?><span class="badge bg-primary-subtle text-primary"><?= t('Refundable') ?></span><?php else: ?><span class="badge bg-secondary-subtle text-secondary"><?= t('Non-refundable') ?></span><?php endif; ?>
                                         </td>
-                                        <td class="text-end fw-bold text-primary"><?= formatRupiah($hr['rate']) ?></td>
+                                        <td class="text-end fw-bold text-primary"><?= formatCurrencySpan($hr['rate'], 'IDR') ?></td>
                                         <td class="text-end">
                                             <button type="button" class="btn btn-sm btn-outline-primary room-select-btn" data-room="<?= $hr['id'] ?>" <?= $hr['stock'] < 1 ? 'disabled' : '' ?>>
                                                 <?= $hr['stock'] < 1 ? t('Habis') : t('Pilih') ?>
@@ -460,11 +460,11 @@ require_once 'includes/header-shared.php';
                     <div class="col-md-4">
                         <a href="hotel-detail.php?slug=<?= e($s['slug']) ?>" class="text-decoration-none">
                             <div class="card border-0 shadow-sm h-100">
-                                <img src="https://placehold.co/400x200?text=<?= urlencode($s['name']) ?>" class="card-img-top" style="height: 140px; object-fit: cover;" alt="">
+                                <img src="<?= e($s['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80') ?>" class="card-img-top" style="height: 140px; object-fit: cover;" alt="" loading="lazy">
                                 <div class="card-body p-2">
                                     <h6 class="fw-semibold small mb-0 text-dark"><?= e($s['name']) ?></h6>
                                     <span class="text-warning" style="font-size: 11px;"><?= str_repeat('★', $s['star_rating']) ?></span>
-                                    <div class="fw-bold text-primary small mt-1"><?= formatRupiah($s['price_per_night']) ?><small class="fw-normal text-muted">/<?= t('malam') ?></small></div>
+                                    <div class="fw-bold text-primary small mt-1"><?= formatCurrencySpan($s['price_per_night'], 'IDR') ?><small class="fw-normal text-muted">/<?= t('malam') ?></small></div>
                                 </div>
                             </div>
                         </a>
@@ -580,7 +580,7 @@ require_once 'includes/header-shared.php';
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
                     <div class="card-body p-4">
-                        <h5 class="fw-bold text-primary mb-3"><?= formatRupiah($hotel['price_per_night']) ?> <small class="fw-normal text-muted fs-6"><?= t('/malam') ?></small></h5>
+                        <h5 class="fw-bold text-primary mb-3"><?= formatCurrencySpan($hotel['price_per_night'], 'IDR') ?> <small class="fw-normal text-muted fs-6"><?= t('/malam') ?></small></h5>
 
                         <!-- Price Alert -->
                         <?php if (isLoggedIn()): ?>
@@ -614,9 +614,10 @@ require_once 'includes/header-shared.php';
                                 <label class="form-label small"><?= t('Tipe Kamar') ?></label>
                                 <select name="room_id_select" id="roomSelect" class="form-select form-select-sm" data-testid="room-select" required>
                                     <option value=""><?= t('Pilih tipe kamar') ?></option>
+                                    <?php $cheapestRoomId = 0; $cheapestRate = PHP_INT_MAX; foreach ($hotelRooms as $hr) { if ($hr['stock'] >= 1 && (float)$hr['rate'] < $cheapestRate) { $cheapestRate = (float)$hr['rate']; $cheapestRoomId = (int)$hr['id']; } } ?>
                                     <?php foreach ($hotelRooms as $hr): if ($hr['stock'] < 1) continue; ?>
-                                        <option value="<?= $hr['id'] ?>" data-rate="<?= (float)$hr['rate'] ?>" data-breakfast="<?= (int)$hr['breakfast'] ?>" data-refundable="<?= (int)$hr['refundable'] ?>" data-max-guest="<?= (int)$hr['max_guest'] ?>" data-stock="<?= (int)$hr['stock'] ?>">
-                                            <?= e(match(true) { getCurrentLang() === 'zh' && !empty($hr['name_zh']) => $hr['name_zh'], getCurrentLang() === 'en' && !empty($hr['name_en']) => $hr['name_en'], default => $hr['name'] }) ?> — <?= formatRupiah($hr['rate']) ?>
+                                        <option value="<?= $hr['id'] ?>" <?= (int)$hr['id'] === $cheapestRoomId ? 'selected' : '' ?> data-rate="<?= (float)$hr['rate'] ?>" data-breakfast="<?= (int)$hr['breakfast'] ?>" data-refundable="<?= (int)$hr['refundable'] ?>" data-max-guest="<?= (int)$hr['max_guest'] ?>" data-stock="<?= (int)$hr['stock'] ?>">
+                                            <?= e(match(true) { getCurrentLang() === 'zh' && !empty($hr['name_zh']) => $hr['name_zh'], getCurrentLang() === 'en' && !empty($hr['name_en']) => $hr['name_en'], default => $hr['name'] }) ?> — <?= formatCurrencySpan($hr['rate'], 'IDR') ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -917,7 +918,7 @@ require_once 'includes/header-shared.php';
                         <input type="number" name="target_price" class="form-control" min="1" step="1" required
                             placeholder="<?= t('Masukkan harga target') ?>"
                             value="<?= (int)($hotel['price_per_night'] * 0.9) ?>">
-                        <small class="text-muted"><?= t('Harga saat ini') ?>: <?= formatRupiah($hotel['price_per_night']) ?><?= t('/malam') ?></small>
+                        <small class="text-muted"><?= t('Harga saat ini') ?>: <?= formatCurrencySpan($hotel['price_per_night'], 'IDR') ?><?= t('/malam') ?></small>
                     </div>
                     <div class="alert d-none py-2 small mb-0" id="priceAlertMsgHotel" role="status"></div>
                 </div>

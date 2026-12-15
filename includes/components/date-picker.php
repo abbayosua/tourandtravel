@@ -164,6 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var opts = {
             dateFormat: 'Y-m-d',
             allowInput: true,
+            locale: (window.I18N && String(window.I18N.locale || '').indexOf('en') === 0) ? 'en' : ((window.I18N && String(window.I18N.locale || '').indexOf('zh') === 0) ? 'zh' : 'id'),
             showMonths: parseInt(el.getAttribute('data-dp-months') || '1', 10) || 1,
             onDayCreate: paintDay
         };

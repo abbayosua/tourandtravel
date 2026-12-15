@@ -63,15 +63,16 @@ function testCollectNamesUsesContactWhenSelfIncluded() {
 }
 
 function testCollectPassportFilesRejectsInvalid() {
+    // Paspor opsional (Chunk 3): tanpa file / path traversal → diabaikan tanpa error
     $errors = [];
     $files = collectPassportFiles(1, $errors);
     assertEquals([], $files, 'tanpa file → kosong');
-    assertEquals(1, count($errors), 'satu error wajib upload');
+    assertEquals(0, count($errors), 'paspor opsional, tanpa error');
 
     $_POST = ['passport_file_1' => '../../etc/passwd'];
     $errors2 = [];
     collectPassportFiles(1, $errors2);
-    assertTrue(count($errors2) === 1, 'path traversal ditolak');
+    assertTrue(count($errors2) === 0, 'path traversal diabaikan (opsional)');
     $_POST = [];
 }
 
