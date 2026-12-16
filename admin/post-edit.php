@@ -70,7 +70,7 @@ require_once __DIR__ . '/includes/admin-header.php';
         <div class="col-md-4">
             <div class="card border-0 shadow-sm mb-3"><div class="card-body p-4">
                 <div class="mb-3"><label class="form-label"><?= t('Cover') ?></label>
-                    <input type="file" name="cover" class="form-control" <?= $isAdd ? '' : '' ?>>
+                    <input type="file" id="coverFileInput" name="cover" class="form-control" <?= $isAdd ? '' : '' ?>>
                     <?php if (!empty($item['cover_image'])): ?><img id="coverPreview" src="<?= e(str_starts_with((string)$item['cover_image'], 'http') ? $item['cover_image'] : '../' . ltrim((string)$item['cover_image'], '/')) ?>" class="mt-2 rounded w-100" alt="" style="max-height:200px;object-fit:cover" onerror="this.style.display='none'"><div class="form-text"><?= e((string)$item['cover_image']) ?></div><?php endif; ?>
                 </div>
                 <div class="mb-3"><label class="form-label"><?= t('Kategori') ?></label><input name="category" class="form-control" value="<?= e($item['category']) ?>"></div>
@@ -86,5 +86,6 @@ require_once __DIR__ . '/includes/admin-header.php';
             </div></div>
         </div>
     </div>
+<script>var cf=document.getElementById('coverFileInput');if(cf){cf.addEventListener('change',function(){var f=cf.files&&cf.files[0];if(!f)return;var p=document.getElementById('coverPreview');if(!p){p=document.createElement('img');p.id='coverPreview';p.className='mt-2 rounded w-100';p.style.maxHeight='200px';p.style.objectFit='cover';cf.parentNode.appendChild(p);}p.src=URL.createObjectURL(f);p.style.display='block';});}</script>
 </form>
 <?php require_once __DIR__ . '/includes/admin-footer.php'; ?>
