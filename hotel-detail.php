@@ -717,7 +717,7 @@ require_once 'includes/header-shared.php';
                                     <label class="form-label small"><?= t('Kamar') ?></label>
                                     <select name="rooms" id="roomsSelect" class="form-select" onchange="updateTotal()">
                                         <?php for ($r=1; $r<=5; $r++): ?>
-                                        <option value="<?= $r ?>" <?= $prefillRooms === $r ? 'selected' : '' ?>><?= $r ?> <?= t('Kamar') ?></option>
+                                        <option value="<?= $r ?>" <?= $prefillRooms === $r ? 'selected' : '' ?>><?= $r ?> <?= getCurrentLang() === 'en' ? ($r === 1 ? 'Room' : 'Rooms') : t('Kamar') ?></option>
                                         <?php endfor; ?>
                                     </select>
                                 </div>
@@ -725,7 +725,7 @@ require_once 'includes/header-shared.php';
                                     <label class="form-label small"><?= t('Tamu') ?></label>
                                     <select name="guests" id="guestsSelect" class="form-select">
                                         <?php for ($g=1; $g<=10; $g++): ?>
-                                        <option value="<?= $g ?>" <?= $guests === $g ? 'selected' : '' ?>><?= $g ?> <?= t('Tamu') ?></option>
+                                        <option value="<?= $g ?>" <?= $guests === $g ? 'selected' : '' ?>><?= $g ?> <?= getCurrentLang() === 'en' ? ($g === 1 ? 'Guest' : 'Guests') : t('Tamu') ?></option>
                                         <?php endfor; ?>
                                     </select>
                                     <div class="small text-danger d-none mt-1" id="guestOverflow" data-testid="guest-overflow"><?= t('Jumlah tamu melebihi kapasitas kamar') ?></div>

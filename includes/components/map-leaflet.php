@@ -32,7 +32,7 @@ function renderMap(string $id, array $points, float $centerLat, float $centerLng
         var bounds = [];
         points.forEach(function(p) {
             var html = '<div style="font-weight:600;padding:2px 6px;">' + (p.price ? p.price : '') + '</div>';
-            L.marker([p.lat, p.lng]).addTo(map).bindPopup('<b>' + p.label + '</b>' + (p.link ? '<br><a href="' + p.link + '">' + <?= json_encode(t('Lihat detail')) ?> + '</a>' : '') + html);
+            var mk = L.marker([p.lat, p.lng]).addTo(map).bindPopup('<b>' + p.label + '</b>' + (p.link ? '<br><a href="' + p.link + '">' + <?= json_encode(t('Lihat detail')) ?> + '</a>' : '') + html); if(p.price){ mk.bindTooltip(p.price, {permanent:true, direction:'top', offset:[0,-28]}); }
             bounds.push([p.lat, p.lng]);
         });
         if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
