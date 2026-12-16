@@ -44,7 +44,7 @@ if ($bestSeller) {
     if ($bsCount > 0) $whereSql .= " AND best_seller = 1";
     else $bestSellerFallback = true;
 }
-$sql = "SELECT * FROM hotels WHERE is_active = 1" . $whereSql . match($sort) {
+$sql = "SELECT hotels.*, (SELECT MIN(rate) FROM hotel_rooms WHERE hotel_id = hotels.id AND is_active = 1 AND stock >= 1) AS cheapest_rate FROM hotels WHERE is_active = 1" . $whereSql . match($sort) {
     'price' => " ORDER BY price_per_night ASC",
     'price_desc' => " ORDER BY price_per_night DESC",
     'stars' => " ORDER BY star_rating DESC, price_per_night ASC",
@@ -256,6 +256,8 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                     $linkParams = 'slug=' . e($h['slug']) . '&checkin=' . urlencode($checkin ?: date('Y-m-d')) . '&checkout=' . urlencode($checkout ?: date('Y-m-d', strtotime('+2 days'))) . '&guests=' . $guests;
                     $flashH = getFlashSalePrice((float)$h['price_per_night'], 'hotel', (int)$h['id']);
                     $flashSaleH = $flashH['flash'];
+                    $basePriceH = !empty($h['cheapest_rate']) ? (float)$h['cheapest_rate'] : (float)$h['price_per_night'];
+                    $flashH = getFlashSalePrice($basePriceH, 'hotel', (int)$h['id']);
                     $displayPriceH = $flashH['price'];
                 ?>
                 <div class="card border-0 shadow-sm mb-3 overflow-hidden klook-hover-card position-relative">
