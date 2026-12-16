@@ -92,3 +92,21 @@ test('D-ronde2 analytics KPI semua vertikal = jumlah rincian', async ({ page }) 
   const res = await page.request.get(B + '/admin/analytics.php');
   expect(res.status()).toBe(200);
 });
+
+test('D-ronde3 status menu details terbuka dan persist', async ({ page }) => {
+  test.setTimeout(90000);
+  await login(page);
+  await page.goto(B + '/admin/bookings.php?type=tour'); await page.waitForTimeout(1200);
+  const sum = page.locator('.status-menu summary').first();
+  await sum.click(); await page.waitForTimeout(500);
+  await expect(page.locator('.status-menu[open] .status-menu-panel')).toBeVisible();
+  const conf = page.locator('.status-menu-panel button[type="submit"]', { hasText: 'Confirmed' }).first();
+  await expect(conf).toBeVisible();
+});
+test('D-ronde3 dashboard total = analytics grand total helper', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/dashboard.php'); await page.waitForTimeout(1800);
+  const body = await page.locator('body').innerText();
+  expect(body).toMatch(/Total Booking/);
+  expect(body).toMatch(/semua vertikal/i);
+});

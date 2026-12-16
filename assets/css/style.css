@@ -735,3 +735,11 @@ footer a:hover {
 main section.py-4, main section.py-5{background:#fff}
 body:has(.voyage-hero) main>section:not(.voyage-hero){background:#fff;position:relative;z-index:2}
 body:has(.voyage-hero) .voyage-glass-sec{background:#fff!important}
+
+
+/* Menu status booking: panel fixed (JS menempatkan), tak terclip overflow tabel */
+.status-menu summary{list-style:none;cursor:pointer}
+.status-menu summary::-webkit-details-marker{display:none}
+.status-menu-panel{position:fixed!important;z-index:1090;min-width:190px}
+.status-menu-panel form{margin:0}
+.table-action{overflow:visible}

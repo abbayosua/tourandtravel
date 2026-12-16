@@ -10,7 +10,15 @@ $pageTitle = t('Destinasi');
 $hotelCities = [];
 try { $hotelCities = db()->query("SELECT city, COUNT(*) n FROM hotels WHERE is_active=1 GROUP BY city ORDER BY n DESC")->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
 $tourCities = [];
-try { $tourCities = db()->query("SELECT location_city city, COUNT(*) n FROM tours WHERE is_active=1 AND location_city IS NOT NULL AND location_city<>'' GROUP BY location_city ORDER BY n DESC")->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
+try {
+    // Kota tour dari location_city + judul (countToursByCity hanya judul) — gabung semua kota hotel/tour, tampilkan walau 0 tour.
+    $seen = [];
+    foreach ((array)($hotelCities ?? []) as $hc) $seen[(string)$hc['city']] = 0;
+    $lc = db()->query("SELECT DISTINCT location_city FROM tours WHERE is_active=1 AND location_city IS NOT NULL AND location_city<>''")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($lc as $cn) $seen[(string)$cn] = 0;
+    foreach (array_keys($seen) as $cn) $tourCities[] = ['city' => $cn, 'n' => countToursByCity($cn)];
+    usort($tourCities, fn($a,$bb) => $bb['n'] <=> $a['n']);
+} catch (Throwable $e) {}
 require_once 'includes/admin-header.php';
 ?>
 <h4 class="fw-bold mb-3"><?= t('Destinasi') ?></h4>

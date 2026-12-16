@@ -584,9 +584,9 @@ function i18nInputs($label, $field, $row, $type = 'text', $rows = 3) {
         $ph = $l === 'id' ? '' : ' placeholder="' . e(t('Kosongkan untuk memakai versi ID')) . '"';
         $flabel = $label . ' (' . $tag . ')';
         if ($type === 'textarea') {
-            $out .= '<div class="mb-3"><label class="form-label fw-semibold">' . e($flabel) . '</label><textarea name="' . e($name) . '" class="form-control" rows="' . (int)$rows . '"' . $ph . '>' . e($val) . '</textarea></div>';
+            $out .= '<div class="mb-3"><label class="form-label fw-semibold">' . $flabel . '</label><textarea name="' . e($name) . '" class="form-control" rows="' . (int)$rows . '"' . $ph . '>' . e($val) . '</textarea></div>';
         } else {
-            $out .= '<div class="mb-3"><label class="form-label fw-semibold">' . e($flabel) . '</label><input type="text" name="' . e($name) . '" class="form-control" value="' . e($val) . '"' . $ph . '></div>';
+            $out .= '<div class="mb-3"><label class="form-label fw-semibold">' . $flabel . '</label><input type="text" name="' . e($name) . '" class="form-control" value="' . e($val) . '"' . $ph . '></div>';
         }
     }
     return $out;

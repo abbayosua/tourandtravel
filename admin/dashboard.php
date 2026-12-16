@@ -13,12 +13,14 @@ requireAdminPage();
 $agg = ['total' => 0, 'pending' => 0, 'success' => 0, 'cancelled' => 0, 'revenue' => 0.0, 'cogs' => 0.0];
 foreach (analyticsBookingTables() as $table) {
     try {
+        $hasCogs = ($table === 'rental_bookings') ? 0 : 1;
+        $cogsExpr = $hasCogs ? 'cogs' : '0';
         $r = db()->query("SELECT COUNT(*) total,
                 COALESCE(SUM(status = 'pending'),0) pending,
                 COALESCE(SUM(status IN ('confirmed','paid')),0) success,
                 COALESCE(SUM(status = 'cancelled'),0) cancelled,
                 COALESCE(SUM(CASE WHEN status IN ('confirmed','paid') THEN total_price ELSE 0 END),0) revenue,
-                COALESCE(SUM(CASE WHEN status IN ('confirmed','paid') THEN cogs ELSE 0 END),0) cogs
+                COALESCE(SUM(CASE WHEN status IN ('confirmed','paid') THEN $cogsExpr ELSE 0 END),0) cogs
             FROM `$table`")->fetch();
         $agg['total'] += (int)$r['total'];
         $agg['pending'] += (int)$r['pending'];
@@ -99,7 +101,7 @@ require_once 'includes/admin-header.php';
     <?php
     $kpiCards = [
         [t('Tour Aktif'), number_format($totalTours), 'bi-map', 'primary', t('Aktif')],
-        [t('Total Booking'), number_format($totalBookings), 'bi-ticket-perforated', 'info', t('Semua status, 8 vertikal')],
+        [t('Total Booking'), number_format($totalBookings), 'bi-ticket-perforated', 'info', t('Semua status, semua vertikal')],
         [t('Pending'), number_format($totalPending), 'bi-hourglass-split', 'warning', t('Menunggu')],
         [t('Confirmed'), number_format($totalConfirmed), 'bi-check-circle', 'success', t('Confirmed+Paid, 8 vertikal')],
         [t('Revenue'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', t('Confirmed+Paid, 8 vertikal')],

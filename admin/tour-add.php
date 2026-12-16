@@ -210,7 +210,6 @@ require_once 'includes/admin-header.php';
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold"><?= t('Max Peserta') ?></label>
-                        <label class="form-label fw-semibold"><?= t('Max Peserta') ?></label>
                         <input type="number" name="max_participants" class="form-control" min="1" value="20">
                     </div>
                     <div class="mb-3 form-check">
