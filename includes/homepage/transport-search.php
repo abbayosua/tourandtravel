@@ -1,4 +1,19 @@
 <?php
+
+function voyageProofLine($kind) {
+    try {
+        $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
+        return number_format($avg, 1) . ' • ' . voyageProofCount($kind);
+    } catch (Throwable $e) { return '—'; }
+}
+function voyageProofCount($kind) {
+    try {
+        if ($kind === 'hotel') return number_format((int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1")->fetchColumn()) . ' ' . t('hotel');
+        if ($kind === 'transport') return number_format((int)db()->query("SELECT COUNT(*) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn()) . ' ' . t('pemesanan');
+        return number_format((int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1")->fetchColumn()) . ' ' . t('paket tour');
+    } catch (Throwable $e) { return ''; }
+}
+
 /**
  * Transport Search Hero — SATU hero+form reusable untuk Pesawat/Ferry/Kereta.
  * Mode via $tsMode ('flight'|'ferry'|'train'). Dipakai via:
@@ -250,7 +265,7 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
                 </form>
             </div>
         </div>
-        <div class="voyage-proof"><span class="voyage-proof-rate"><i>★</i> 4.9 • 2M+ <?= e($tsProof) ?></span><span class="voyage-proof-sub"><?= t('Dipercaya traveler') ?></span></div>
+        <div class="voyage-proof"><span class="voyage-proof-rate"><i>★</i> <?= e(voyageProofLine('transport')) ?></span><span class="voyage-proof-sub"><?= t('Dipercaya traveler') ?></span></div>
         <div class="voyage-chips">
             <?php foreach ($tsChips as $chip): ?>
             <a href="<?= e($chip['u']) ?>"><?= e($chip['l']) ?></a>

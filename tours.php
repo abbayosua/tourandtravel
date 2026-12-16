@@ -215,11 +215,13 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                 </div>
                 <?php endif; ?>
 
-                <!-- Pagination (fallback for no-JS) -->
+                <!-- Pagination hanya untuk no-JS: disembunyikan bila infinite scroll aktif terdeteksi -->
+                <noscript>
                 <?php if ($lastPage > 1): ?>
                     <?php $baseUrl = $_SERVER['PHP_SELF'] . '?' . http_build_query(array_merge(array_diff_key($_GET, ['page' => 1]), ['page' => '__PAGE__'])); ?>
                     <?php renderPagination($currentPage, $lastPage, $baseUrl); ?>
                 <?php endif; ?>
+                </noscript>
                 <?php else: ?>
                 <div class="text-center py-5">
                     <i class="bi bi-search fs-1 text-secondary"></i>
@@ -255,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(function() {
             skeleton.style.display = 'none';
             content.style.display = 'block';
-        }, 300);
+        }, 0);
     }
 
     // Infinite Scroll with IntersectionObserver

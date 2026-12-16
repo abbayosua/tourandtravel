@@ -1,4 +1,19 @@
 <?php
+
+function voyageProofLine($kind) {
+    try {
+        $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
+        return number_format($avg, 1) . ' • ' . voyageProofCount($kind);
+    } catch (Throwable $e) { return '—'; }
+}
+function voyageProofCount($kind) {
+    try {
+        if ($kind === 'hotel') return number_format((int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1")->fetchColumn()) . ' ' . t('hotel');
+        if ($kind === 'transport') return number_format((int)db()->query("SELECT COUNT(*) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn()) . ' ' . t('pemesanan');
+        return number_format((int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1")->fetchColumn()) . ' ' . t('paket tour');
+    } catch (Throwable $e) { return ''; }
+}
+
 /**
  * Tour Hero — Voyage style (dark premium, serif headline, pill search).
  * Fokus TOUR: cari destinasi + tanggal keberangkatan + peserta → submit GET ke tours.php.
@@ -83,7 +98,7 @@ require_once __DIR__ . '/../components/date-picker.php';
                 </div>
             </div>
         </form>
-        <div class="voyage-proof"><span class="voyage-proof-rate"><i>★</i> 4.9 &bull; 2M+ <?= t('tour') ?></span><span class="voyage-proof-sub"><?= t('Dipercaya traveler') ?></span></div>
+        <div class="voyage-proof"><span class="voyage-proof-rate"><i>★</i> <?= e(voyageProofLine('tour')) ?></span><span class="voyage-proof-sub"><?= t('Dipercaya traveler') ?></span></div>
 
         <?php if (!empty($voyageCats)): ?>
         <div class="voyage-chips">
@@ -105,10 +120,11 @@ require_once __DIR__ . '/../components/date-picker.php';
                     $vSlug = $vc['slug'] ?? $vc['id'];
                     $vTitle = tContent($vc, 'title');
                     $vLoc = trim(tContent($vc, 'location_city') ?: tContent($vc, 'category'));
-                    $vRating = number_format((float)($vc['rating'] ?? 5), 1);
-                    $vRev = (int)($vc['total_reviews'] ?? 0);
+                    $vRating = number_format(function_exists('getRealRating') ? getRealRating((int)$vc['id']) : (float)($vc['rating'] ?? 0), 1);
+                    $vRev = function_exists('getReviewCount') ? getReviewCount((int)$vc['id']) : (int)($vc['total_reviews'] ?? 0);
                     $vDays = (int)($vc['duration_days'] ?? 0);
-                    $vDur = $vDays > 0 ? $vDays . 'D' . (!empty($vc['duration_nights']) ? (int)$vc['duration_nights'] . 'N' : '') : t('Tour');
+                    if ($vDays <= 0) { try { $vDays = (int)db()->query("SELECT COUNT(*) FROM itineraries WHERE tour_id=".(int)$vc['id'])->fetchColumn(); } catch (Throwable $e) {} }
+                    $vDur = $vDays > 0 ? $vDays . 'D' . (!empty($vc['duration_nights']) ? (int)$vc['duration_nights'] . 'N' : ($vDays > 1 ? ($vDays - 1) . 'N' : '')) : t('Tour');
                     try { $vDisc = function_exists('getDiskonPersen') ? (int)getDiskonPersen($vc) : 0; } catch (Throwable $e) { $vDisc = 0; }
                     $vHi = [];
                     if (!empty(tContent($vc, 'highlights'))) {
@@ -131,7 +147,7 @@ require_once __DIR__ . '/../components/date-picker.php';
                             <?php if (!empty($vc['instant_confirmation']) && tripayInstantEnabled()): ?><span class="voyage-badge voyage-badge-instant">&#9889; <?= t('Instan') ?></span><?php endif; ?>
                         </span>
                         <span class="voyage-tcard-pills">
-                            <span class="voyage-pill">&#9733; <?= e($vRating) ?> <em><?php if ($vRev > 0): ?>&bull; <?= number_format($vRev) ?><?php endif; ?></em></span>
+                            <?php if ($vRev > 0): ?><span class="voyage-pill">&#9733; <?= e($vRating) ?> <em>&bull; <?= number_format($vRev) ?></em></span><?php endif; ?>
                             <span class="voyage-pill"><?= e($vDur) ?></span>
                         </span>
                     </a>

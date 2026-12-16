@@ -356,6 +356,7 @@ require_once 'includes/header-shared.php';
                 <span class="badge bg-primary"><?= e(tContent($tour, 'category')) ?></span>
                 <span class="text-muted"><i class="bi bi-people-fill me-1"></i> <?= t('Max') ?> <?= $tour['max_participants'] ?> <?= t('peserta') ?></span>
                 <?php $realR = getRealRating($tour['id']); $realC = getReviewCount($tour['id']); ?><span class="text-muted"><?= renderStars($realR) ?> <?= $realR ?> (<?= $realC ?> <?= t('ulasan') ?>)</span>
+                <?php $durDays = (int)($tour['duration_days'] ?? 0); if ($durDays <= 0) $durDays = count($itineraries); $durNights = (int)($tour['duration_nights'] ?? 0); if ($durNights <= 0 && $durDays > 1) $durNights = $durDays - 1; if ($durDays > 0): ?><span class="text-muted"><i class="bi bi-calendar3 me-1"></i><?= $durDays ?> <?= t('hari') ?><?= $durNights > 0 ? ' / ' . $durNights . ' ' . t('malam') : '' ?> (<?= $durDays ?>D<?= $durNights > 0 ? $durNights . 'N' : '' ?>)</span><?php endif; ?>
             </div>
             <p class="lead"><?= nl2br(e(str_replace('\\n', "\n", tContent($tour, 'description')))) ?></p>
 

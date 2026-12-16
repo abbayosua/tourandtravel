@@ -58,11 +58,14 @@ foreach ($collections as $coll) {
         $st->execute($ids);
         $collectionTours[$coll['id']] = $st->fetchAll();
     }
-    if (empty($collectionTours[$coll['id']])) {
-        // Fallback: best seller tours, lalu rating tertinggi bila flag kosong
-        $collectionTours[$coll['id']] = db()->query("SELECT * FROM tours WHERE is_active = 1 AND best_seller = 1 AND price > 0 ORDER BY rating DESC LIMIT 4")->fetchAll();
-        if (empty($collectionTours[$coll['id']])) {
-            $collectionTours[$coll['id']] = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY rating DESC, total_reviews DESC LIMIT 4")->fetchAll();
+    if (count($collectionTours[$coll['id']] ?? []) < 4) {
+        // Lengkapi: best_seller aktif dulu, lalu rating tertinggi (section tak pernah 1 kartu + area kosong)
+        $existing = array_map(fn($t) => (int)$t['id'], $collectionTours[$coll['id']] ?? []);
+        $fill = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY best_seller DESC, rating DESC, total_reviews DESC")->fetchAll();
+        foreach ($fill as $ft) {
+            if (in_array((int)$ft['id'], $existing, true)) continue;
+            $collectionTours[$coll['id']][] = $ft; $existing[] = (int)$ft['id'];
+            if (count($collectionTours[$coll['id']]) >= 4) break;
         }
     }
 }

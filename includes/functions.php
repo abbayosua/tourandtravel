@@ -1149,12 +1149,23 @@ function getDestinasiImage($city) {
     $cacheFile = __DIR__ . '/../cache/wiki-cities.json';
     if (file_exists($cacheFile)) {
         $cache = json_decode(file_get_contents($cacheFile), true) ?: [];
-        if (isset($cache[$city]) && $cache[$city]) {
-            return BASE_URL . '/uploads/' . $cache[$city];
+        if (isset($cache[$city]) && $cache[$city] && str_starts_with((string)$cache[$city], 'http')) {
+            return (string)$cache[$city];
         }
     }
-    $label = urlencode(substr($city, 0, 15));
-    return "https://placehold.co/400x300?text={$label}";
+    // Foto kota nyata (Unsplash terverifikasi 200) — bukan placeholder teks.
+    $pool = [
+        'Bali' => 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=800&q=80',
+        'Jakarta' => 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80',
+        'Bandung' => 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+        'Surabaya' => 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80',
+        'Yogyakarta' => 'https://images.unsplash.com/photo-1596402184320-417e7178b2cd?auto=format&fit=crop&w=800&q=80',
+        'Batam' => 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=80',
+    ];
+    if (isset($pool[$city])) return $pool[$city];
+    $all = array_values($pool);
+    $idx = abs(crc32((string)$city)) % count($all);
+    return $all[$idx];
 }
 
 

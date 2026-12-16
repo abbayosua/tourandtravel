@@ -1,6 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
 body.voyage-page{background:#f5f9ff;color:#0d1b33}
 html{scroll-padding-top:110px}
+body.voyage-page{padding-top:0}
+body.voyage-page main,body.voyage-page #mainContent{padding-top:0}
+.voyage-nav-wrap{overflow:visible}
+.voyage-nav{overflow:visible}
+.voyage-tabs{overflow:visible}
+.voyage-tabs a{line-height:1.2}
 section[id],div[id],h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:110px}
 .voyage-nav-wrap{position:fixed;top:0;left:0;right:0;z-index:1050;padding:14px 16px 0}
 .voyage-nav{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;overflow:visible;padding:10px 12px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(13,110,253,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(13,110,253,.12),inset 0 1px 0 rgba(255,255,255,.9)}

@@ -372,7 +372,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(function() {
             skeleton.style.display = 'none';
             content.style.display = 'block';
-        }, 300);
+        }, 0);
     }
 });
 </script>
