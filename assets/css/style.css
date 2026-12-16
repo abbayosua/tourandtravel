@@ -863,3 +863,15 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table.tour-table th:nth-child(7){width:104px!important}
 .admin-table.tour-table td:nth-child(2) img{width:60px!important;height:40px!important;object-fit:cover!important;display:block}
 }
+
+/* R20 final: bookings/tour lebar persentase, tanpa overlap */
+@media(min-width:1100px){
+.admin-table.booking-table th:nth-child(6),.admin-table.booking-table td.col-date{width:9%!important;min-width:96px}
+.admin-table.booking-table th:nth-child(7){width:4%!important}
+.admin-table.booking-table th:nth-child(8){width:9%!important}
+.admin-table.booking-table th:nth-child(10){width:10%!important}
+.admin-table td{overflow:hidden;text-overflow:ellipsis}
+.admin-table.tour-table th:nth-child(2){width:76px!important}
+.admin-table.tour-table td:nth-child(2){height:56px}
+.admin-table.tour-table td:nth-child(2) img{width:60px!important;height:40px!important;object-fit:cover!important}
+}
