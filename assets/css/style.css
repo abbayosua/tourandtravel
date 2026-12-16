@@ -822,3 +822,6 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table thead th.col-status{position:sticky!important;right:150px!important;left:auto!important;background:#f8f9fa!important;z-index:6!important;min-width:96px;max-width:96px}
 .admin-table tbody td.col-status{position:sticky!important;right:150px!important;left:auto!important;background:#fff!important;z-index:4!important;min-width:96px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .admin-table thead th.col-action{position:sticky!important;right:0!important;background:#f8f9fa!important;z-index:6!important}
+
+/* R16: STATUS utuh (110px), AKSI tetap 150px di kanan */
+.admin-table th.col-status,.admin-table td.col-status{min-width:110px!important;max-width:110px!important}
