@@ -18,8 +18,7 @@ Choose File
 Ctrl+Shift+R
 FX buffer
 Frankfurter API
-IDR
-IDR (Rp)
+IDR — Rupiah
 Manual
 Midtrans Snap
 Mrs
@@ -37,7 +36,7 @@ Rp1.000.000
 Rp2.000.000
 Rp200.000
 Rp3.000.000
-SGD (S$)
+SGD — Singapore Dollar
 Sandbox
 Singapay (VA)
 Test
@@ -49,8 +48,9 @@ TravelPoints
 Tripay
 URL
 URL" data-testid="brand-social-
-USD ($)
+USD — US Dollar
 WhatsApp
 Widget ID
 Xendit Sandbox (VA + Kartu)
 · #
+× 1

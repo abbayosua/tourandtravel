@@ -97,6 +97,9 @@ Akomodasi
 Aksi
 Aksi Cepat
 Aktif
+Aktif (tampilkan di halaman publik)
+Aktif = pengaturan menyala, bukan jaminan live OK. Klik Uji di kiri untuk verifikasi.
+Aktif bila Property ID 24 hex valid — contoh dummy berurutan tidak lolos validasi.
 Aktifkan
 Aktifkan Duffel (butuh API key funded)
 Aktifkan FlightList (gratis, lanjut Kiwi)
@@ -137,6 +140,7 @@ Approved
 Artikel tidak ditemukan
 Artikel, tips, dan panduan traveling dari TourAndTravel.
 Artinya
+Asal dan tujuan tidak boleh sama
 Asuransi Dasar
 Asuransi Perjalanan
 Asuransi perjalanan
@@ -223,6 +227,7 @@ Belum ada booking reseller.
 Belum ada data
 Belum ada data kurs. Klik "Refresh" untuk mengambil data terbaru.
 Belum ada data.
+Belum ada destinasi tersedia.
 Belum ada flash sale
 Belum ada foto galeri. Upload untuk mengganti galeri auto (loremflickr).
 Belum ada harga reseller.
@@ -318,7 +323,7 @@ Booking berhasil dibatalkan. TravelPoints yang digunakan telah dikembalikan.
 Booking berhasil dihapus
 Booking berhasil diubah.
 Booking berhasil! Kode booking: 
-Booking berhasil! Total:
+Booking berhasil! Kode:
 Booking dibuat
 Booking ini sudah tidak bisa direfund (melewati batas waktu / non-refundable)
 Booking per Vertikal
@@ -427,6 +432,7 @@ Coba Lagi
 Coba berurutan hingga ada hasil. Checkout ikut sumber: NusaTrip native, Duffel order API, FlightList lanjut Kiwi, lokal form sendiri. Kosong = nusatrip,lokal.
 Coba berurutan hingga ada hasil. Checkout ikut sumber: NusaTrip native, lokal form sendiri. Kosongkan = ikut Sumber utama.
 Coba file lain di bawah 2MB, ulangi Simpan
+Coba ubah filter atau kata kunci pencarian.
 Coba: Batam → Jakarta, atau ubah tanggal.
 Coba: Batam → Singapore, atau ubah tanggal.
 Coba: CGK → DPS, SIN → CGK, atau ubah tanggal.
@@ -434,6 +440,8 @@ Collection Tidak Ditemukan
 Collection tidak ditemukan
 Colokan listrik
 Confirmed
+Confirmed+Paid / total booking
+Confirmed+Paid, 8 vertikal
 Connect failed
 Content
 Contoh Konversi dari IDR 10.000.000
@@ -546,6 +554,7 @@ Diskon % (mis. 10)
 Diskon (%)
 Diskon Grup
 Diskon korporat
+Diskon promo
 Diskon:
 Ditampilkan ke pembeli saat pembayaran manual (transfer).
 Diterima
@@ -776,6 +785,7 @@ Harga Turun! 🎉
 Harga belum tervalidasi. Ulangi dari halaman hotel.
 Harga belum tervalidasi. Ulangi dari halaman pencarian.
 Harga harus diisi
+Harga harus lebih dari 0
 Harga kamar ini tidak tersedia
 Harga maksimum
 Harga minimum
@@ -886,6 +896,8 @@ Jadwal Kapal PELNI
 Jadwal Keberangkatan
 Jadwal Penerbangan
 Jadwal Penerbangan (satu per baris)
+Jadwal ini sudah berangkat dan tidak tersedia. Silakan pilih jadwal lain.
+Jadwal ini sudah lewat dan tidak tersedia. Silakan pilih jadwal lain.
 Jadwal keberangkatan pukul
 Jadwal tidak lagi tersedia. Silakan cari jadwal ulang.
 Jadwal, maskapai, operator ferry/kereta, atau itinerary dapat berubah karena kondisi operasional atau force majeure. Bila layanan dibatalkan oleh penyedia, pelanggan berhak atas penjadwalan ulang atau refund sesuai Kebijakan Refund.
@@ -897,6 +909,7 @@ Jam Minggu
 Jam Operasional
 Jam Penjemputan
 Jam Senin-Sabtu
+Jam berangkat dan tiba tidak boleh sama
 Jam kejadian + menu terakhir diubah + nilai lama (dari foto Bab 8) + nilai baru.
 Jam pakai format 24 jam (mis. 14:30). Tulis kota persis sama seperti di web agar pencarian ketemu.
 Jam penjemputan harus diisi
@@ -961,6 +974,7 @@ Kamu login sebagai staff, bukan superadmin
 Kapal
 Kapan saja
 Kapasitas
+Kapasitas 2-20 orang
 Kartu
 Kartu Kredit
 Kartu Kredit / Debit
@@ -1051,6 +1065,8 @@ Kode booking sudah dibuat. Silakan hubungi kami via WhatsApp untuk mendapatkan n
 Kode booking tidak ditemukan. Periksa kembali kode Anda.
 Kode promo berlaku!
 Kode promo sudah ada
+Kode promo sudah kedaluwarsa atau belum berlaku
+Kode promo tidak aktif
 Kode promo tidak berlaku
 Kode promo tidak valid
 Kode promo wajib diisi
@@ -1097,6 +1113,7 @@ Kosongkan untuk memakai versi ID
 Kosongkan untuk menyembunyikan.
 Kota
 Kota / Hotel
+Kota / Hotel tujuan
 Kota Populer
 Kota asal dan tujuan tidak boleh sama
 Kota asal dan tujuan tidak boleh sama.
@@ -1110,6 +1127,7 @@ Kunci API = rahasia. Jangan foto/share. Sandbox untuk latihan, production untuk 
 Kuota
 Kuota (kosong = tanpa batas)
 Kuota Data
+Kuota kode promo sudah habis
 Kupon Bundlemu
 Kupon Saya
 Kurs Terkini (EUR Base)
@@ -1127,6 +1145,7 @@ Label
 Label / URL menu kosong
 Label dan URL wajib diisi
 Lacak Booking
+Lacak booking
 Lalu klik %s: tiap tipe kamar wajib nama + harga>0; bed single/double/twin/king/suite; tamu 1–10; stok 0–999.
 Langkah 1 — Masuk ke admin
 Langkah 2 — Ganti nama travel + tagline
@@ -1234,7 +1253,6 @@ Mata uang default berhasil disimpan: %s
 Mata uang yang ditampilkan ke pengunjung
 Match key
 Matic
-Mau menginap di mana?
 Max
 Max 2MB. Format: JPG, PNG, WebP
 Max Pax
@@ -1243,6 +1261,7 @@ Max Peserta
 Max peserta minimal 1
 Max. Diskon
 Media Sosial
+Memeriksa kode promo
 Memeriksa kode promo...
 Memproses...
 Memuat status...
@@ -1280,6 +1299,7 @@ Minimal
 Minimal 1 leg.
 Minimal 2 leg untuk perjalanan multi-kota.
 Minimal Rp 50.000
+Minimal belanja
 Minimal penukaran 100 points
 Minimal topup Rp 50.000
 Minta Refund
@@ -1471,6 +1491,7 @@ Penerbangan berhasil dipesan (dengan add-on)! Booking ref:
 Penerbangan berhasil dipesan! Booking ref: 
 Penerbangan berhasil dipesan! Total: 
 Penerbangan tidak tersedia
+Pengajuan refund
 Pengajuan refund diterima
 Pengajuan refund diterima. Estimasi refund:
 Pengajuan refund gagal
@@ -1499,6 +1520,7 @@ Pengeluaran berhasil diperbarui
 Pengeluaran berhasil ditambahkan
 Pengguna
 Penggunaan Data
+Penginapan
 Penuh
 Penumpang
 Penyesuaian
@@ -1538,6 +1560,7 @@ Peta harga atraksi
 Peta harga hotel
 Peta tidak tersedia untuk item ini.
 Petunjuk langkah demi langkah memakai seluruh menu admin — tanpa perlu bisa coding. Mulai dari Bab 0, lalu ke bab yang kamu butuhkan.
+Pickup:
 Pilih
 Pilih (Lokal)
 Pilih Gambar (bisa banyak)
@@ -1611,7 +1634,6 @@ Qty
 Queen
 REVENUE
 Rata-rata per Transaksi
-Rata-rata per transaksi
 Rate
 Rating
 Rating Tertinggi
@@ -1654,6 +1676,7 @@ Reset Password
 Respons tidak valid
 Restoran
 Revenue
+Revenue / total transaksi
 Revenue per vertikal
 Reward
 Reward 5% dari total booking — bisa dipakai untuk booking berikutnya
@@ -1667,6 +1690,7 @@ Riwayat Poin
 Riwayat Points
 Riwayat Topup
 Riwayat Transaksi
+Riwayat harga (5 terakhir)
 Role
 Rp (IDR)
 Rp 10-20 Juta
@@ -1723,6 +1747,7 @@ Selesai
 Selesaikan pembayaran ke Virtual Account di bawah. Tiket diproses otomatis oleh penyedia.
 Selesaikan transfer, lalu konfirmasi via WhatsApp.
 Selimut
+Sempurna
 Semua
 Semua Durasi
 Semua Fokus
@@ -1744,7 +1769,7 @@ Semua menu di sini sensitif. Sebelum klik Simpan, foto layar nilai lama (HP). Ka
 Semua modul live nonaktif
 Semua penerbangan sudah dimuat.
 Semua pengguna
-Semua status
+Semua status, 8 vertikal
 Semua tipe kamar sudah habis. Silakan pilih tanggal lain.
 Semua tour sudah dimuat.
 Server Key
@@ -1789,7 +1814,6 @@ Silver — minimal booking
 Simpan
 Simpan Alert
 Simpan COGS
-Simpan Mode
 Simpan Nama
 Simpan Password
 Simpan Pengaturan
@@ -1833,10 +1857,10 @@ Status Booking - %s
 Status Refund
 Status Topup
 Status bayar:
+Status booking
 Status booking berhasil diperbarui
 Status booking: %s
 Status diubah
-Stay
 Stok
 Subjek
 Subjudul
@@ -1844,6 +1868,7 @@ Submit gagal. Silakan coba lagi.
 Subscriber
 Subtotal
 Subtotal tidak valid
+Sudah berangkat
 Sudah coba apa: Ctrl+Shift+R? logout-login? browser lain? hasilnya apa?
 Sudah punya akun?
 Sukses — bukan error
@@ -1863,8 +1888,10 @@ Tambah Admin
 Tambah Artikel
 Tambah Asuransi Perjalanan
 Tambah FAQ
+Tambah Ferry
 Tambah Flash Sale
 Tambah Harga Reseller
+Tambah Hotel
 Tambah Item
 Tambah Kategori
 Tambah Kereta
@@ -1872,7 +1899,9 @@ Tambah Koleksi
 Tambah Menu
 Tambah Pengeluaran
 Tambah Perusahaan
+Tambah Pesawat
 Tambah Profil Baru
+Tambah Rental Mobil
 Tambah Slide
 Tambah Tiket Wisata
 Tambah Tipe Kamar
@@ -1905,6 +1934,7 @@ Tanggal Lahir
 Tanggal Penjemputan
 Tanggal Pergi
 Tanggal Perjalanan
+Tanggal Pickup
 Tanggal Pulang
 Tanggal belum diset
 Tanggal keberangkatan berhasil dihapus
@@ -1917,6 +1947,7 @@ Tanggal kunjungan harus diisi
 Tanggal lahir penumpang
 Tanggal penjemputan harus diisi
 Tanggal perjalanan harus diisi
+Tanggal pickup wajib diisi dan tidak boleh hari lampau
 Tanggal sudah dibooking untuk hotel ini. Pilih tanggal lain.
 Tanggal terlalu jauh (maks 360 hari)
 Tanggal terlalu jauh (maks 360 hari).
@@ -1943,6 +1974,7 @@ Terakhir Notif
 Terakhir diperbarui: September 2026
 Terapkan
 Terbaru
+Tercatat di log; terkirim hanya bila driver API
 Tercepat
 Terdaftar
 Terhubung
@@ -1952,7 +1984,6 @@ Terjadi kesalahan. Coba lagi.
 Terjemahkan Otomatis (pratinjau)
 Terjual/Kuota
 Terkirim
-Terkonfirmasi
 Terlalu banyak permintaan. Coba lagi dalam satu menit.
 Termahal
 Termasuk
@@ -1981,7 +2012,7 @@ Tidak ada hotel ditemukan.
 Tidak ada jadwal ditemukan.
 Tidak ada jadwal ferry ditemukan untuk rute/tanggal ini.
 Tidak ada jadwal ferry untuk rute/tanggal ini.
-Tidak ada jadwal kapal ditemukan untuk rute/tanggal ini.
+Tidak ada jadwal kapal ditemukan untuk rute/tanggal ini. Coba tanggal lain.
 Tidak ada jadwal kapal untuk rute/tanggal ini.
 Tidak ada jadwal kereta ditemukan untuk rute/tanggal ini.
 Tidak ada mobil.
@@ -2010,7 +2041,7 @@ Tiket pesawat pilihan — booking instan, harga terbaik.
 Tiket tidak ditemukan
 Tim
 Tim support siap membantu booking Anda.
-Tingkat konversi
+Timeout: server WA tidak menjawab dalam 15 detik. Cek URL server lalu Refresh.
 Tipe
 Tipe Asal
 Tipe Diskon
@@ -2064,7 +2095,9 @@ Total Referral
 Total Reward
 Total Transaksi
 Total peserta
+Total setelah diskon
 Total tamu & kamar
+Total:
 Tour
 Tour Aktif
 Tour Guide Profesional
@@ -2187,6 +2220,7 @@ Your World of Joy
 add-on gagal: 
 aktif
 alamat email tidak valid
+alert dicek
 alert dinotifikasi
 asli
 atau
@@ -2196,6 +2230,7 @@ autocomplete kosong
 baru saja
 baru saja memesan hotel
 baru saja memesan paket tour
+booking
 booking lagi untuk
 booking selesai
 breadcrumb
@@ -2249,6 +2284,7 @@ laba bersih
 leg
 locationId kosong
 login sebagai akun staff baru — menu yang tidak dicentang harus hilang. Staff buka Kelola Admin langsung ditolak (403).
+maks.
 malam
 menuju
 mis. Transfer sebelum 24 jam, lalu kirim bukti via WhatsApp.
@@ -2310,6 +2346,7 @@ telah disetujui. Saldo bertambah.
 telah ditolak.
 terbitkan artikel (mis. “5 Pantai Terbaik”) agar web ramai dari pencarian Google.
 terisi
+terisi, kosongkan bila tidak diubah
 terkirim,
 tidak valid.
 tiket
