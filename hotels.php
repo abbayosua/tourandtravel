@@ -348,7 +348,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                     if ($usingLive) {
                         $mapPoints[] = ['lat' => (float)$h['lat'], 'lng' => (float)$h['lng'], 'label' => (string)($h['name'] ?? ''), 'price' => (string)($h['price_formatted'] ?? ''), 'link' => 'hotel-detail.php?' . http_build_query(['live' => 1, 'src' => $h['source'] ?? '', 'city' => $city, 'id' => $h['external_id'] ?? ''])];
                     } else {
-                        $mapPoints[] = ['lat' => (float)$h['lat'], 'lng' => (float)$h['lng'], 'label' => tContent($h, 'name'), 'price' => formatRupiah($h['price_per_night']), 'link' => 'hotel-detail.php?slug=' . urlencode($h['slug'])];
+                        $mapPoints[] = ['lat' => (float)$h['lat'], 'lng' => (float)$h['lng'], 'label' => tContent($h, 'name'), 'price' => formatCurrency(!empty($h['cheapest_rate']) ? (float)$h['cheapest_rate'] : (float)$h['price_per_night'], getActiveCurrency(), 'IDR'), 'link' => 'hotel-detail.php?slug=' . urlencode($h['slug'])];
                     }
                 }
                 renderMap('hotelsMap', $mapPoints, -2.5, 118.0, 5);

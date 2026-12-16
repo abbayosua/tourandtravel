@@ -985,6 +985,7 @@ require_once 'includes/header-shared.php';
                                 var roomId = btn.dataset.room;
                                 var sel = document.getElementById('roomSelect');
                                 sel.value = roomId;
+                                sel.dispatchEvent(new Event('change', { bubbles: true }));
                                 document.querySelector('#hotelBookingForm').scrollIntoView({ behavior: 'smooth' });
                                 updateTotal();
                             });
