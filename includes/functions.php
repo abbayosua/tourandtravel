@@ -896,8 +896,9 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
         $countSql .= $rangeSql;
     }
 
-    if ($duration) {
-        $durWhere = match($duration) {
+    if ($duration !== null && $duration !== '') {
+        $durWhere = match((string)$duration) {
+            '0' => "(COALESCE(NULLIF(duration_days,0), (SELECT COUNT(*) FROM itineraries it WHERE it.tour_id = tours.id)) BETWEEN 1 AND 2)",
             '1' => "(COALESCE(NULLIF(duration_days,0), (SELECT COUNT(*) FROM itineraries it WHERE it.tour_id = tours.id)) BETWEEN 3 AND 5)",
             '2' => "(COALESCE(NULLIF(duration_days,0), (SELECT COUNT(*) FROM itineraries it WHERE it.tour_id = tours.id)) BETWEEN 6 AND 8)",
             '3' => "(COALESCE(NULLIF(duration_days,0), (SELECT COUNT(*) FROM itineraries it WHERE it.tour_id = tours.id)) >= 9)",

@@ -392,7 +392,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var ABS_MAX = parseInt(minR.max, 10) || 5000000;
     var GAP = parseInt(minR.step, 10) || 250000;
     var loc = (window.I18N && window.I18N.locale) || 'id-ID';
-    var fmt = function(n) { try { if (window.CurrencySwitcher && CurrencySwitcher.format) return CurrencySwitcher.format(CurrencySwitcher.convert(n, 'IDR', CurrencySwitcher.currentCurrency), CurrencySwitcher.currentCurrency); } catch(e) {} return 'Rp ' + Number(n).toLocaleString(loc); };
+    var fmt = function(n) { try { if (window.CurrencySwitcher && CurrencySwitcher.format && CurrencySwitcher.rates) return CurrencySwitcher.format(CurrencySwitcher.convert(n, 'IDR', CurrencySwitcher.currentCurrency), CurrencySwitcher.currentCurrency); if (window.CurrencySwitcher && CurrencySwitcher.currentCurrency && CurrencySwitcher.currentCurrency !== 'IDR') return CurrencySwitcher.format(n / 20566 * ({SGD:1.48,USD:1.09}[CurrencySwitcher.currentCurrency] || 1), CurrencySwitcher.currentCurrency); } catch(e) {} return 'Rp ' + Number(n).toLocaleString(loc); };
     function sync(from) {
         var lo = parseInt(minR.value, 10), hi = parseInt(maxR.value, 10);
         // Jepit agar tidak saling lewat (sisakan 1 step gap)

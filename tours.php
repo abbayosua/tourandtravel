@@ -7,7 +7,7 @@ $pageTitle = t('Paket Tour');
 $category = $_GET['category'] ?? null;
 $search = $_GET['search'] ?? null;
 $priceRange = $_GET['harga'] ?? null;
-$duration = $_GET['durasi'] ?? null;
+$duration = isset($_GET['durasi']) && $_GET['durasi'] !== '' ? (string)$_GET['durasi'] : null;
 $rating = $_GET['rating'] ?? null;
 $sort = $_GET['sort'] ?? null;
 $minPrice = $_GET['min_price'] ?? null;
@@ -23,7 +23,7 @@ $currentPage = $result['page'];
 
 $categories = getCategories();
 
-$durasiOptions = ['1' => t('3-5 Hari'), '2' => t('6-8 Hari'), '3' => t('9+ Hari')];
+$durasiOptions = ['0' => t('1-2 Hari'), '1' => t('3-5 Hari'), '2' => t('6-8 Hari'), '3' => t('9+ Hari')];
 $hargaOptions = ['1' => t('< Rp 5 Juta'), '2' => t('Rp 5-10 Juta'), '3' => t('Rp 10-20 Juta'), '4' => t('> Rp 20 Juta')];
 $ratingOptions = ['4.5' => '★ 4.5+', '4' => '★ 4.0+'];
 $sortOptions = ['termurah' => t('Termurah'), 'termahal' => t('Termahal'), 'rating' => t('Rating Tertinggi'), 'popular' => t('Terpopuler')];
@@ -61,7 +61,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
         if ($category) $activeFilters[] = ['key' => 'category', 'label' => t($category), 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['category' => 1]))];
         if ($search) $activeFilters[] = ['key' => 'search', 'label' => t('Pencarian') . ': ' . $search, 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['search' => 1]))];
         if ($priceRange && isset($hargaOptions[$priceRange])) $activeFilters[] = ['key' => 'harga', 'label' => $hargaOptions[$priceRange], 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['harga' => 1]))];
-        if ($duration && isset($durasiOptions[$duration])) $activeFilters[] = ['key' => 'durasi', 'label' => $durasiOptions[$duration], 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['durasi' => 1]))];
+        if ($duration !== null && isset($durasiOptions[$duration])) $activeFilters[] = ['key' => 'durasi', 'label' => $durasiOptions[$duration], 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['durasi' => 1]))];
         if ($rating && isset($ratingOptions[$rating])) $activeFilters[] = ['key' => 'rating', 'label' => $ratingOptions[$rating], 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['rating' => 1]))];
         if ($departure && isset($departureOptions[$departure])) $activeFilters[] = ['key' => 'departure', 'label' => $departureOptions[$departure], 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['departure' => 1]))];
         if ($minPrice !== null && $minPrice !== '') $activeFilters[] = ['key' => 'min_price', 'label' => t('Min') . ' Rp ' . number_format((float)$minPrice, 0, ',', '.'), 'removeUrl' => 'tours.php?' . http_build_query(array_diff_key($_GET, ['min_price' => 1]))];
