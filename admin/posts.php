@@ -40,7 +40,7 @@ require_once __DIR__ . '/includes/admin-header.php';
             <?php endif; ?>
             <?php foreach ($rows as $r): ?>
                 <tr>
-                    <td class="small fw-semibold"><?= e($r['title']) ?></td>
+                    <td class="small fw-semibold"><?= e($r['title']) ?> <span class="badge bg-info-subtle text-info-emphasis ms-1"><?= e(strtoupper((string)($r['content_language'] ?? 'id'))) ?></span></td>
                     <td><span class="badge bg-light text-dark border"><?= ($r['content_language'] ?? '') === 'zh' ? e(['Tips'=>'提示','Panduan'=>'指南','Destinasi'=>'目的地'][$r['category'] ?? ''] ?? ($r['category'] ?? '-')) : e($r['category'] ?? '-') ?></span></td>
                     <td><span class="badge <?= $r['status'] === 'published' ? 'bg-success' : 'bg-secondary' ?>"><?= ($r['content_language'] ?? '') === 'zh' ? (($r['status'] === 'published') ? '已发布' : '草稿') : e(bookingStatusLabel($r['status'])) ?></span></td>
                     <td><small class="text-muted"><?php $dp = $r['published_at'] ?? $r['created_at']; echo !empty($dp) ? (($r['content_language'] ?? '') === 'zh' ? date('Y年n月j日', strtotime($dp)) : tglIndonesia($dp)) : '-'; ?></small></td>

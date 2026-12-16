@@ -792,3 +792,11 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table th.col-status{position:sticky;right:170px;background:#f8f9fa;z-index:4;min-width:92px}
 .admin-table td.col-status{min-width:92px}
 .admin-table th.col-action,.admin-table td.col-action{min-width:150px}
+
+/* Admin bookings sticky presisi: Aksi 150px, Status tepat di kirinya */
+.admin-table th.col-status,.admin-table td.col-status{right:150px!important}
+.admin-table th.col-action,.admin-table td.col-action{width:150px;min-width:150px;max-width:150px}
+.admin-table thead th.col-status{background:#f8f9fa!important}
+
+.input-group .btn{flex:none!important;min-width:64px;text-align:center}
+.input-group .form-control{min-width:0}
