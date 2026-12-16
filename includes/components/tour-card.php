@@ -66,12 +66,12 @@ function renderTourCard($tour, $wishlistIds = [], $options = []) {
 
                 <!-- Category badge -->
                 <span class="badge bg-white text-dark position-absolute bottom-0 start-0 m-2 shadow-sm"><?= e(tContent($tour, 'category')) ?></span>
-                <?php $durD = (int)($tour['duration_days'] ?? 0); if ($durD > 0): ?><span class="badge bg-dark position-absolute bottom-0 end-0 m-2 shadow-sm"><?= $durD ?>H<?= (int)($tour['duration_nights'] ?? max(0,$durD-1)) ?>M</span><?php endif; ?>
+                <?php $durD = (int)($tour['duration_days'] ?? 0); if ($durD <= 0) { try { $durD = (int)db()->query("SELECT COUNT(*) FROM itineraries WHERE tour_id=" . (int)$tour['id'])->fetchColumn(); } catch (Throwable $e) {} } if ($durD > 0): ?><span class="badge bg-dark position-absolute bottom-0 end-0 m-2 shadow-sm"><?= $durD ?>H<?php $durN = (int)($tour['duration_nights'] ?? max(0, $durD - 1)); if ($durN > 0) echo $durN . 'M'; ?></span><?php endif; ?>
             </div>
 
             <div class="card-body p-3 d-flex flex-column">
                 <!-- Title -->
-                <h6 class="fw-semibold mb-1 klook-card-title"><?= e(tContent($tour, 'title')) ?></h6>
+                <h6 class="fw-semibold mb-1 klook-card-title"><a class="text-decoration-none text-dark stretched-link" href="tour-detail.php?slug=<?= e($tour['slug'] ?? '') ?>"><?= e(tContent($tour, 'title')) ?></a></h6>
                 
                 <!-- Rating (nyata dari reviews; fallback kolom hanya bila helper tak ada) -->
                 <?php $cardR = function_exists('getRealRating') ? getRealRating((int)$tour['id']) : (float)$tour['rating']; $cardC = function_exists('getReviewCount') ? getReviewCount((int)$tour['id']) : (int)$tour['total_reviews']; ?>

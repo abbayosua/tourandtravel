@@ -4,7 +4,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> <?= t('Promo Kilat') ?></h5>
-            <a href="tours.php" class="btn btn-sm btn-outline-danger rounded-pill px-3"><?= t('Lihat Semua') ?></a>
+            <a href="tours.php?sort=termurah" class="btn btn-sm btn-outline-danger rounded-pill px-3"><?= t('Lihat Semua') ?></a>
         </div>
         <div class="row g-3">
             <?php foreach (array_slice($promoTours, 0, 3) as $promo): ?>
