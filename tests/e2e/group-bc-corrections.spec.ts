@@ -100,3 +100,20 @@ test('R4 filter Best Seller hotel tidak kosong bila tak ada best_seller', async 
   const n = await page.locator('[data-testid="card-price"]').count();
   expect(n).toBeGreaterThan(0);
 });
+
+test('R5 destinasi populer lebih dari satu kota', async ({ page }) => {
+  await page.goto(B + '/'); await page.waitForTimeout(1200);
+  const cards = await page.locator('.dest-img').allTextContents();
+  expect(cards.length).toBeGreaterThan(1);
+  for (const c of cards) { const m = c.match(/(\d+)\s+paket/); if (m) expect(Number(m[1])).toBeGreaterThan(0); }
+});
+test('R5 chip PELNI auto-search tanpa lompat tanggal jauh', async ({ page }) => {
+  await page.goto(B + '/pelni.php'); await page.waitForTimeout(800);
+  const href = await page.locator('.voyage-chips a').first().getAttribute('href');
+  expect(href).toContain('search=1');
+});
+test('R5 KAI chip Jakarta Kota -> filter Dari terpilih', async ({ page }) => {
+  await page.goto(B + '/trains.php?from=Jakarta+Kota%2C+Jakarta&to=Bandung%2C+Bandung&search=1&date=2026-12-23'); await page.waitForTimeout(2000);
+  const from = await page.locator('select[name="from"]').evaluate((e: any) => e.options[e.selectedIndex]?.textContent.trim());
+  expect(from).not.toBe('Semua Kota');
+});

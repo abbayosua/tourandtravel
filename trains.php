@@ -17,11 +17,13 @@ $sort = $_GET['sort'] ?? 'price';
 
 $fromCities = db()->query("SELECT DISTINCT route_from FROM trains WHERE is_active = 1 ORDER BY route_from")->fetchAll(PDO::FETCH_COLUMN);
 // Chip "Jakarta Kota, Jakarta" dinormalisasi ke opsi nyata yang ada (Gambir) agar selected cocok persis.
-$normCity = function ($v) use ($fromCities) {
+$jkMap = ['jakarta kota' => 'Gambir', 'jakarta' => 'Gambir'];
+$normCity = function ($v) use ($fromCities, $jkMap) {
     $v = trim((string)$v);
     if ($v === '') return $v;
     if (in_array($v, $fromCities, true)) return $v;
     $key = strtolower(explode(',', $v)[0]);
+    if (isset($jkMap[$key]) && in_array($jkMap[$key], $fromCities, true)) return $jkMap[$key];
     foreach ($fromCities as $c) { if (strtolower($c) === $key || stripos($c, $key) !== false || $key === 'jakarta' && stripos($c, 'gambir') !== false) return $c; }
     if ($key === 'jakarta') { foreach ($fromCities as $c) { if (stripos($c, 'jakarta') !== false) return $c; } }
     return $v;
