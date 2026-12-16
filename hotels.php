@@ -343,7 +343,8 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                 <?php
                 require_once 'includes/components/map-leaflet.php';
                 $mapPoints = [];
-                foreach ($displayHotels as $h) {
+                $mapSource = $usingLive ? $displayHotels : db()->query("SELECT hotels.*, (SELECT MIN(rate) FROM hotel_rooms WHERE hotel_id = hotels.id AND is_active=1 AND stock>=1) AS cheapest_rate FROM hotels WHERE is_active=1 AND lat IS NOT NULL AND lng IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($mapSource as $h) {
                     if (empty($h['lat']) || empty($h['lng'])) continue;
                     if ($usingLive) {
                         $mapPoints[] = ['lat' => (float)$h['lat'], 'lng' => (float)$h['lng'], 'label' => (string)($h['name'] ?? ''), 'price' => (string)($h['price_formatted'] ?? ''), 'link' => 'hotel-detail.php?' . http_build_query(['live' => 1, 'src' => $h['source'] ?? '', 'city' => $city, 'id' => $h['external_id'] ?? ''])];
@@ -351,7 +352,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                         $mapPoints[] = ['lat' => (float)$h['lat'], 'lng' => (float)$h['lng'], 'label' => tContent($h, 'name'), 'price' => formatCurrency(!empty($h['cheapest_rate']) ? (float)$h['cheapest_rate'] : (float)$h['price_per_night'], getActiveCurrency(), 'IDR'), 'link' => 'hotel-detail.php?slug=' . urlencode($h['slug'])];
                     }
                 }
-                renderMap('hotelsMap', $mapPoints, -2.5, 118.0, 5);
+                renderMap('hotelsMap', $mapPoints, -2.5, 118.0, 5, true);
                 ?>
             </div>
         </div>
