@@ -375,8 +375,8 @@ require_once 'includes/admin-header.php';
                         <th><?= t('Total') ?></th>
                         <th class="d-none"><?= t('COGS') ?></th>
                         <th><?= t('Kontak') ?></th>
-                        <th><?= t('Status') ?></th>
-                        <th><?= t('Aksi') ?></th>
+                        <th class="col-status">Status</th>
+                        <th class="col-action">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -413,7 +413,7 @@ require_once 'includes/admin-header.php';
                             <button type="button" class="btn btn-sm btn-outline-secondary d-block mt-1" data-bs-toggle="modal" data-bs-target="#paxModal<?= $b['id'] ?>" data-testid="pax-view-<?= $b['id'] ?>"><i class="bi bi-people"></i> <?= t('Peserta') ?> (<?= count($participantMap[$b['id']]) ?>)</button>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td class="col-status">
                             <span class="badge bg-<?= in_array($b['status'], ['confirmed', 'paid'], true) ? 'success' : ($b['status'] === 'pending' ? 'warning text-dark' : ($b['status'] === 'refunded' ? 'info' : 'danger')) ?>">
                                 <?= e(bookingStatusLabel($b['status'])) ?>
                             </span>
@@ -426,7 +426,7 @@ require_once 'includes/admin-header.php';
                             <?php endif; ?>
                             <?php if (!empty($b['admin_note'])): ?><small class="d-block text-muted" style="max-width:140px;" title="<?= e($b['admin_note']) ?>"><i class="bi bi-sticky"></i> <?= e(mb_strimwidth($b['admin_note'], 0, 24, '…')) ?></small><?php endif; ?>
                         </td>
-                        <td class="table-action">
+                        <td class="table-action col-action">
                             <details class="status-menu position-relative d-inline-block">
                                 <summary class="btn btn-sm btn-outline-secondary"><?= t('Ubah Status') ?> <i class="bi bi-caret-down-fill"></i></summary>
                                 <div class="status-menu-panel dropdown-menu dropdown-menu-end show">

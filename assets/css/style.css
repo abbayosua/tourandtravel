@@ -782,3 +782,9 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table td.col-item{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
 .admin-table .col-price,.admin-table td:nth-child(5){white-space:nowrap}
 .admin-table .table-action{box-shadow:-6px 0 8px -6px rgba(0,0,0,.25)}
+
+/* Bookings: STATUS+AKSI sticky kanan, tak terpotong scroll horizontal */
+.admin-table td.col-status,.admin-table th.col-status{position:sticky;right:170px;background:#fff;z-index:2;box-shadow:-6px 0 8px -6px rgba(0,0,0,.25)}
+.admin-table td:last-child,.admin-table th:last-child{} /* Aksi sudah sticky ronde 5 */
+
+.admin-table th.col-action,.admin-table td.col-action{position:sticky!important;right:0;background:#fff;z-index:3;box-shadow:-6px 0 8px -6px rgba(0,0,0,.25);white-space:nowrap}

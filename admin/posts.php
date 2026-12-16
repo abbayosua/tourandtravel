@@ -47,7 +47,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                     <td class="text-end">
                         <a href="post-edit.php?id=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
                         <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $r['id'] ?>"><button type="submit" class="btn btn-sm btn-outline-secondary" title="<?= t('Toggle Draft/Publish') ?>"><?= t('Draft/Publish') ?></button></form>
-                        <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $r['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
+                        <form method="POST" class="d-inline" data-confirm="<?= ($r['content_language'] ?? '') === 'zh' ? '确定要删除吗？' : t('Yakin ingin menghapus?') ?>" data-confirm-title="<?= ($r['content_language'] ?? '') === 'zh' ? '删除帖子' : t('Hapus Post') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $r['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                     </td>
                 </tr>
             <?php endforeach; ?>
