@@ -125,7 +125,7 @@ if ($booking) {
 $isPending = $booking && ($booking['status'] ?? '') === 'pending';
 $manualPending = $isPending && !tripayInstantEnabled();
 
-$pageTitle = $booking ? t('Tracking') . ': ' . $booking['booking_code'] : t('Tracking Booking');
+$pageTitle = $booking ? t('Lacak') . ': ' . $booking['booking_code'] : t('Lacak Booking');
 require_once 'includes/components/breadcrumb.php';
 require_once 'includes/qrcode.php';
 require_once 'includes/header-shared.php';
@@ -138,7 +138,7 @@ require_once 'includes/header-shared.php';
             <div class="col-md-8 col-lg-6">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4 text-center">
-                        <h5 class="fw-bold mb-1"><?= t('Tracking Booking') ?></h5>
+                        <h5 class="fw-bold mb-1"><?= t('Lacak Booking') ?></h5>
                         <div class="fs-3 fw-bold text-primary my-2"><?= e($booking['booking_code']) ?></div>
 
                         <!-- Status Timeline -->

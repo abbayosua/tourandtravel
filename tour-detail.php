@@ -291,8 +291,8 @@ require_once 'includes/header-shared.php';
             <div class="row g-2 mb-4">
                 <?php if (count($galleryImages) > 0): ?>
                 <div class="col-12">
-                    <a href="<?= getTourImage($tour, 'large') ?>" class="glightbox" data-gallery="tour-gallery" data-title="<?= e(tContent($tour, 'title')) ?>">
-                        <img src="<?= getTourImage($tour, 'large') ?>" onerror="this.src='<?= getTourImageFallback($tour, 'large') ?>'" class="w-100 rounded-4 lazy-image" style="max-height: 450px; object-fit: cover; cursor: pointer;" alt="<?= e(tContent($tour, 'title')) ?>" loading="lazy">
+                    <a href="<?= e($galleryImages[0]) ?>" class="glightbox" data-gallery="tour-gallery" data-title="<?= e(tContent($tour, 'title')) ?>">
+                        <img src="<?= e($galleryImages[0]) ?>" onerror="this.src='<?= getTourImageFallback($tour, 'large') ?>'" class="w-100 rounded-4 lazy-image" style="max-height: 450px; object-fit: cover; cursor: pointer;" alt="<?= e(tContent($tour, 'title')) ?>" loading="lazy">
                     </a>
                 </div>
                 <?php if (count($galleryImages) > 1): ?>

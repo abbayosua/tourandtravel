@@ -53,7 +53,7 @@ $navMenuItems = array_values(array_filter($voyageMenus, fn($m) => !empty($m['sho
             </div>
             <div class="search-dropdown" id="navSearchDropdown"></div>
         </div>
-        <a class="voyage-icon" href="<?= BASE_URL ?>/wishlist.php" title="<?= t('Wishlist') ?>"><i class="bi bi-heart"></i></a>
+        <a class="voyage-icon" href="<?= BASE_URL ?>/wishlist.php" title="<?= t('Favorit Saya') ?>"><i class="bi bi-heart"></i></a>
         <?php if (isset($_SESSION['user_id'])): ?>
         <a class="voyage-icon position-relative" href="notifications.php" title="<?= t('Notifikasi') ?>"><i class="bi bi-bell"></i><?php if ($navUnread > 0): ?><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px;"><?= $navUnread > 9 ? '9+' : $navUnread ?></span><?php endif; ?></a>
         <?php endif; ?>
@@ -85,7 +85,7 @@ $navMenuItems = array_values(array_filter($voyageMenus, fn($m) => !empty($m['sho
                 <li><a class="dropdown-item" href="my-points.php"><i class="bi bi-star me-2"></i><?= t('Poin Saya') ?></a></li>
                 <li><a class="dropdown-item" href="profile.php"><i class="bi bi-person-circle me-2"></i><?= t('Profil') ?></a></li>
                 <li><a class="dropdown-item" href="my-bookings.php"><i class="bi bi-ticket-perforated me-2"></i><?= t('Booking Saya') ?></a></li>
-                <li><a class="dropdown-item" href="wishlist.php"><i class="bi bi-heart me-2"></i><?= t('Wishlist') ?></a></li>
+                <li><a class="dropdown-item" href="wishlist.php"><i class="bi bi-heart me-2"></i><?= t('Favorit Saya') ?></a></li>
                 <?php if (isLoggedIn() && isReseller((int)($_SESSION['user_id'] ?? 0))): ?>
                 <li><a class="dropdown-item" href="reseller-topup.php"><i class="bi bi-wallet2 me-2"></i><?= t('Topup Saldo') ?></a></li>
                 <?php endif; ?>

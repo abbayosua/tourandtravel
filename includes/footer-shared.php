@@ -61,7 +61,7 @@ $footMenus = getNavMenus();
                     <li class="mb-2"><a href="<?= BASE_URL ?>/login.php" class="text-secondary text-decoration-none hover-light"><?= t('Login') ?></a></li>
                     <li class="mb-2"><a href="<?= BASE_URL ?>/register.php" class="text-secondary text-decoration-none hover-light"><?= t('Daftar') ?></a></li>
                     <?php endif; ?>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/wishlist.php" class="text-secondary text-decoration-none hover-light"><?= t('Wishlist') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/wishlist.php" class="text-secondary text-decoration-none hover-light"><?= t('Favorit Saya') ?></a></li>
                     <li class="mb-2"><a href="<?= BASE_URL ?>/about.php" class="text-secondary text-decoration-none hover-light"><?= t('Tentang Kami') ?></a></li>
                     <li class="mb-2"><a href="<?= BASE_URL ?>/terms.php" class="text-secondary text-decoration-none hover-light"><?= t('Ketentuan Layanan') ?></a></li>
                     <li class="mb-2"><a href="<?= BASE_URL ?>/privacy.php" class="text-secondary text-decoration-none hover-light"><?= t('Kebijakan Privasi') ?></a></li>
@@ -99,7 +99,7 @@ $footMenus = getNavMenus();
         </div>
 
         <hr class="border-secondary my-3">
-        <p class="text-center text-secondary mb-0 small">&copy; <?= date('Y') ?> <?= siteName() ?>. <?= t('All rights reserved.') ?></p>
+        <p class="text-center text-secondary mb-0 small">&copy; <?= date('Y') ?> <?= siteName() ?>. <?= t('Hak cipta dilindungi.') ?></p>
     </div>
 </footer>
 
