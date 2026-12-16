@@ -132,7 +132,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                 <select name="durasi" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Durasi') ?></option>
                                     <?php foreach ($durasiOptions as $k => $v): ?>
-                                        <option value="<?= $k ?>" <?= $duration === $k ? 'selected' : '' ?>><?= $v ?></option>
+                                        <option value="<?= $k ?>" <?= (string)$duration === (string)$k ? 'selected' : '' ?>><?= $v ?></option>
                                     <?php endforeach; ?>
                                 </select>
 
