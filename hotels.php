@@ -252,6 +252,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                 <?php else: ?>
                 <?php foreach ($hotels as $h):
                     $amenities = array_filter(array_map('trim', explode(',', $h['amenities'] ?? '')));
+                    if (getCurrentLang() === 'en') { $amEn = ['Kolam'=>'Pool','Parkir'=>'Parking','Sarapan'=>'Breakfast','Restoran'=>'Restaurant','WiFi'=>'WiFi','Gym'=>'Gym','Spa'=>'Spa']; $amenities = array_map(fn($a) => $amEn[$a] ?? $a, $amenities); }
                     $linkParams = 'slug=' . e($h['slug']) . '&checkin=' . urlencode($checkin ?: date('Y-m-d')) . '&checkout=' . urlencode($checkout ?: date('Y-m-d', strtotime('+2 days'))) . '&guests=' . $guests;
                     $flashH = getFlashSalePrice((float)$h['price_per_night'], 'hotel', (int)$h['id']);
                     $flashSaleH = $flashH['flash'];

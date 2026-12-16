@@ -1401,6 +1401,13 @@ function getCityDestinations() {
 /**
  * Hitung jumlah tour di suatu kota
  */
+function countToursByCategoryOrTitle($city) {
+    try {
+        $st = db()->prepare("SELECT COUNT(*) FROM tours WHERE is_active=1 AND (category = ? OR title LIKE ? OR location_city = ?)");
+        $st->execute([$city, "%$city%", $city]);
+        return (int)$st->fetchColumn();
+    } catch (Throwable $e) { return countToursByCity($city); }
+}
 function countToursByCity($city) {
     $stmt = db()->prepare("SELECT COUNT(*) FROM tours WHERE is_active = 1 AND title LIKE ?");
     $stmt->execute(["%$city%"]);
