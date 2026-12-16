@@ -2,7 +2,7 @@
 require_once '../includes/config.php'; require_once '../includes/db.php'; require_once '../includes/functions.php'; require_once '../includes/auth.php';
 require_once 'includes/admin-access.php'; requireAdminPage();
 $msg=''; if(isset($_GET['msg'])) $msg=match($_GET['msg']){'deleted'=>'OK',default=>''};
-if(isset($_GET['delete'])){$id=(int)$_GET['delete'];db()->prepare("DELETE FROM rental_cars WHERE id=?")->execute([$id]);header('Location: rental-cars.php?msg=deleted');exit;}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM rental_cars WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: rental-cars.php?msg=deleted'); exit; }
 $items=db()->query("SELECT * FROM rental_cars ORDER BY city,name")->fetchAll();
 $q = trim($_GET['q'] ?? '');
 if ($q !== '') $items = array_values(array_filter($items, fn($r) => stripos(json_encode($r), $q) !== false));
@@ -16,6 +16,6 @@ $pageTitle=t('Kelola Rental Mobil'); require_once 'includes/admin-header.php';
 <td><?=$i['id']?></td><td><?=e($i['name'])?></td><td><?=e($i['car_type'])?></td><td><?=e($i['city'])?></td>
 <td><?=formatRupiah($i['price_per_day'])?></td><td><?= e(enumLabel('transmission', $i['transmission'])) ?></td><td><?=$i['passenger_capacity']?></td>
 <td><a href="rental-car-edit.php?id=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<a href="rental-cars.php?delete=<?=$i['id']?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus?') ?>')"><i class="bi bi-trash"></i></a></td>
+<form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach;?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php';?>

@@ -9,11 +9,7 @@ requireAdminPage();
 $pageTitle = t('Hero Slides');
 
 // Hapus (dengan konfirmasi di sisi klien)
-if (isset($_GET['delete'])) {
-    db()->prepare("DELETE FROM hero_slides WHERE id = ?")->execute([(int)$_GET['delete']]);
-    header('Location: hero-slides.php?msg=deleted');
-    exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM hero_slides WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: hero-slides.php?msg=deleted'); exit; }
 
 // Toggle status cepat
 if (isset($_GET['toggle'])) {
@@ -77,8 +73,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                         </td>
                         <td class="text-end">
                             <a href="hero-slide-edit.php?id=<?= (int)$s['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
-                            <a href="hero-slides.php?delete=<?= (int)$s['id'] ?>" class="btn btn-sm btn-outline-danger"
-                               onclick="return confirm('<?= t('Hapus slide ini?') ?>')"><?= t('Hapus') ?></a>
+                            <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                         </td>
                     </tr>
                 <?php endforeach; ?>

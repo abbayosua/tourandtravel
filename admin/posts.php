@@ -8,11 +8,7 @@ requireAdminPage();
 
 $pageTitle = t('Blog');
 
-if (isset($_GET['delete'])) {
-    db()->prepare("DELETE FROM posts WHERE id = ?")->execute([(int)$_GET['delete']]);
-    header('Location: posts.php?msg=deleted');
-    exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM posts WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: posts.php?msg=deleted'); exit; }
 if (isset($_GET['toggle'])) {
     db()->prepare("UPDATE posts SET status = IF(status='published','draft','published'), published_at = IF(status='published',NULL,NOW()) WHERE id = ?")->execute([(int)$_GET['toggle']]);
     header('Location: posts.php?msg=updated');
@@ -51,7 +47,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                     <td class="text-end">
                         <a href="post-edit.php?id=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
                         <a href="posts.php?toggle=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-secondary"><?= t('Draft') ?>/<?= t('Publish') ?></a>
-                        <a href="posts.php?delete=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('<?= t('Hapus artikel ini?') ?>')"><?= t('Hapus') ?></a>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                     </td>
                 </tr>
             <?php endforeach; ?>

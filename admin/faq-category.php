@@ -8,7 +8,7 @@ requireAdminPage();
 
 $msg = '';
 if (isset($_GET['msg'])) $msg = match($_GET['msg']) { 'added' => t('Berhasil ditambahkan'), 'updated' => t('Berhasil diperbarui'), 'deleted' => t('Berhasil dihapus'), default => '' };
-if (isset($_GET['delete'])) { $id=(int)$_GET['delete']; db()->prepare("DELETE FROM faq_categories WHERE id=?")->execute([$id]); header('Location: faq-category.php?msg=deleted'); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM faq_categories WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: faq-category.php?msg=deleted'); exit; }
 
 $items = db()->query("SELECT c.*, (SELECT COUNT(*) FROM faq_items fi WHERE fi.category_id = c.id) AS item_count FROM faq_categories c ORDER BY c.sort_order ASC, c.name ASC")->fetchAll();
 $q = trim($_GET['q'] ?? '');
@@ -29,6 +29,6 @@ require_once 'includes/admin-header.php';
 <tbody><?php if (empty($items)): ?><tr><td colspan="10" class="text-center text-muted py-4"><?= $q !== '' ? t('Tidak ada hasil untuk pencarian Anda.') : t('Belum ada data.') ?></td></tr><?php endif; ?><?php foreach ($items as $i): ?><tr>
 <td><?=$i['id']?></td><td><?=e($i['name'])?></td><td><?=$i['sort_order']?></td><td><?=$i['item_count']?></td>
 <td><a href="faq-category-edit.php?id=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<a href="faq-category.php?delete=<?=$i['id']?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus?') ?>')"><i class="bi bi-trash"></i></a></td>
+<form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach; ?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php'; ?>

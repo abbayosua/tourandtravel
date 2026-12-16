@@ -6,11 +6,14 @@ require_once '../includes/auth.php';
 require_once 'includes/admin-access.php';
 requireAdminPage();
 
-// Hapus tour
-if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
-    $stmt = db()->prepare("DELETE FROM tours WHERE id = ?");
-    $stmt->execute([$id]);
+// Hapus tour — POST + CSRF + konfirmasi (bukan GET)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_tour'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $id = (int)($_POST['delete_tour'] ?? 0);
+    if ($id > 0) {
+        $stmt = db()->prepare("DELETE FROM tours WHERE id = ?");
+        $stmt->execute([$id]);
+    }
     header('Location: tours.php?msg=deleted');
     exit;
 }
@@ -127,7 +130,7 @@ require_once 'includes/admin-header.php';
                         <td class="table-action">
                             <a href="../tour-detail.php?slug=<?= htmlspecialchars($t['slug']) ?>" target="_blank" class="btn btn-sm btn-info text-white" title="<?= t('Lihat') ?>"><i class="bi bi-eye"></i></a>
                             <a href="tour-edit.php?id=<?= $t['id'] ?>" class="btn btn-sm btn-warning" title="<?= t('Edit') ?>"><i class="bi bi-pencil"></i></a>
-                            <a href="tours.php?delete=<?= $t['id'] ?>" class="btn btn-sm btn-danger" title="<?= t('Hapus') ?>" onclick="return confirm('<?= t('Yakin ingin menghapus tour ini?') ?>')"><i class="bi bi-trash"></i></a>
+                            <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus tour ini?') ?>')" data-testid="tour-delete-form"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_tour" value="<?= (int)$t['id'] ?>"><button type="submit" class="btn btn-sm btn-danger" title="<?= t('Hapus') ?>" data-testid="tour-trash"><i class="bi bi-trash"></i></button></form>
                         </td>
                     </tr>
                     <?php endforeach; ?>

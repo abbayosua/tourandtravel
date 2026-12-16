@@ -8,7 +8,7 @@ requireAdminPage();
 
 $msg = '';
 if (isset($_GET['msg'])) $msg = match($_GET['msg']) { 'added' => t('Berhasil ditambahkan'), 'updated' => t('Berhasil diperbarui'), 'deleted' => t('Berhasil dihapus'), default => '' };
-if (isset($_GET['delete'])) { $id=(int)$_GET['delete']; db()->prepare("DELETE FROM faq_items WHERE id=?")->execute([$id]); header('Location: faq.php?msg=deleted'); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM faq_items WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: faq.php?msg=deleted'); exit; }
 
 $categories = db()->query("SELECT * FROM faq_categories ORDER BY sort_order ASC, name ASC")->fetchAll();
 $items = db()->query("SELECT fi.*, fc.name AS category_name FROM faq_items fi JOIN faq_categories fc ON fc.id = fi.category_id ORDER BY fc.sort_order ASC, fi.id ASC")->fetchAll();
@@ -34,6 +34,6 @@ require_once 'includes/admin-header.php';
 <td><?=$i['id']?></td><td><?=e($i['question'])?></td><td><span class="badge bg-info text-dark"><?=e($i['category_name'])?></span></td>
 <td><span class="badge bg-<?=$i['is_active']?'success':'secondary'?>"><?=$i['is_active']?t('Aktif'):t('Nonaktif')?></span></td>
 <td><a href="faq-edit.php?id=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<a href="faq.php?delete=<?=$i['id']?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus?') ?>')"><i class="bi bi-trash"></i></a></td>
+<form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach; ?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php'; ?>

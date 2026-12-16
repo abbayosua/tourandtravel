@@ -17,11 +17,7 @@ if (isset($_GET['toggle'])) {
     db()->prepare("UPDATE nav_menus SET is_active = 1 - is_active WHERE id=?")->execute([$id]);
     header('Location: nav-menus.php?msg=toggled'); exit;
 }
-if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
-    db()->prepare("DELETE FROM nav_menus WHERE id=?")->execute([$id]);
-    header('Location: nav-menus.php?msg=deleted'); exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM nav_menus WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: nav-menus.php?msg=deleted'); exit; }
 
 $editItem = null;
 $editId = -1;
@@ -135,6 +131,6 @@ require_once 'includes/admin-header.php';
 <td><?= $i['show_in_menu'] ? '✅' : '—' ?></td>
 <td><a href="nav-menus.php?toggle=<?=$i['id']?>" class="badge text-decoration-none bg-<?=$i['is_active']?'success':'secondary'?>"><?=$i['is_active']?t('Aktif'):t('Nonaktif')?></a></td>
 <td><a href="nav-menus.php?edit=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<a href="nav-menus.php?delete=<?=$i['id']?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus menu?') ?>')"><i class="bi bi-trash"></i></a></td>
+<form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach; ?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php'; ?>

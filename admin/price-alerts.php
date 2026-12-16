@@ -15,11 +15,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'check') {
 }
 
 // Delete alert
-if (isset($_GET['delete'])) {
-    db()->prepare("DELETE FROM price_alerts WHERE id = ?")->execute([(int)$_GET['delete']]);
-    header('Location: price-alerts.php?msg=deleted');
-    exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM price_alerts WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: price-alerts.php?msg=deleted'); exit; }
 
 $rows = db()->query("SELECT pa.*, u.name AS uname, u.email, t.title AS tour_title, h.name AS hotel_name FROM price_alerts pa LEFT JOIN users u ON pa.user_id = u.id LEFT JOIN tours t ON pa.item_type = 'tour' AND pa.item_id = t.id LEFT JOIN hotels h ON pa.item_type = 'hotel' AND pa.item_id = h.id ORDER BY pa.active DESC, pa.created_at DESC")->fetchAll();
 
@@ -67,7 +63,7 @@ require_once 'includes/admin-header.php';
             <div class="small text-muted" style="font-size:11px;"><?= e($r['email'] ?? '') ?></div>
         </div>
         <div>
-            <a href="price-alerts.php?delete=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('<?= t('Hapus alert ini?') ?>')"><i class="bi bi-trash"></i></a>
+            <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
         </div>
     </div>
 <?php endforeach; ?>

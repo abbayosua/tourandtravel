@@ -10,14 +10,7 @@ $msg = '';
 $editId = (int)($_GET['edit'] ?? 0);
 
 // Handle delete
-if (isset($_GET['delete'])) {
-    $delId = (int)$_GET['delete'];
-    if ($delId) {
-        db()->prepare("DELETE FROM reseller_tour_prices WHERE id = ?")->execute([$delId]);
-        header('Location: reseller-pricing.php?msg=deleted');
-        exit;
-    }
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM reseller_tour_prices WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: reseller-pricing.php?msg=deleted'); exit; }
 
 // Handle toggle active
 if (isset($_GET['toggle'])) {
@@ -156,7 +149,7 @@ require_once 'includes/admin-header.php';
                         <td class="text-end">
                             <a href="?edit=<?= $p['id'] ?>" class="btn btn-sm btn-outline-primary" title="<?= t('Edit') ?>"><i class="bi bi-pencil"></i></a>
                             <a href="?toggle=<?= $p['id'] ?>" class="btn btn-sm btn-outline-warning" title="<?= t('Toggle') ?>" onclick="return confirm('<?= t('Toggle status?') ?>')"><i class="bi bi-toggle-<?= $p['active'] ? 'on' : 'off' ?>"></i></a>
-                            <a href="?delete=<?= $p['id'] ?>" class="btn btn-sm btn-outline-danger" title="<?= t('Hapus') ?>" onclick="return confirm('<?= t('Hapus harga reseller ini?') ?>')"><i class="bi bi-trash"></i></a>
+                            <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                         </td>
                     </tr>
                     <?php endforeach; ?>

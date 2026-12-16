@@ -9,15 +9,16 @@ requireAdminPage();
 $msg = '';
 if (isset($_GET['msg'])) $msg = match($_GET['msg']) { 'added' => t('Berhasil ditambahkan'), 'updated' => t('Berhasil diperbarui'), 'deleted' => t('Berhasil dihapus'), default => '' };
 
-// Handle delete
-if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
-    db()->prepare("DELETE FROM promo_codes WHERE id=?")->execute([$id]);
+// Handle delete (POST + CSRF)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_promo'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    db()->prepare("DELETE FROM promo_codes WHERE id=?")->execute([(int)$_POST['delete_promo']]);
     header('Location: promo-codes.php?msg=deleted'); exit;
 }
 
 // Handle add/edit
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
+    if (!csrfCheck()) { $error = t('Sesi tidak valid, silakan muat ulang halaman.'); } else {
     $id = (int)($_POST['id'] ?? 0);
     $code = strtoupper(trim($_POST['code'] ?? ''));
     $desc = trim($_POST['description'] ?? '');
@@ -51,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
             }
         }
     }
+    }
 }
 
 // Edit mode: load item
@@ -82,7 +84,7 @@ require_once 'includes/admin-header.php';
 <div class="card border-0 shadow-sm mb-3">
     <div class="card-body p-3">
         <h5 class="fw-semibold mb-3"><?= ($editId > 0 ? t('Edit') : t('Tambah')) . ' ' . t('Kode Promo') ?></h5>
-        <form method="POST" data-submit-once class="row g-2">
+        <form method="POST" data-submit-once class="row g-2"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
             <input type="hidden" name="id" value="<?= $editId ?>">
             <div class="col-md-3">
                 <label class="form-label small"><?= t('Kode') ?></label>
@@ -151,6 +153,6 @@ require_once 'includes/admin-header.php';
 <td><?=e($i['valid_from'])?><?= t('→') ?><?=e($i['valid_until'])?></td>
 <td><span class="badge bg-<?=$i['is_active']?'success':'secondary'?>"><?=$i['is_active']?t('Aktif'):t('Nonaktif')?></span></td>
 <td><a href="promo-codes.php?edit=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<a href="promo-codes.php?delete=<?=$i['id']?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus kode promo?') ?>')"><i class="bi bi-trash"></i></a></td>
+<form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Hapus kode promo?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_promo" value="<?=$i['id']?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach; ?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php'; ?>

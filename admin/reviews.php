@@ -13,12 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply_review'])) {
     header('Location: reviews.php?msg=updated');
     exit;
 }
-if (isset($_GET['delete'])) {
-    db()->prepare("DELETE FROM review_images WHERE review_id = ?")->execute([(int)$_GET['delete']]);
-    db()->prepare("DELETE FROM reviews WHERE id = ?")->execute([(int)$_GET['delete']]);
-    header('Location: reviews.php?msg=deleted');
-    exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM review_images WHERE review_id = ?")->execute([(int)$_POST['delete_id']]); db()->prepare("DELETE FROM reviews WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: reviews.php?msg=deleted'); exit; }
 
 $rows = db()->query("SELECT rv.*, t.title AS tour_title, h.name AS hotel_title, u.name AS uname FROM reviews rv LEFT JOIN tours t ON rv.tour_id = t.id LEFT JOIN hotels h ON rv.hotel_id = h.id LEFT JOIN users u ON rv.user_id = u.id ORDER BY rv.id DESC LIMIT 100")->fetchAll();
 
@@ -52,7 +47,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                 <span class="text-warning small"><?= renderStars($r['rating']) ?></span>
                 <small class="text-muted">· <?= e($r['tour_title'] ?? $r['hotel_title'] ?? '-') ?></small>
             </div>
-            <a href="reviews.php?delete=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('<?= t('Hapus ulasan ini?') ?>')"><?= t('Hapus') ?></a>
+            <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
         </div>
         <p class="small text-muted mt-2 mb-2"><?= nl2br(e($r['comment'])) ?></p>
         <?php if (!empty($subRatings[$r['id']])): ?>

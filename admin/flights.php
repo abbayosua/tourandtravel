@@ -3,7 +3,7 @@ require_once '../includes/config.php'; require_once '../includes/db.php'; requir
 require_once 'includes/admin-access.php'; requireAdminPage();
 require_once '../includes/live-source.php';
 $msg=''; if(isset($_GET['msg'])) $msg=match($_GET['msg']){'added'=>'OK','updated'=>'OK','deleted'=>'OK',default=>''};
-if(isset($_GET['delete'])){$id=(int)$_GET['delete'];db()->prepare("DELETE FROM flights WHERE id=?")->execute([$id]);header('Location: flights.php?msg=deleted');exit;}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM flights WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: flights.php?msg=deleted'); exit; }
 $items=db()->query("SELECT * FROM flights ORDER BY airline,flight_number")->fetchAll();
 $q = trim($_GET['q'] ?? '');
 if ($q !== '') $items = array_values(array_filter($items, fn($r) => stripos(json_encode($r), $q) !== false));
@@ -27,6 +27,6 @@ $flightOrder = function_exists('flightLiveOrder') ? flightLiveOrder() : [];
 <td><?=date('H:i',strtotime($i['departure_time']))?>-<?=date('H:i',strtotime($i['arrival_time']))?></td>
 <td><?=formatRupiah($i['price'])?></td><td><span class="badge bg-secondary"><?= e(enumLabel('flight_class', $i['class'])) ?></span></td>
 <td><a href="flight-edit.php?id=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<a href="flights.php?delete=<?=$i['id']?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus?') ?>')"><i class="bi bi-trash"></i></a></td>
+<form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach;?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php';?>

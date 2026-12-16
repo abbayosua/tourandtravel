@@ -42,7 +42,14 @@ $convBase = $totalBookings;
 $conversionRate = $convBase > 0 ? round($totalConfirmed / $convBase * 100, 1) : 0.0;
 
 // Booking terbaru (union ternormalisasi)
-$recentBookings = array_slice(analyticsSalesUnion(date('Y-m-d', strtotime('-90 day')), date('Y-m-d')), 0, 5);
+$recentBookings = [];
+try { $recentBookings = array_slice(analyticsSalesUnion(date('Y-m-d', strtotime('-90 day')), date('Y-m-d')), 0, 5); } catch (Throwable $e) {}
+if (empty($recentBookings)) {
+    // Jendela 90 hari kosong (data lama): tampilkan 5 booking terbaru tanpa batas tanggal
+    // agar dashboard tak terlihat kosong saat ratusan booking historis ada.
+    try { $recentBookings = array_slice(analyticsSalesUnion('2000-01-01', date('Y-m-d')), 0, 5); } catch (Throwable $e) {}
+    usort($recentBookings, fn($a, $b2) => strtotime($b2['created_at']) <=> strtotime($a['created_at']));
+}
 
 // Activity feed: 10 aktivitas terakhir (booking baru + pembayaran) digabung urut waktu
 $activities = [];
@@ -72,8 +79,15 @@ usort($activities, fn($a, $b2) => strtotime($b2['at']) <=> strtotime($a['at']));
 $activities = array_slice($activities, 0, 10);
 
 // Chart data: revenue trend 30 hari + booking per vertikal
-$chartFrom = date('Y-m-d', strtotime('-29 day'));
 $chartTo = date('Y-m-d');
+$chartFrom = date('Y-m-d', strtotime('-29 day'));
+try {
+    $latestB = db()->query("SELECT MAX(created_at) FROM (" . implode(' UNION ALL ', array_map(fn($t) => "SELECT MAX(created_at) m FROM `$t`", analyticsBookingTables())) . ") u")->fetchColumn();
+    if ($latestB) {
+        $latestD = date('Y-m-d', strtotime((string)$latestB));
+        if ($latestD < $chartFrom) { $chartTo = $latestD; $chartFrom = date('Y-m-d', strtotime($latestD . ' -29 day')); }
+    }
+} catch (Throwable $e) {}
 $trend = analyticsRevenueTrend($chartFrom, $chartTo);
 $perVertical = analyticsBookingsPerVertical($chartFrom, $chartTo);
 
