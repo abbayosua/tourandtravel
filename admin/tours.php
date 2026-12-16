@@ -121,7 +121,7 @@ require_once 'includes/admin-header.php';
                                 <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white" style="width:60px;height:40px;"><i class="bi bi-image"></i></div>
                             <?php endif; ?>
                         </td>
-                        <td><strong><?= e($t['title']) ?></strong></td>
+                        <td class="col-title"><strong title="<?= e($t['title']) ?>"><?= e(mb_strimwidth($t['title'], 0, 60, '…')) ?></strong></td>
                         <td><span class="badge bg-primary"><?= e($t['category']) ?></span></td>
                         <td><?= formatRupiah($t['price']) ?></td>
                         <td><?= $t['max_participants'] ?></td>

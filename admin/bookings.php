@@ -385,8 +385,8 @@ require_once 'includes/admin-header.php';
                     <tr>
                         <td><?= $b['id'] ?></td>
                         <td><strong class="small" style="font-size: 11px;"><?= e($b['booking_code'] ?? '-') ?></strong></td>
-                        <td><strong><?= e($b['name']) ?></strong></td>
-                        <td><small><?= e($b['item_title']) ?></small></td>
+                        <td class="col-name" title="<?= e($b['name']) ?>"><strong><?= e(mb_strimwidth($b['name'], 0, 28, '…')) ?></strong></td>
+                        <td class="col-item" title="<?= e($b['item_title']) ?>"><small><?= e(mb_strimwidth($b['item_title'], 0, 42, '…')) ?></small></td>
                         <td><span class="badge bg-<?= $typeBadge[$btype] ?>"><?= $typeName[$btype] ?></span><?= !empty($b['booking_source']) && $b['booking_source'] === 'reseller' ? ' <span class="badge bg-success" title="' . t('Reseller booking') . '"><i class="bi bi-shop"></i> ' . t('Reseller') . '</span>' : '' ?></td>
                         <td><small><?= !empty($b['date_label']) ? tglIndonesia(explode(' → ', (string)$b['date_label'])[0]) . (str_contains((string)$b['date_label'], ' → ') ? ' → ' . tglIndonesia(explode(' → ', (string)$b['date_label'])[1]) : '') : '-' ?></small></td>
                         <td><?= e($b['qty_num'] ?? '') ?><?= isset($b['qty_num']) ? ' ' . t($b['qty_unit'] ?? '') : e($b['qty_label']) ?></td>

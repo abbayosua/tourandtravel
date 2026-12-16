@@ -20,7 +20,7 @@ require_once __DIR__ . '/includes/admin-header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="fw-bold mb-0"><?= t('Blog') ?></h4>
-<form method="GET" class="mb-3" style="max-width:340px;"><div class="input-group input-group-sm"><input type="text" name="q" class="form-control" placeholder="<?= t('Cari judul/konten') ?>" value="<?= e($qPosts ?? '') ?>" data-testid="admin-list-search"><button type="submit" class="btn btn-outline-primary"><?= t('Cari') ?></button></div></form>
+<form method="GET" class="mb-3" style="max-width:340px;"><div class="input-group input-group-sm"><input type="text" name="q" class="form-control" placeholder="<?= t('Cari') ?>" value="<?= e($qPosts ?? '') ?>" data-testid="admin-list-search"><button type="submit" class="btn btn-outline-primary"><?= t('Cari') ?></button></div></form>
     <a href="post-edit.php" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> <?= t('Tambah') ?></a>
 </div>
 
@@ -42,7 +42,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                 <tr>
                     <td class="small fw-semibold"><?= e($r['title']) ?></td>
                     <td><span class="badge bg-light text-dark border"><?= e($r['category'] ?? '-') ?></span></td>
-                    <td><span class="badge <?= $r['status'] === 'published' ? 'bg-success' : 'bg-secondary' ?>"><?= e(bookingStatusLabel($r['status'])) ?></span></td>
+                    <td><span class="badge <?= $r['status'] === 'published' ? 'bg-success' : 'bg-secondary' ?>"><?= ($r['content_language'] ?? '') === 'zh' ? (($r['status'] === 'published') ? '已发布' : '草稿') : e(bookingStatusLabel($r['status'])) ?></span></td>
                     <td><small class="text-muted"><?php $dp = $r['published_at'] ?? $r['created_at']; echo !empty($dp) ? (($r['content_language'] ?? '') === 'zh' ? date('Y年n月j日', strtotime($dp)) : tglIndonesia($dp)) : '-'; ?></small></td>
                     <td class="text-end">
                         <a href="post-edit.php?id=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>

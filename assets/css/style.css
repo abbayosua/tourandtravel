@@ -775,3 +775,10 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .booking-filter-bar .btn.btn-sm{height:30px!important;display:inline-flex!important;align-items:center!important;line-height:1!important}
 .booking-filter-bar form{flex:none;line-height:1}
 .admin-table td.col-title{overflow:hidden}
+
+/* Admin tables: kolom panjang dibatasi, harga/aksi tak tertimpa */
+.admin-table td.col-title,.admin-table .col-title{max-width:260px;white-space:normal!important;word-break:break-word}
+.admin-table td.col-name{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+.admin-table td.col-item{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+.admin-table .col-price,.admin-table td:nth-child(5){white-space:nowrap}
+.admin-table .table-action{box-shadow:-6px 0 8px -6px rgba(0,0,0,.25)}
