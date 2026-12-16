@@ -14,7 +14,7 @@ if (!$isAdd) {
     $st->execute([$id]);
     $item = $st->fetch();
     if (!$item) { header('Location: posts.php'); exit; }
-    foreach (['title', 'excerpt', 'body'] as $__f) { if (($item[$__f] ?? '') !== '' && ($item[$__f] ?? '') === ($item[$__f . '_zh'] ?? '')) { $item[$__f] = ''; } }
+    foreach (['title', 'excerpt', 'body'] as $__f) { if (($item[$__f] ?? '') !== '' && ($item[$__f] ?? '') === ($item[$__f . '_zh'] ?? '')) { $item[$__f] = !empty($item[$__f . '_en']) ? $item[$__f . '_en'] : ''; } }
     if (empty($item['published_at']) && !empty($item['created_at'])) { $item['published_at'] = $item['created_at']; }
 }
 
