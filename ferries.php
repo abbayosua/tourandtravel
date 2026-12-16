@@ -67,7 +67,14 @@ if ($search && $fromPlaceId && $toPlaceId) {
         $easybookError = t('Tidak ada jadwal ferry ditemukan untuk rute/tanggal ini.');
     }
 } elseif ($search && (!$fromPlaceId || !$toPlaceId)) {
-    $easybookError = t('Kota asal/tujuan tidak ditemukan. Coba: Batam, Singapore, Johor.');
+    // Jangan tampilkan banner kontradiktif bila fallback DB punya rute persis ini.
+    $hasExact = false;
+    try {
+        $chk = db()->prepare("SELECT COUNT(*) FROM ferries WHERE is_active=1 AND route_from LIKE ? AND route_to LIKE ?");
+        $chk->execute(["%$from%", "%$to%"]);
+        $hasExact = (int)$chk->fetchColumn() > 0;
+    } catch (Throwable $e) {}
+    if (!$hasExact) $easybookError = t('Kota asal/tujuan tidak ditemukan. Coba: Batam, Singapore, Johor.');
 }
 
 // Also get local DB ferries as fallback

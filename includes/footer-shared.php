@@ -43,7 +43,7 @@ $footMenus = getNavMenus();
             <div class="col-md-3">
                 <h6 class="fw-bold mb-3"><?= t('Layanan') ?></h6>
                 <ul class="list-unstyled small">
-                    <?php foreach (array_slice($footMenus, 0, 5) as $fm): ?>
+                    <?php foreach ($footMenus as $fm): ?>
                     <li class="mb-2"><a href="<?= BASE_URL ?>/<?= e($fm['url']) ?>" class="text-secondary text-decoration-none hover-light"><?= t($fm['label']) ?></a></li>
                     <?php endforeach; ?>
                 </ul>

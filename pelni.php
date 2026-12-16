@@ -66,6 +66,14 @@ $pelniError = null;
 
 if ($search && $fromCode && $toCode) {
     $trips = pelniSearchTrips($fromCode, $toCode, $date, $adults, $children, $adults, $children, $fromName, $toName);
+    // Tanggal diminta harus dihormati: buang hasil live bertanggal lain bila tanggalnya terbaca.
+    $trips = array_values(array_filter($trips, function ($tp) use ($date) {
+        $sd = trim((string)($tp['ship_date'] ?? ''));
+        if ($sd === '') return true;
+        $ts = strtotime($sd);
+        if ($ts === false) return true;
+        return date('Y-m-d', $ts) === date('Y-m-d', strtotime($date));
+    }));
     if (empty($trips)) {
         // Fallback demo: jadwal lokal untuk rute promosi (live API kosong)
         try {
@@ -114,7 +122,7 @@ $tsShowMulti = false;
 $tsShowCal = false;
 $tsTitleB = 'PELNI';
 $tsSub = t('Pesan tiket kapal PELNI — Batam, Jakarta, dan rute lainnya.');
-$tsProof = t('ships');
+$tsProof = t('kapal PELNI');
 $tsChips = [
     ['l' => 'Batam → Jakarta', 'u' => 'pelni.php?from=Pulau+Batam%2C+Kota+Batam&to=Tanjung+Priok%2C+Jakarta+Utara&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
     ['l' => 'Jakarta → Batam', 'u' => 'pelni.php?from=Tanjung+Priok%2C+Jakarta+Utara&to=Pulau+Batam%2C+Kota+Batam&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],

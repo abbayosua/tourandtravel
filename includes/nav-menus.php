@@ -22,7 +22,13 @@ function navMenuDefaults() {
 function getNavMenus() {
     try {
         $rows = db()->query("SELECT label, url, icon, match_key, show_in_tabs, show_in_menu FROM nav_menus WHERE is_active = 1 ORDER BY sort_order ASC, id ASC")->fetchAll();
-        if (is_array($rows) && count($rows)) return $rows;
+        if (is_array($rows) && count($rows)) {
+            $have = array_column($rows, 'url');
+            foreach (navMenuDefaults() as $dflt) {
+                if (!in_array($dflt['url'], $have, true)) $rows[] = $dflt;
+            }
+            return $rows;
+        }
     } catch (Throwable $e) {}
     return navMenuDefaults();
 }

@@ -22,6 +22,9 @@ $classes = db()->query("SELECT DISTINCT class FROM trains WHERE is_active = 1 AN
 $trains = [];
 $keretaError = null;
 
+if ($search && (!$routeFrom || !$routeTo)) {
+    $keretaError = t('Stasiun asal dan tujuan wajib diisi. Pilih stasiun terlebih dahulu.');
+}
 if ($search && $routeFrom && $routeTo) {
     $fromCode = $KERETA_STATION_CODE_MAP[$routeFrom] ?? '';
     $toCode = $KERETA_STATION_CODE_MAP[$routeTo] ?? '';
@@ -81,7 +84,7 @@ if ($search && $routeFrom && $routeTo) {
     }
 }
 
-if (empty($trains)) {
+if (empty($trains) && !$search) {
     $sql = "SELECT * FROM trains WHERE is_active = 1";
     $params = [];
     $fbFrom = $routeFrom;
@@ -204,7 +207,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                             </div>
                             <?php else: ?>
                             <div class="position-relative overflow-hidden rounded-top" style="height: 160px;">
-                                <img src="https://placehold.co/640x400?text=KAI" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($tr, 'name')) ?>">
+                                <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=640&q=80" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($tr, 'name')) ?>">
                                 <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e($tr['class']) ?></span>
                             </div>
                             <?php endif; ?>
@@ -234,6 +237,8 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                 <div class="text-center py-5">
                     <i class="bi bi-train-front fs-1 text-muted"></i>
                     <p class="mt-2 text-muted"><?= t('Tidak ada jadwal ditemukan.') ?></p>
+                    <?php if ($keretaError): ?><p class="small text-muted"><?= e($keretaError) ?></p><?php endif; ?>
+                    <p class="small text-muted"><?= e($routeFrom ?: '—') ?> → <?= e($routeTo ?: '—') ?> · <?= formatDate($date) ?></p>
                     <a href="trains.php" class="btn btn-primary rounded-pill px-4"><?= t('Reset Filter') ?></a>
                 </div>
                 <?php endif; ?>
