@@ -18,7 +18,7 @@ function renderDestCard($dest, $options = []) {
                     <div class="dest-overlay d-flex align-items-end p-2">
                         <div>
                             <span class="fw-semibold text-white small d-block"><?= e($city) ?></span>
-                            <small class="text-white-50" style="font-size: 10px;"><?= $count ?> <?= t('paket') ?></small>
+                            <small class="text-white-50" style="font-size: 10px;"><?= $count ?> <?= getCurrentLang() === 'en' ? ((int)$count === 1 ? 'package' : 'packages') : t('paket') ?></small>
                         </div>
                     </div>
                 </div>

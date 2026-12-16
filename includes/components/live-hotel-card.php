@@ -13,7 +13,9 @@
  */
 function renderLiveHotelCard(array $h, string $city = '', string $checkin = '', string $checkout = '', int $guests = 2): void {
     $name = (string)($h['name'] ?? '');
-    $img = $h['image'] ?: 'https://placehold.co/640x480?text=' . urlencode($name);
+    if (empty($h['image']) && !empty($h['hotel_id'])) { try { $stI = db()->prepare("SELECT cover_image FROM hotels WHERE id=?"); $stI->execute([(int)$h['hotel_id']]); $cov = (string)$stI->fetchColumn(); if ($cov !== '') $h['image'] = $cov; } catch (Throwable $e) {} }
+    if (empty($h['image'])) { $GLOBALS['__hotelImgSeq'] = ($GLOBALS['__hotelImgSeq'] ?? 0) + 1; $poolH = ['https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80','https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80']; $h['image'] = $poolH[abs(crc32($name)) % count($poolH)]; }
+    $img = $h['image'];
     $star = (int)($h['star'] ?? 0);
     $price = isset($h['price']) && $h['price'] ? formatCurrencySpan((float)$h['price'], $h['currency'] ?? 'IDR') : '-';
     $sourceLabel = ['oyorooms' => 'OYO', 'nusatrip' => 'NusaTrip', 'booking' => 'Booking.com'][$h['source'] ?? ''] ?? ($h['source'] ?? '');

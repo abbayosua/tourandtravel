@@ -79,8 +79,8 @@ $footMenus = getNavMenus();
                     <li class="mb-2" data-testid="brand-contact-email"><i class="bi bi-envelope-fill me-2"></i><a href="mailto:<?= e(siteContact('email')) ?>" class="text-secondary text-decoration-none"><?= e(siteContact('email')) ?></a></li>
                 </ul>
                 <h6 class="fw-bold mt-3"><?= t('Jam Operasional') ?></h6>
-                <p class="mb-0 text-secondary small" data-testid="brand-contact-hours-weekday"><?= e(siteContact('hours_weekday')) ?></p>
-                <p class="text-secondary small" data-testid="brand-contact-hours-sunday"><?= e(siteContact('hours_sunday')) ?></p>
+                <p class="mb-0 text-secondary small" data-testid="brand-contact-hours-weekday"><?= e(str_replace(['Senin','Sabtu'], [t('Senin'), t('Sabtu')], siteContact('hours_weekday'))) ?></p>
+                <p class="text-secondary small" data-testid="brand-contact-hours-sunday"><?= e(str_replace(['Minggu'], [t('Minggu')], siteContact('hours_sunday'))) ?></p>
             </div>
         </div>
 
