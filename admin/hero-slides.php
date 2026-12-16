@@ -63,7 +63,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                         <td><span class="badge bg-secondary"><?= $focusLabels[$s['focus']] ?? e($s['focus']) ?></span></td>
                         <td><?= (int)$s['sort_order'] ?></td>
                         <td>
-                            <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $s['id'] ?>"><button type="submit" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>">" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>">
+                            <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $s['id'] ?>"><button type="submit" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>>
                                 <?= $s['is_active'] ? t('Aktif') : t('Nonaktif') ?></button></form>
                         </td>
                         <td class="text-end">

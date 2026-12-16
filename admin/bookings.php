@@ -531,26 +531,39 @@ require_once 'includes/admin-header.php';
 
 <script>
 document.addEventListener('click', function(e){
+  var panels = document.querySelectorAll('body > .status-menu-panel');
   var sum = e.target.closest('.status-menu summary');
-  document.querySelectorAll('.status-menu[open]').forEach(function(d){
-    if(!sum || !d.contains(sum)){
-      var pn = d.querySelector('.status-menu-panel');
-      if(pn && pn.parentElement !== d){ /* panel sudah di body: sembunyikan */ pn.style.display = 'none'; }
-      d.removeAttribute('open');
-    }
-  });
   if(sum){
+    e.preventDefault();
     var det = sum.closest('.status-menu');
-    var panel = det.querySelector(':scope > .status-menu-panel') || det.querySelector('.status-menu-panel');
+    var wasOpen = det.hasAttribute('open');
+    // tutup semua: kembalikan panel ke details asalnya (disimpan di dataset)
+    document.querySelectorAll('.status-menu[open]').forEach(function(d){
+      var pn = d.querySelector('.status-menu-panel');
+      if(pn && pn.parentElement === document.body){ d.appendChild(pn); }
+      d.removeAttribute('open');
+    });
+    panels.forEach(function(pn){ pn.style.display='none'; });
+    if(wasOpen) return;
+    det.setAttribute('open','');
+    var panel = document.querySelector('body > .status-menu-panel') || det.querySelector('.status-menu-panel');
     if(!panel) return;
     document.body.appendChild(panel);
-    panel.style.display = 'block';
+    panel.style.display='block';
     var btn = sum.getBoundingClientRect();
     requestAnimationFrame(function(){
       var pw = panel.offsetWidth || 200;
       panel.style.top = Math.max(8, Math.min(window.innerHeight - panel.offsetHeight - 8, btn.bottom + 4)) + 'px';
       panel.style.left = Math.max(8, Math.min(btn.right - pw, window.innerWidth - pw - 8)) + 'px';
     });
+    return;
+  }
+  if(!e.target.closest('.status-menu-panel')){
+    document.querySelectorAll('.status-menu[open]').forEach(function(d){
+      var pn = d.querySelector('.status-menu-panel');
+      d.removeAttribute('open');
+    });
+    panels.forEach(function(pn){ pn.style.display='none'; });
   }
 });
 </script>

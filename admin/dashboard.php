@@ -39,7 +39,7 @@ $totalPending = $agg['pending'];
 $totalConfirmed = $agg['success'];
 $totalRevenue = $agg['revenue'];
 $netProfit = $totalRevenue - $agg['cogs'] - $totalExpenses;
-$aov = $totalBookings > 0 ? $totalRevenue / $totalBookings : 0.0;
+$aov = $totalConfirmed > 0 ? $totalRevenue / $totalConfirmed : 0.0;
 $convBase = $totalBookings;
 $conversionRate = $convBase > 0 ? round($totalConfirmed / $convBase * 100, 1) : 0.0;
 
@@ -106,7 +106,7 @@ require_once 'includes/admin-header.php';
         [t('Confirmed'), number_format($totalConfirmed), 'bi-check-circle', 'success', t('Confirmed+Paid, 8 vertikal')],
         [t('Revenue'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', t('Confirmed+Paid, 8 vertikal')],
         [t('Net Profit'), formatRupiah($netProfit), 'bi-graph-up-arrow', $netProfit >= 0 ? 'success' : 'danger', t('Laba bersih')],
-        [t('Avg Order Value'), formatRupiah($aov), 'bi-receipt', 'info', t('Revenue / total transaksi')],
+        [t('Avg Order Value'), formatRupiah($aov), 'bi-receipt', 'info', t('Revenue / transaksi Confirmed+Paid')],
         [t('Conversion Rate'), $conversionRate . '%', 'bi-percent', 'warning', t('Confirmed+Paid / total booking')],
     ];
     $valueClass = ['Revenue', 'Net Profit', 'Avg Order Value'];

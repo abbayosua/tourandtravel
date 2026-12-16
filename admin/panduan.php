@@ -25,7 +25,7 @@ $cap = t('Tampilan menu dalam Bahasa Indonesia — posisi tombol sama di semua b
 
 <div class="card border-0 shadow-sm mb-3" id="bab-0"><div class="card-body">
 <h5 class="fw-bold"><?= t('Bab 0 — Mulai di sini (3 menit)') ?></h5>
-<p class="mb-1"><b>1.</b> <?= sprintf(t('Buka halaman admin: %s lalu login dengan akunmu. Di web latihan lokal, user %s password %s.'), '<code>/admin/login.php</code>', '<code>admin</code>', '<code>admin123</code>') ?></p>
+<p class="mb-1"><b>1.</b> <?= sprintf(t('Buka halaman admin: %s lalu login dengan akunmu. Di web latihan lokal, user %s password %s.'), '<code>/admin/login.php</code>', '<code>admin</code>', '<code>••••••</code>') ?></p>
 <p class="mb-1"><b>2.</b> <?= t('Kenali peta sidebar (9 bagian, dari atas ke bawah):') ?></p>
 <ul class="mb-1">
 <li><b><?= t('Overview') ?></b> — <?= t('Dashboard + Analytics: ringkasan baca saja.') ?></li>
@@ -460,10 +460,10 @@ $cap = t('Tampilan menu dalam Bahasa Indonesia — posisi tombol sama di semua b
 </div></div>
 <div class="panduan-step"><div class="panduan-num">2</div><div>
 <p class="mb-1"><?= sprintf(t('Klik tombol %s (file %s): HP yang diisi harus dapat pesan %s dari nama travel-mu. Kalau dapat, kabel WA beres.'), '<b>Test</b>', '<code>wa-test.php</code>', '"✅ <b>' . t('Test Notifikasi') . '</b>"') ?></p>
-<div class="panduan-tip"><?= sprintf(t('Contoh benar: nomor %s + token %s. Nomor diawali 62 (kode Indonesia), 8–15 digit setelahnya.'), '<code>6285174488415</code>', '<code>abbayosua</code>') ?></div>
+<div class="panduan-tip"><?= sprintf(t('Contoh benar: nomor %s + token %s. Nomor diawali 62 (kode Indonesia), 8–15 digit setelahnya.'), '<code>628xxxxxxxxxx</code>', '<code>token-server-WA</code>') ?></div>
 </div></div>
 <p class="mb-1"><b><?= t('Cek hasil:') ?></b> <?= sprintf(t('muncul %s. Test terkirim muncul %s; gagal muncul %s.'), '"<b>' . t('Pengaturan WhatsApp berhasil disimpan') . '</b>"', '"<b>' . t('Test WA berhasil dikirim ke') . ' ...</b>"', '"<b>' . t('Gagal kirim WA ke') . ' ...</b>"') ?></p>
-<div class="panduan-warn"><?= sprintf(t('%s / %s — perbaiki nomor lalu Simpan ulang.'), '"' . t('Nomor WA admin harus diisi') . '"', '"' . t('Nomor WA harus diawali 62 (contoh: 6285174488415)') . '"') ?></div>
+<div class="panduan-warn"><?= sprintf(t('%s / %s — perbaiki nomor lalu Simpan ulang.'), '"' . t('Nomor WA admin harus diisi') . '"', '"' . t('Nomor WA harus diawali 62 (contoh: 628xxxxxxxxxx)') . '"') ?></div>
 </div></div>
 
 <div class="card border-0 shadow-sm mb-3"><div class="card-body">
@@ -500,7 +500,7 @@ $cap = t('Tampilan menu dalam Bahasa Indonesia — posisi tombol sama di semua b
 <thead><tr><th><?= t('Pesan yang muncul') ?></th><th><?= t('Artinya') ?></th><th><?= t('Solusi') ?></th></tr></thead>
 <tbody>
 <tr><td><?= t('Nomor WA admin harus diisi') ?></td><td><?= t('Kolom nomor kosong') ?></td><td><?= t('Isi nomor format 628xxx, Simpan ulang') ?></td></tr>
-<tr><td><?= t('Nomor WA harus diawali 62 (contoh: 6285174488415)') ?></td><td><?= t('Format nomor salah (pakai 08 / +62 / spasi)') ?></td><td><?= t('Buang 0/+/spasi, awali 62, 8–15 digit') ?></td></tr>
+<tr><td><?= t('Nomor WA harus diawali 62 (contoh: 628xxxxxxxxxx)') ?></td><td><?= t('Format nomor salah (pakai 08 / +62 / spasi)') ?></td><td><?= t('Buang 0/+/spasi, awali 62, 8–15 digit') ?></td></tr>
 <tr><td><?= t('Gagal kirim WA ke ... Cek server log.') ?></td><td><?= t('Server WA mati / token salah') ?></td><td><?= t('Cek URL server + token, Test ulang') ?></td></tr>
 <tr><td><?= t('Property ID tawk.to harus 24 karakter hex (contoh: 5f1a2b3c4d5e6f7a8b9c0d1e)') ?></td><td><?= t('Property ID salah salin') ?></td><td><?= t('Salin ulang dari dashboard tawk.to') ?></td></tr>
 <tr><td><?= t('Gagal mengambil kurs dari Frankfurter API') ?></td><td><?= t('Internet/API luar mati sesaat') ?></td><td><?= t('Tunggu 5 menit, klik Refresh lagi') ?></td></tr>
