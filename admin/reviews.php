@@ -47,7 +47,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                 <span class="text-warning small"><?= renderStars($r['rating']) ?></span>
                 <small class="text-muted">· <?= e($r['tour_title'] ?? $r['hotel_title'] ?? '-') ?></small>
             </div>
-            <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
+            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>" ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
         </div>
         <p class="small text-muted mt-2 mb-2"><?= nl2br(e($r['comment'])) ?></p>
         <?php if (!empty($subRatings[$r['id']])): ?>
@@ -72,4 +72,5 @@ require_once __DIR__ . '/includes/admin-header.php';
     </div>
 <?php endforeach; ?>
 </div></div>
+<?php require_once __DIR__ . '/includes/confirm-modal.php'; ?>
 <?php require_once __DIR__ . '/includes/admin-footer.php'; ?>

@@ -266,7 +266,7 @@ require_once 'includes/admin-header.php';
                         <td class="fw-semibold"><?= formatRupiah($er['amount']) ?></td>
                         <td class="text-end table-action">
                             <button class="btn btn-sm btn-outline-primary" onclick="openExpenseModal(<?= (int)$er['id'] ?>)" data-testid="edit-expense"><i class="bi bi-pencil"></i></button>
-                            <form method="POST" data-submit-once class="d-inline" onsubmit="return confirm('<?= t('Hapus pengeluaran ini?') ?>')">
+                            <form method="POST" data-submit-once class="d-inline" data-confirm="<?= t('Hapus pengeluaran ini?') ?>" ?>')">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                 <input type="hidden" name="expense_action" value="delete">
                                 <input type="hidden" name="id" value="<?= (int)$er['id'] ?>">
@@ -371,4 +371,5 @@ function openExpenseModal(id) {
 })();
 </script>
 
+<?php require_once 'includes/confirm-modal.php'; ?>
 <?php require_once 'includes/admin-footer.php'; ?>

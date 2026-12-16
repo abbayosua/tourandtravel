@@ -756,3 +756,12 @@ body:has(.voyage-hero) .voyage-glass-sec{background:#fff!important}
 [data-testid="booking-tabs"]{gap:.4rem}
 [data-testid="booking-tabs"] .nav-link{border-radius:999px!important;padding:.35rem .9rem!important;font-size:.85rem;line-height:1.2!important;display:inline-flex;align-items:center;min-height:32px}
 [data-testid="booking-tabs"] .nav-link .badge{margin-left:.35rem}
+
+/* Admin pill filter: override .voyage-tabs yang ikut termuat di admin */
+[data-testid="booking-tabs"] .nav-link, .d-flex.gap-2 .btn.btn-sm{border-radius:999px!important;padding:.3rem .75rem!important;font-size:.82rem!important;line-height:1.15!important;min-height:30px;display:inline-flex!important;align-items:center}
+.admin-table th,.admin-table td{white-space:nowrap}
+.admin-table td.col-title{white-space:normal;min-width:180px;max-width:280px}
+.input-group .btn{white-space:nowrap}
+
+.admin-table + * .input-group{}
+form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!important}

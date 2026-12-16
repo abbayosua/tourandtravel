@@ -79,7 +79,7 @@ require_once 'includes/admin-header.php';
                         <td><span class="badge bg-<?= $live ? 'success' : 'secondary' ?>" data-testid="fs-status"><?= $live ? t('Aktif') : t('Nonaktif') ?></span><?php if (strtotime($fs['ends_at']) <= time()): ?> <span class="badge bg-warning text-dark"><?= t('Kedaluwarsa') ?></span><?php endif; ?></td>
                         <td class="text-nowrap">
                             <a class="btn btn-sm btn-outline-primary" href="flash-sales.php?edit=<?= $fs['id'] ?>"><?= t('Edit') ?></a>
-                            <form method="POST" data-submit-once class="d-inline" onsubmit="return confirm('<?= t('Hapus flash sale ini?') ?>')">
+                            <form method="POST" data-submit-once class="d-inline" data-confirm="<?= t('Hapus flash sale ini?') ?>" ?>')">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= $fs['id'] ?>">
                                 <button class="btn btn-sm btn-outline-danger"><?= t('Hapus') ?></button>
@@ -134,4 +134,5 @@ require_once 'includes/admin-header.php';
         </div></div>
     </div>
 </div>
+<?php require_once 'includes/confirm-modal.php'; ?>
 <?php require_once 'includes/admin-footer.php'; ?>

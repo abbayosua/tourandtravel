@@ -240,7 +240,7 @@ $fGrants = $formError !== '' ? array_values((array)($_POST['grants'] ?? [])) : $
                         <td class="text-end text-nowrap">
                             <a href="admins.php?action=edit&id=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
                             <?php if ((int)$r['id'] !== $me): ?>
-                            <form method="POST" class="d-inline" onsubmit="return confirm(<?= e(json_encode(t('Yakin ingin menghapus akun ini?'))) ?>)">
+                            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus akun ini?') ?>">
                                 <input type="hidden" name="form" value="delete">
                                 <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><?= t('Hapus') ?></button>
@@ -254,4 +254,5 @@ $fGrants = $formError !== '' ? array_values((array)($_POST['grants'] ?? [])) : $
         </div>
     </div>
 </div>
+<?php require_once 'includes/confirm-modal.php'; ?>
 <?php require_once 'includes/admin-footer.php'; ?>
