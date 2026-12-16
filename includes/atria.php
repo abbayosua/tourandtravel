@@ -45,7 +45,7 @@ function atriaChat(array $messages, array $opts = []): string {
     $payload = [
         'model' => $opts['model'] ?? AI_MODEL,
         'messages' => $messages,
-        'temperature' => $opts['temperature'] ?? 0.2,
+        'temperature' => $opts['temperature'] ?? (getenv('AI_TEMPERATURE') !== false ? (float)getenv('AI_TEMPERATURE') : 0.2),
     ];
     if (isset($opts['max_tokens'])) $payload['max_tokens'] = (int)$opts['max_tokens'];
 
@@ -129,13 +129,17 @@ function atriaTranslateTour(array $sourceFields, string $sourceLang, array $targ
 
     $raw = atriaChat(
         [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
-        ['temperature' => 0.2, 'timeout' => 90]
+        ['timeout' => 90]
     );
     $decoded = json_decode(atriaStripCodeFence($raw), true);
     if (!is_array($decoded)) {
         throw new RuntimeException('Respons AI bukan JSON valid.');
     }
     $out = [];
+    // Toleransi: sebagian model membalas JSON datar {"field": "..."} untuk 1 bahasa target.
+    if (count($targetLangs) === 1 && !isset($decoded[$targetLangs[0]]) && is_array($decoded) && array_intersect_key($decoded, $sourceFields)) {
+        $decoded = [$targetLangs[0] => $decoded];
+    }
     foreach ($targetLangs as $tl) {
         if (!isset($decoded[$tl]) || !is_array($decoded[$tl])) continue;
         foreach ($sourceFields as $field => $_) {
