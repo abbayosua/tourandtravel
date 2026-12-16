@@ -16,6 +16,6 @@ $pageTitle=t('Kelola Rental Mobil'); require_once 'includes/admin-header.php';
 <td><?=$i['id']?></td><td><?=e($i['name'])?></td><td><?=e($i['car_type'])?></td><td><?=e($i['city'])?></td>
 <td><?=formatRupiah($i['price_per_day'])?></td><td><?= e(enumLabel('transmission', $i['transmission'])) ?></td><td><?=$i['passenger_capacity']?></td>
 <td><a href="rental-car-edit.php?id=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>" ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
+<form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach;?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php';?>

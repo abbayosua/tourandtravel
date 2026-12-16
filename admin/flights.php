@@ -23,10 +23,10 @@ $flightOrder = function_exists('flightLiveOrder') ? flightLiveOrder() : [];
 <table class="table table-hover mb-0 admin-table"><thead class="table-light"><tr><th>#</th><th><?= t('Maskapai') ?></th><th><?= t('No.') ?></th><th><?= t('Rute') ?></th><th><?= t('Jam') ?></th><th><?= t('Harga') ?></th><th><?= t('Kelas') ?></th><th><?= t('Aksi') ?></th></tr></thead>
 <tbody><?php if (empty($items)): ?><tr><td colspan="10" class="text-center text-muted py-4"><?= $q !== '' ? t('Tidak ada hasil untuk pencarian Anda.') : t('Belum ada data.') ?></td></tr><?php endif; ?><?php foreach($items as $i):?><tr>
 <td><?=$i['id']?></td><td><?=e($i['airline'])?></td><td><?=e($i['flight_number'])?></td>
-<td><?=e(substr($i['from_city'],0,10))?> → <?=e(substr($i['to_city'],0,10))?></td>
+<td><?=e($i['from_city'] ?? '')?> → <?=e($i['to_city'] ?? '')?></td>
 <td><?=date('H:i',strtotime($i['departure_time']))?>-<?=date('H:i',strtotime($i['arrival_time']))?></td>
 <td><?=formatRupiah($i['price'])?></td><td><span class="badge bg-secondary"><?= e(enumLabel('flight_class', $i['class'])) ?></span></td>
 <td><a href="flight-edit.php?id=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>" ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
+<form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach;?></tbody></table></div></div>
 <?php require_once 'includes/admin-footer.php';?>

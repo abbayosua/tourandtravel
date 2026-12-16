@@ -63,7 +63,7 @@ require_once 'includes/admin-header.php';
             <div class="small text-muted" style="font-size:11px;"><?= e($r['email'] ?? '') ?></div>
         </div>
         <div>
-            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>" ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
+            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
         </div>
     </div>
 <?php endforeach; ?>
