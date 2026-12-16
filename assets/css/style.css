@@ -875,3 +875,12 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table.tour-table td:nth-child(2){height:56px}
 .admin-table.tour-table td:nth-child(2) img{width:60px!important;height:40px!important;object-fit:cover!important}
 }
+
+/* R21 final bookings/tour fit */
+@media(min-width:1100px){
+.admin-table.booking-table th:nth-child(6){width:104px!important;min-width:104px}
+.admin-table.booking-table td.col-date{width:104px!important;white-space:normal!important;line-height:1.25}
+.admin-table.tour-table th:nth-child(7),.admin-table.tour-table td:nth-child(7){width:104px!important;min-width:104px!important;max-width:104px!important;white-space:nowrap;overflow:visible!important}
+.admin-table.tour-table td:last-child{white-space:nowrap}
+.admin-table.booking-table td.col-action{overflow:visible!important}
+}
