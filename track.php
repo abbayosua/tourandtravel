@@ -131,7 +131,7 @@ require_once 'includes/qrcode.php';
 require_once 'includes/header-shared.php';
 ?>
 
-<section class="py-5 bg-light" style="min-height: 70vh;">
+<section class="py-4 bg-light">
     <div class="container">
         <?php if ($booking): ?>
         <div class="row justify-content-center">
