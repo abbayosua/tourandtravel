@@ -813,6 +813,8 @@ require_once 'includes/header-shared.php';
                             <label class="form-label small"><?= t('Catatan (opsional)') ?></label>
                             <textarea name="notes" class="form-control form-control-sm" rows="2"></textarea>
                         </div>
+                        <?php $insIncluded = stripos((string)tContent($tour,'includes'), 'asuransi') !== false || stripos((string)tContent($tour,'description'), 'asuransi') !== false || !empty($tour['best_seller']) && stripos((string)tContent($tour,'includes'), 'proteksi') !== false; ?>
+                        <?php if ($insIncluded): ?><div class="alert alert-success py-2 small mb-3" data-testid="insurance-included"><i class="bi bi-shield-check me-1"></i><?= t('Asuransi perjalanan sudah termasuk dalam paket ini.') ?></div><?php else: ?>
                         <div class="form-check mb-3" data-testid="insurance-option">
                             <input class="form-check-input" type="checkbox" name="add_insurance" value="1" id="addInsuranceTour">
                             <label class="form-check-label small" for="addInsuranceTour">
@@ -820,6 +822,7 @@ require_once 'includes/header-shared.php';
                                 <span class="d-block text-muted"><?= t('Perlindungan pembatalan, keterlambatan, dan kehilangan barang.') ?></span>
                             </label>
                         </div>
+                        <?php endif; ?>
                         <?php
                         $formBasePrice = (float)($tour['price']);
                         $formCurrency = $tour['price_currency'] ?? 'IDR';
@@ -828,7 +831,7 @@ require_once 'includes/header-shared.php';
                             <div class="d-flex justify-content-between"><span><?= t('Subtotal') ?></span><span id="sumBase"><?= formatCurrency($formBasePrice, getActiveCurrency(), $formCurrency) ?></span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumGroupRow"><span><?= t('Diskon Grup') ?> <span id="sumGroupPct"></span></span><span id="sumGroup">-Rp 0</span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumCorporateRow"><span><?= t('Diskon korporat') ?> <span id="sumCorporatePct"></span></span><span id="sumCorporate">-Rp 0</span></div>
-                            <div class="d-flex justify-content-between text-success d-none" id="sumPromoRow"><span><?= t('Promo') ?></span><span id="sumPromo">-Rp 0</span></div>
+                            <div class="d-flex justify-content-between text-success d-none" id="sumPromoRow"><span><?= t('Diskon promo') ?></span><span id="sumPromo">-Rp 0</span></div>
                             <div class="d-flex justify-content-between text-secondary d-none" id="sumBufferRow"><span><?= t('Service charge') ?> <span id="sumBufferPct"></span></span><span id="sumBuffer">+Rp 0</span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumPointsRow"><span><?= t('Poin') ?></span><span id="sumPoints">-Rp 0</span></div>
                             <div class="d-flex justify-content-between text-success d-none" id="sumWalletRow"><span><?= t('Saldo') ?></span><span id="sumWallet">-Rp 0</span></div>

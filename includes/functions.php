@@ -304,12 +304,8 @@ function getCurrentLang() {
         $_SESSION['lang'] = $_COOKIE['lang'];
         return $_COOKIE['lang'];
     }
-    if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
-        foreach (preg_split('/[,;]/', $_SERVER['HTTP_ACCEPT_LANGUAGE']) as $part) {
-            $code = strtolower(substr(trim($part), 0, 2));
-            if (isValidLang($code)) return $code;
-        }
-    }
+    // Default pengunjung baru selalu ID (bukan Accept-Language browser):
+    // EN hanya bila pengguna memilih sendiri (tersimpan session/cookie di atas).
     return 'id';
 }
 
