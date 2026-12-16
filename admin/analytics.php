@@ -16,7 +16,7 @@ $perDay = analyticsBookingsPerDay($from, $to, $vertFilter ?: null);
 $verticals = analyticsRevenuePerVertical($from, $to, $vertFilter ?: null);
 $topTours = analyticsTopTours($from, $to, 5, $vertFilter ?: null);
 $funnel = analyticsFunnel($from, $to, $vertFilter ?: null);
-$verticalLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'ferry' => t('Ferry')];
+$verticalLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'ferry' => t('Ferry'), 'rental' => t('Rental Mobil')];
 // Top produk lintas vertikal (Top 10)
 $topProducts = [];
 foreach (analyticsSalesUnion($from, $to, $vertFilter ?: null) as $r) {
@@ -106,7 +106,7 @@ require_once __DIR__ . '/includes/admin-header.php';
             <?php if (!count($topProducts)): ?><p class="text-muted small mb-0"><?= t('Belum ada data.') ?></p><?php endif; ?>
             <?php foreach ($topProducts as $tp): ?>
             <div class="d-flex justify-content-between py-2 border-bottom">
-                <span class="small"><span class="badge bg-<?= ['tour' => 'primary', 'hotel' => 'danger', 'flight' => 'dark', 'attraction' => 'info', 'transfer' => 'warning text-dark', 'train' => 'success', 'esim' => 'secondary', 'ferry' => 'primary'][$tp['type']] ?>"><?= $verticalLabels[$tp['type']] ?></span> <?= e($tp['title']) ?> <small class="text-muted">(<?= $tp['n'] ?>)</small></span>
+                <span class="small"><span class="badge bg-<?= ['tour' => 'primary', 'hotel' => 'danger', 'flight' => 'dark', 'attraction' => 'info', 'transfer' => 'warning text-dark', 'train' => 'success', 'esim' => 'secondary', 'ferry' => 'primary', 'rental' => 'warning text-dark'][$tp['type']] ?>"><?= $verticalLabels[$tp['type']] ?></span> <?= e($tp['title']) ?> <small class="text-muted">(<?= $tp['n'] ?>)</small></span>
                 <span class="fw-semibold small"><?= formatRupiah($tp['total']) ?></span>
             </div>
             <?php endforeach; ?>

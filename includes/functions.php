@@ -412,7 +412,8 @@ function tglIndonesia($date) {
         'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
     ];
 
-    $t = strtotime($date);
+    $t = strtotime((string)$date);
+    if ($t === false) return (string)$date;
     $namaHari = $hari[date('l', $t)];
     $tanggal = date('j', $t);
     $namaBulan = $bulan[(int)date('m', $t)];

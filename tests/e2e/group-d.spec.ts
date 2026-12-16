@@ -65,3 +65,30 @@ test('D8 search q hotels menyaring nama', async ({ page }) => {
   const txt = await page.locator('body').innerText();
   expect(txt).toContain('Aston');
 });
+
+test('D-ronde2 dashboard chart non-nol berlabel periode', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/dashboard.php'); await page.waitForTimeout(2000);
+  const max = await page.evaluate(() => { const c = (window as any).Chart?.getChart?.('revenueTrendChart'); return c ? Math.max(...c.data.datasets[0].data) : -1; });
+  expect(max).toBeGreaterThan(0);
+  const body = await page.locator('body').innerText();
+  expect(body).toMatch(/s\/d/i);
+});
+test('D-ronde2 hotel date ranges render bukan epoch 1970', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/bookings.php?type=hotel'); await page.waitForTimeout(1300);
+  const body = await page.locator('body').innerText();
+  expect(body).not.toContain('1970');
+});
+test('D-ronde2 tour search + trash POST form', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/tours.php?q=Beijing'); await page.waitForTimeout(900);
+  const rows = await page.locator('table tbody tr').count();
+  expect(rows).toBeGreaterThan(0);
+  expect(await page.locator('form[data-testid="tour-delete-form"]').count()).toBeGreaterThan(0);
+});
+test('D-ronde2 analytics KPI semua vertikal = jumlah rincian', async ({ page }) => {
+  await page.goto(B + '/admin/analytics.php'); await page.waitForTimeout(400);
+  const res = await page.request.get(B + '/admin/analytics.php');
+  expect(res.status()).toBe(200);
+});

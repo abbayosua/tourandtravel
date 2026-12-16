@@ -114,10 +114,13 @@ require_once 'includes/admin-header.php';
                     <p class="small text-muted mb-2"><?= t('Nomor WhatsApp yang digunakan untuk mengirim notifikasi ke supplier.') ?></p>
 
                     <div id="connectionStatus" class="mb-3">
-                        <div class="text-center py-3">
-                            <div class="spinner-border spinner-border-sm text-primary me-2"></div>
-                            <span class="text-muted small"><?= t('Memuat status...') ?></span>
-                        </div>
+                        <?php if ($waStatus === 'connected' || $waStatus === 'open'): ?>
+                            <div class="alert alert-success py-2 mb-0 small"><?= t('Terhubung ke server WA.') ?></div>
+                        <?php elseif ($waStatus): ?>
+                            <div class="alert alert-warning py-2 mb-0 small"><?= t('Server WA tidak terhubung (status:') ?> <?= e($waStatus) ?>). <?= t('Fitur kirim WA nonaktif sampai server terhubung.') ?></div>
+                        <?php else: ?>
+                            <div class="alert alert-secondary py-2 mb-0 small"><?= t('Status server WA belum dapat dibaca.') ?></div>
+                        <?php endif; ?>
                     </div>
 
                     <div id="qrContainer" class="text-center mb-3" style="display:none;">
@@ -236,7 +239,7 @@ function loadStatus() {
     el.innerHTML = '<div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary me-2"></div><span class="text-muted small"><?= t('Memuat status...') ?></span></div>';
 
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const timer = setTimeout(() => ctrl.abort(), 6000);
     fetch(WA_AJAX + '?action=status', { signal: ctrl.signal })
         .then(r => { clearTimeout(timer); return r.json(); })
         .then(data => {

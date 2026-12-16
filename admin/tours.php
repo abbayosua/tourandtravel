@@ -59,6 +59,8 @@ if (isset($_GET['msg'])) {
 }
 
 $tours = db()->query("SELECT * FROM tours ORDER BY created_at DESC")->fetchAll();
+$qTours = trim($_GET['q'] ?? '');
+if ($qTours !== '') $tours = array_values(array_filter($tours, fn($x) => stripos(json_encode($x), $qTours) !== false));
 
 $pageTitle = t('Kelola Tour');
 require_once 'includes/admin-header.php';
@@ -68,6 +70,7 @@ require_once 'includes/admin-header.php';
     <h4 class="fw-bold mb-0"><?= t('Kelola Tour') ?></h4>
     <a href="tour-add.php" class="btn btn-primary"><i class="bi bi-plus-lg"></i> <?= t('Tambah Tour') ?></a>
 </div>
+<form method="GET" class="mb-3" style="max-width:340px;"><div class="input-group input-group-sm"><input type="text" name="q" class="form-control" placeholder="<?= t('Cari judul/kategori/slug') ?>" value="<?= e($qTours ?? '') ?>" data-testid="admin-list-search"><button type="submit" class="btn btn-outline-primary"><?= t('Cari') ?></button></div></form>
 
 <?php if ($msg): ?>
     <div class="alert alert-success alert-dismissible py-2"><?= e($msg) ?><button class="btn-close" data-bs-dismiss="alert"></button></div>
@@ -94,7 +97,7 @@ require_once 'includes/admin-header.php';
 <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0 table-tour admin-table">
+            <table class="table table-hover mb-0 table-tour admin-table" style="min-width:760px;">
                 <thead class="table-light">
                     <tr>
                         <th><input type="checkbox" id="checkAll" class="form-check-input"></th>
@@ -127,7 +130,7 @@ require_once 'includes/admin-header.php';
                                 <?= $t['is_active'] ? t('Aktif') : t('Nonaktif') ?>
                             </span>
                         </td>
-                        <td class="table-action">
+                        <td class="table-action" style="position:sticky;right:0;background:#fff;white-space:nowrap;">
                             <a href="../tour-detail.php?slug=<?= htmlspecialchars($t['slug']) ?>" target="_blank" class="btn btn-sm btn-info text-white" title="<?= t('Lihat') ?>"><i class="bi bi-eye"></i></a>
                             <a href="tour-edit.php?id=<?= $t['id'] ?>" class="btn btn-sm btn-warning" title="<?= t('Edit') ?>"><i class="bi bi-pencil"></i></a>
                             <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus tour ini?') ?>')" data-testid="tour-delete-form"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_tour" value="<?= (int)$t['id'] ?>"><button type="submit" class="btn btn-sm btn-danger" title="<?= t('Hapus') ?>" data-testid="tour-trash"><i class="bi bi-trash"></i></button></form>

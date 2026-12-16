@@ -134,7 +134,7 @@ require_once 'includes/admin-header.php';
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body p-4">
-                <h6 class="fw-semibold mb-3"><?= t('Tren Pendapatan') ?> — <?= t('30 hari terakhir') ?></h6>
+                <h6 class="fw-semibold mb-3"><?= t('Tren Pendapatan') ?> — <?= tglIndonesia($chartFrom) ?> s/d <?= tglIndonesia($chartTo) ?></h6>
                 <div style="height:280px;"><canvas id="revenueTrendChart" data-testid="chart-revenue-trend"></canvas></div>
             </div>
         </div>
@@ -142,7 +142,7 @@ require_once 'includes/admin-header.php';
     <div class="col-lg-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body p-4">
-                <h6 class="fw-semibold mb-3"><?= t('Booking per Vertikal') ?></h6>
+                <h6 class="fw-semibold mb-3"><?= t('Booking per Vertikal') ?> <small class="text-muted">(<?= tglIndonesia($chartFrom) ?> s/d <?= tglIndonesia($chartTo) ?>)</small></h6>
                 <div style="height:280px;"><canvas id="verticalBarChart" data-testid="chart-vertical-bar"></canvas></div>
             </div>
         </div>

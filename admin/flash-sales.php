@@ -47,7 +47,9 @@ if (!empty($_GET['edit'])) {
     $editFs = $st->fetch() ?: null;
 }
 
-$rows = db()->query("SELECT fs.*, 'tour' placeholder FROM flash_sales fs ORDER BY fs.is_active DESC, fs.ends_at ASC")->fetchAll();
+$allFs = db()->query("SELECT fs.*, 'tour' placeholder FROM flash_sales fs ORDER BY fs.is_active DESC, fs.ends_at ASC")->fetchAll();
+$rows = array_values(array_filter($allFs, fn($x) => strtotime($x['ends_at']) > time()));
+$expiredRows = array_values(array_filter($allFs, fn($x) => strtotime($x['ends_at']) <= time()));
 
 $pageTitle = t('Flash Sale');
 require_once 'includes/admin-header.php';
@@ -85,9 +87,16 @@ require_once 'includes/admin-header.php';
                         </td>
                     </tr>
                 <?php endforeach; ?>
-                <?php if (!count($rows)): ?><tr><td colspan="7" class="text-muted text-center py-4"><?= t('Belum ada flash sale') ?></td></tr><?php endif; ?>
+                <?php if (!count($rows)): ?><tr><td colspan="7" class="text-muted text-center py-4"><?= t('Belum ada flash sale aktif') ?></td></tr><?php endif; ?>
                 </tbody>
             </table>
+
+            <?php if (!empty($expiredRows)): ?>
+            <details class="mt-2"><summary class="small text-muted"><?= t('Flash sale kedaluwarsa') ?> (<?= count($expiredRows) ?>)</summary>
+            <table class="table table-sm mb-0 mt-1"><tbody>
+            <?php foreach ($expiredRows as $fs): ?><tr class="text-muted"><td><span class="badge bg-secondary"><?= e($fs['item_type']) ?></span> #<?= (int)$fs['item_id'] ?></td><td>-<?= (int)$fs['discount_percent'] ?>%</td><td><small><?= e(date('d M Y H:i', strtotime($fs['ends_at']))) ?></small></td><td><span class="badge bg-warning text-dark"><?= t('Kedaluwarsa') ?></span></td></tr><?php endforeach; ?>
+            </tbody></table></details>
+            <?php endif; ?>
         </div></div>
     </div>
     <div class="col-md-4">

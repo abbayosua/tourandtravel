@@ -12,11 +12,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("UPDATE posts SET status = IF(status='published','draft','published'), published_at = IF(status='published',NULL,NOW()) WHERE id = ?")->execute([(int)$_POST['toggle_id']]); header('Location: posts.php?msg=updated'); exit; }
 
 $rows = db()->query("SELECT * FROM posts ORDER BY id DESC")->fetchAll();
+$qPosts = trim($_GET['q'] ?? '');
+if ($qPosts !== '') { $posts = $rows; $rows = array_values(array_filter($rows, fn($r) => stripos(json_encode($r), $qPosts) !== false)); }
+$posts = $rows;
 
 require_once __DIR__ . '/includes/admin-header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="fw-bold mb-0"><?= t('Blog') ?></h4>
+<form method="GET" class="mb-3" style="max-width:340px;"><div class="input-group input-group-sm"><input type="text" name="q" class="form-control" placeholder="<?= t('Cari judul/konten') ?>" value="<?= e($qPosts ?? '') ?>" data-testid="admin-list-search"><button type="submit" class="btn btn-outline-primary"><?= t('Cari') ?></button></div></form>
     <a href="post-edit.php" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> <?= t('Tambah') ?></a>
 </div>
 
@@ -42,8 +46,8 @@ require_once __DIR__ . '/includes/admin-header.php';
                     <td><small class="text-muted"><?= $r['published_at'] ? date('d/m/y', strtotime($r['published_at'])) : '-' ?></small></td>
                     <td class="text-end">
                         <a href="post-edit.php?id=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
-                        <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $r['id'] ?>"><button type="submit" class="btn btn-sm btn-outline-secondary">" class="btn btn-sm btn-outline-secondary"><?= t('Draft') ?>/<?= t('Publish') ?></button></form>
-                        <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
+                        <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $r['id'] ?>"><button type="submit" class="btn btn-sm btn-outline-secondary" title="<?= t('Toggle Draft/Publish') ?>"><?= t('Draft/Publish') ?></button></form>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $r['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                     </td>
                 </tr>
             <?php endforeach; ?>

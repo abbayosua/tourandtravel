@@ -27,6 +27,7 @@ function adminPages(): array {
         'tour-add'    => ['file' => 'tour-add.php', 'section' => 'Inventory', 'label' => 'Kelola Tour', 'icon' => 'bi-map', 'show' => false, 'via' => 'tours'],
         'tour-edit'   => ['file' => 'tour-edit.php', 'section' => 'Inventory', 'label' => 'Kelola Tour', 'icon' => 'bi-map', 'show' => false, 'via' => 'tours'],
         'hotels'      => ['file' => 'hotels.php', 'section' => 'Inventory', 'label' => 'Kelola Hotel', 'icon' => 'bi-building', 'show' => true, 'via' => null],
+        'destinasi'   => ['file' => 'destinasi.php', 'section' => 'Inventory', 'label' => 'Destinasi', 'icon' => 'bi-geo-alt', 'show' => true, 'via' => null],
         'hotel-edit'  => ['file' => 'hotel-edit.php', 'section' => 'Inventory', 'label' => 'Kelola Hotel', 'icon' => 'bi-building', 'show' => false, 'via' => 'hotels'],
         'hotel-rooms' => ['file' => 'hotel-rooms.php', 'section' => 'Inventory', 'label' => 'Kelola Hotel', 'icon' => 'bi-building', 'show' => false, 'via' => 'hotels'],
         'flights'     => ['file' => 'flights.php', 'section' => 'Inventory', 'label' => 'Kelola Pesawat', 'icon' => 'bi-airplane', 'show' => true, 'via' => null],

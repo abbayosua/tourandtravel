@@ -388,7 +388,7 @@ require_once 'includes/admin-header.php';
                         <td><strong><?= e($b['name']) ?></strong></td>
                         <td><small><?= e($b['item_title']) ?></small></td>
                         <td><span class="badge bg-<?= $typeBadge[$btype] ?>"><?= $typeName[$btype] ?></span><?= !empty($b['booking_source']) && $b['booking_source'] === 'reseller' ? ' <span class="badge bg-success" title="' . t('Reseller booking') . '"><i class="bi bi-shop"></i> ' . t('Reseller') . '</span>' : '' ?></td>
-                        <td><small><?= !empty($b['date_label']) ? tglIndonesia($b['date_label']) : '-' ?></small></td>
+                        <td><small><?= !empty($b['date_label']) ? tglIndonesia(explode(' → ', (string)$b['date_label'])[0]) . (str_contains((string)$b['date_label'], ' → ') ? ' → ' . tglIndonesia(explode(' → ', (string)$b['date_label'])[1]) : '') : '-' ?></small></td>
                         <td><?= e($b['qty_num'] ?? '') ?><?= isset($b['qty_num']) ? ' ' . t($b['qty_unit'] ?? '') : e($b['qty_label']) ?></td>
                         <td><?= formatRupiah($b['total_price']) ?><?= $btype === 'tour' && !empty($b['insurance_premi']) ? ' <span class="badge bg-success-subtle text-success" title="' . t('Asuransi perjalanan') . '"><i class="bi bi-shield-check"></i> +' . formatRupiah((float)$b['insurance_premi']) . '</span>' : '' ?></td>
                         <td data-testid="cogs-cell" class="d-none">
@@ -429,7 +429,7 @@ require_once 'includes/admin-header.php';
                         <td class="table-action">
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-display="static"><?= t('Ubah Status') ?></button>
-                                <ul class="dropdown-menu dropdown-menu-end">
+                                <ul class="dropdown-menu dropdown-menu-end" data-bs-popper="static" style="position:absolute;right:0;left:auto;z-index:1080;">
                                     <li><h6 class="dropdown-header"><?= t('Status booking') ?></h6></li>
                                     <li><form method="POST" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="pending"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="dropdown-item"><?= t('Pending') ?></button></form></li>
                                     <li><form method="POST" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="confirmed"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="dropdown-item text-success"><?= t('Confirmed') ?></button></form></li>

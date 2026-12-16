@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 [$from, $to] = analyticsRange($_GET['from'] ?? null, $_GET['to'] ?? null);
 $pnl = accountingPnL($from, $to);
-$verticalLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'ferry' => t('Ferry')];
+$verticalLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'ferry' => t('Ferry'), 'rental' => t('Rental Mobil')];
 
 $grossMargin = $pnl['total_revenue'] > 0 ? round($pnl['gross_profit'] / $pnl['total_revenue'] * 100, 1) : 0.0;
 $netMargin = $pnl['total_revenue'] > 0 ? round($pnl['net_profit'] / $pnl['total_revenue'] * 100, 1) : 0.0;

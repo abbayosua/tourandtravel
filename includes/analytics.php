@@ -13,6 +13,28 @@ function analyticsRange(?string $from = null, ?string $to = null): array {
     return [$from, $to];
 }
 
+
+/** Tanggal booking terakhir keseluruhan (untuk jendela chart 30 hari). */
+function analyticsLatestBookingDate(): ?string {
+    $max = null;
+    foreach (analyticsBookingTables() as $table) {
+        try {
+            $m = db()->query("SELECT MAX(created_at) FROM `$table`")->fetchColumn();
+            if ($m && ($max === null || strcmp((string)$m, $max) > 0)) $max = (string)$m;
+        } catch (Throwable $e) {}
+    }
+    return $max ? date('Y-m-d', strtotime($max)) : null;
+}
+
+/** Total booking keseluruhan semua vertikal (tanpa filter tanggal/status). */
+function analyticsGrandTotalBookings(): int {
+    $n = 0;
+    foreach (analyticsBookingTables() as $table) {
+        try { $n += (int)db()->query("SELECT COUNT(*) FROM `$table`")->fetchColumn(); } catch (Throwable $e) {}
+    }
+    return $n;
+}
+
 /**
  * Tabel booking untuk satu vertikal (null = semua/tour default per fungsi).
  * Kunci tak dikenal → null agar pemanggil tak perlu validasi ulang.
@@ -36,7 +58,7 @@ function analyticsRevenuePerVertical(string $from, string $to, ?string $type = n
     $map = ['tour' => 'bookings', 'hotel' => 'hotel_bookings', 'flight' => 'flight_bookings',
             'train' => 'train_bookings', 'transfer' => 'transfer_bookings',
             'attraction' => 'attraction_bookings', 'esim' => 'connectivity_bookings',
-            'ferry' => 'ferry_bookings'];
+            'ferry' => 'ferry_bookings', 'rental' => 'rental_bookings'];
     if ($type !== null && $type !== '' && isset($map[$type])) $map = [$type => $map[$type]];
     foreach ($map as $type => $table) {
         try {
@@ -58,19 +80,29 @@ function analyticsTopTours(string $from, string $to, int $limit = 5, ?string $ty
 }
 
 function analyticsFunnel(string $from, string $to, ?string $type = null): array {
-    $table = analyticsTableFor($type) ?? 'bookings';
-    $st = db()->prepare("SELECT status, COUNT(*) n FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY GROUP BY status");
-    $st->execute([$from, $to]);
     $out = [];
-    foreach ($st->fetchAll() as $r) $out[$r['status']] = (int)$r['n'];
+    $tables = ($type === null || $type === '') ? analyticsBookingTables() : [($type) => analyticsTableFor($type)];
+    foreach ($tables as $table) {
+        if (!$table) continue;
+        $st = db()->prepare("SELECT status, COUNT(*) n FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY GROUP BY status");
+        $st->execute([$from, $to]);
+        foreach ($st->fetchAll() as $r) $out[$r['status']] = ($out[$r['status']] ?? 0) + (int)$r['n'];
+    }
     return $out;
 }
 
 function analyticsKpi(string $from, string $to, ?string $type = null): array {
-    $table = analyticsTableFor($type) ?? 'bookings';
-    $b = db()->prepare("SELECT COUNT(*) bookings, COALESCE(SUM(total_price),0) revenue FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY AND status != 'cancelled'");
-    $b->execute([$from, $to]);
-    $row = $b->fetch();
+    if ($type === null || $type === '') {
+        $vr = analyticsRevenuePerVertical($from, $to, null);
+        $nb = 0; $rv = 0.0;
+        foreach ((array)$vr as $x) { $nb += (int)($x['n'] ?? 0); $rv += (float)($x['total'] ?? 0); }
+        $row = ['bookings' => $nb, 'revenue' => $rv];
+    } else {
+        $table = analyticsTableFor($type) ?? 'bookings';
+        $b = db()->prepare("SELECT COUNT(*) bookings, COALESCE(SUM(total_price),0) revenue FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY AND status != 'cancelled'");
+        $b->execute([$from, $to]);
+        $row = $b->fetch();
+    }
     $u = db()->query("SELECT COUNT(*) FROM users")->fetchColumn();
     $sub = db()->query("SELECT COUNT(*) FROM newsletter_subscribers")->fetchColumn();
     return [
