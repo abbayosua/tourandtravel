@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
-.voyage-hero{position:relative;z-index:1;color:#0d1b33;padding:0 0 48px;overflow:clip}
+.voyage-hero{position:relative;z-index:1;color:#0d1b33;padding:0 0 48px;overflow:visible}
+.voyage-hero .voyage-bg{overflow:hidden}
 .voyage-hero .serif{font-family:'Instrument Serif',serif}
 .voyage-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}body:has(.voyage-hero){background:#f5f9ff}body:has(.voyage-hero) .voyage-glass-sec{background:#ffffff}
 .voyage-bg-img{position:absolute;inset:0;opacity:.30;background-size:cover;background-position:center 35%}

@@ -16,7 +16,19 @@ $class = $_GET['class'] ?? '';
 $sort = $_GET['sort'] ?? 'price';
 
 $fromCities = db()->query("SELECT DISTINCT route_from FROM trains WHERE is_active = 1 ORDER BY route_from")->fetchAll(PDO::FETCH_COLUMN);
+// Chip "Jakarta Kota, Jakarta" dinormalisasi ke opsi nyata yang ada (Gambir) agar selected cocok persis.
+$normCity = function ($v) use ($fromCities) {
+    $v = trim((string)$v);
+    if ($v === '') return $v;
+    if (in_array($v, $fromCities, true)) return $v;
+    $key = strtolower(explode(',', $v)[0]);
+    foreach ($fromCities as $c) { if (strtolower($c) === $key || stripos($c, $key) !== false || $key === 'jakarta' && stripos($c, 'gambir') !== false) return $c; }
+    if ($key === 'jakarta') { foreach ($fromCities as $c) { if (stripos($c, 'jakarta') !== false) return $c; } }
+    return $v;
+};
+$routeFrom = $normCity($routeFrom);
 $toCities = db()->query("SELECT DISTINCT route_to FROM trains WHERE is_active = 1 ORDER BY route_to")->fetchAll(PDO::FETCH_COLUMN);
+$routeTo = $normCity($routeTo);
 $classes = db()->query("SELECT DISTINCT class FROM trains WHERE is_active = 1 AND class IS NOT NULL ORDER BY class")->fetchAll(PDO::FETCH_COLUMN);
 
 $trains = [];
@@ -156,7 +168,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 <select name="from" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($fromCities as $c): ?>
-                                        <option value="<?= e($c) ?>" <?= ($routeFrom === $c || strtok($routeFrom, ',') === strtok($c, ',')) ? 'selected' : '' ?>><?= e($c) ?></option>
+                                        <option value="<?= e($c) ?>" <?= ($routeFrom === $c || strtok($routeFrom, ',') === strtok($c, ',') || (stripos($c, $routeFrom) !== false && $routeFrom !== '')) ? 'selected' : '' ?>><?= e($c) ?></option>
                                     <?php endforeach; ?>
                                 </select>
 
@@ -164,7 +176,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 <select name="to" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($toCities as $c): ?>
-                                        <option value="<?= e($c) ?>" <?= ($routeTo === $c || strtok($routeTo, ',') === strtok($c, ',')) ? 'selected' : '' ?>><?= e($c) ?></option>
+                                        <option value="<?= e($c) ?>" <?= ($routeTo === $c || strtok($routeTo, ',') === strtok($c, ',') || (stripos($c, $routeTo) !== false && $routeTo !== '')) ? 'selected' : '' ?>><?= e($c) ?></option>
                                     <?php endforeach; ?>
                                 </select>
 

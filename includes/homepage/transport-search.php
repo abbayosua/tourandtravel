@@ -1,18 +1,6 @@
 <?php
+require_once __DIR__ . '/../functions.php';
 
-function voyageProofLine($kind) {
-    try {
-        $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
-        return number_format($avg, 1) . ' • ' . voyageProofCount($kind);
-    } catch (Throwable $e) { return '—'; }
-}
-function voyageProofCount($kind) {
-    try {
-        if ($kind === 'hotel') return number_format((int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1")->fetchColumn()) . ' ' . t('hotel');
-        if ($kind === 'transport') return number_format((int)db()->query("SELECT COUNT(*) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn()) . ' ' . t('pemesanan');
-        return number_format((int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1")->fetchColumn()) . ' ' . t('paket tour');
-    } catch (Throwable $e) { return ''; }
-}
 
 /**
  * Transport Search Hero — SATU hero+form reusable untuk Pesawat/Ferry/Kereta.
@@ -57,7 +45,7 @@ $tsToPid = $tsToPid ?? $toPlaceId ?? (int)($_GET['to_pid'] ?? 0);
 $tsToSpid = $tsToSpid ?? $toSubPlace ?? (int)($_GET['to_spid'] ?? 0);
 
 $tsDefaultBg = $isPelni
-    ? 'https://images.unsplash.com/photo-1605281317010-fe5ffe798166?auto=format&fit=crop&w=2070&q=80'
+    ? 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2070&q=80'
     : ($isFerry
         ? 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2070&q=80'
         : ($isTrain
@@ -156,7 +144,7 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
 
     </div>
     <div class="voyage-inner">
-        <h1 class="voyage-title"><?= t('Find Your') ?><br><span class="serif voyage-title-accent"><?= t('Perfect') ?></span> <?= t($tsTitleB) ?></h1>
+        <h1 class="voyage-title"><?= $isPelni ? t('Pesan Tiket Kapal') . '<br><span class="serif voyage-title-accent">' . t('PELNI') . '</span>' : (($isFerry ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Ferry') . '</span>' : (($isTrain ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Kereta') . ' KAI</span>' : t('Find Your') . '<br><span class="serif voyage-title-accent">' . t('Perfect') . '</span> ' . t($tsTitleB))))) ?></h1>
         <p class="voyage-sub"><?= e($tsSub) ?></p>
         <div class="flight-glass">
             <div class="booking-tabs" role="tablist">

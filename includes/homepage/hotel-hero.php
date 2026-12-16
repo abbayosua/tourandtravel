@@ -1,18 +1,6 @@
 <?php
+require_once __DIR__ . '/../functions.php';
 
-function voyageProofLine($kind) {
-    try {
-        $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
-        return number_format($avg, 1) . ' • ' . voyageProofCount($kind);
-    } catch (Throwable $e) { return '—'; }
-}
-function voyageProofCount($kind) {
-    try {
-        if ($kind === 'hotel') return number_format((int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1")->fetchColumn()) . ' ' . t('hotel');
-        if ($kind === 'transport') return number_format((int)db()->query("SELECT COUNT(*) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn()) . ' ' . t('pemesanan');
-        return number_format((int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1")->fetchColumn()) . ' ' . t('paket tour');
-    } catch (Throwable $e) { return ''; }
-}
  function hhImg($city, $name) { $map = ['Bali' => '1537991586-4ad0008cc2d9', 'Jakarta' => '1555899436-51d7141a21b6', 'Bandung' => '1566073771259-6a8506099945', 'Surabaya' => '1566073771259-6a8506099945', 'Yogyakarta' => '1566073771259-6a8506099945', 'Batam' => '1571003126331-e1e05b35c9d7']; $id = $map[$city] ?? '1566073771259-6a8506099945'; return 'https://images.unsplash.com/photo-' . $id . '?auto=format&fit=crop&w=640&q=70'; } ?>
 <?php
 /**

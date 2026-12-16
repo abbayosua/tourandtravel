@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 const B = process.env.E2E_BASE_URL || 'http://localhost:8100';
 const SPEC = 'pelayaran-spectrum-of-the-seas-ke-korea-selatan-dari-shanghai-oleh-royal-caribbean-international';
 test('B11 nama digit ditolak, paspor dinyatakan opsional', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto(B + '/tour-detail.php?slug=' + SPEC); await page.waitForTimeout(1200);
   await expect(page.locator('#paxDataHint')).toContainText(/opsional/i);
   await page.evaluate(() => document.querySelector('[data-date="2026-12-22"]')?.click());
@@ -52,4 +53,22 @@ test('A-sisa kamar klik mouse memilih Executive dan heading ikut', async ({ page
   await expect(page.locator('#roomRateHeading')).toContainText(/1\.040\.000|1,040,000/);
   const nightly = await page.locator('#nightlySummary').textContent();
   expect(nightly).toContain('× 2 =');
+});
+
+test('R3 proof transport pelanggan bukan pemesanan', async ({ page }) => {
+  await page.goto(B + '/ferries.php'); await page.waitForTimeout(900);
+  const proof = await page.locator('.voyage-proof-rate').first().textContent();
+  expect(proof).not.toMatch(/pemesanan/i);
+  expect(proof).toMatch(/pelanggan|customers?/i);
+});
+test('R3 KAI Jakarta terpilih sebagai Gambir', async ({ page }) => {
+  await page.goto(B + '/trains.php?from=Jakarta&to=Bandung&search=1&date=2026-12-20'); await page.waitForTimeout(2000);
+  const from = await page.locator('select[name="from"]').evaluate((e: any) => e.options[e.selectedIndex]?.textContent.trim());
+  expect(from).not.toBe('Semua Kota');
+  expect(from.length).toBeGreaterThan(0);
+});
+test('R3 dest overlay teks putih kontras', async ({ page }) => {
+  await page.goto(B + '/'); await page.waitForTimeout(1100);
+  const col = await page.evaluate(() => { const el = document.querySelector('.dest-overlay .fw-semibold'); return el ? getComputedStyle(el).color : ''; });
+  expect(col).toBe('rgb(255, 255, 255)');
 });

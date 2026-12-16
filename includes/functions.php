@@ -4,6 +4,25 @@ require_once __DIR__ . '/reseller.php';
 /**
  * Format angka ke Rupiah
  */
+
+if (!function_exists('voyageProofCount')) {
+    function voyageProofCount($kind) {
+        try {
+            if ($kind === 'hotel') return number_format((int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1")->fetchColumn()) . ' ' . t('hotel');
+            if ($kind === 'transport') return number_format((int)db()->query("SELECT COUNT(DISTINCT COALESCE(NULLIF(user_id,0), email)) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn()) . ' ' . t('pelanggan');
+            return number_format((int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1")->fetchColumn()) . ' ' . t('paket tour');
+        } catch (Throwable $e) { return ''; }
+    }
+}
+if (!function_exists('voyageProofLine')) {
+    function voyageProofLine($kind) {
+        try {
+            $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
+            return number_format($avg, 1) . ' • ' . voyageProofCount($kind);
+        } catch (Throwable $e) { return '—'; }
+    }
+}
+
 function formatRupiah($angka) {
     $sep = in_array(getCurrentLang(), ['en', 'zh'], true) ? [',', '.'] : ['.', ','];
     return 'Rp ' . number_format((float)$angka, 0, $sep[1], $sep[0]);

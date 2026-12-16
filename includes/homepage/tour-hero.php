@@ -1,18 +1,6 @@
 <?php
+require_once __DIR__ . '/../functions.php';
 
-function voyageProofLine($kind) {
-    try {
-        $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
-        return number_format($avg, 1) . ' • ' . voyageProofCount($kind);
-    } catch (Throwable $e) { return '—'; }
-}
-function voyageProofCount($kind) {
-    try {
-        if ($kind === 'hotel') return number_format((int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1")->fetchColumn()) . ' ' . t('hotel');
-        if ($kind === 'transport') return number_format((int)db()->query("SELECT COUNT(DISTINCT COALESCE(NULLIF(user_id,0), email)) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn()) . ' ' . t('pelanggan');
-        return number_format((int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1")->fetchColumn()) . ' ' . t('paket tour');
-    } catch (Throwable $e) { return ''; }
-}
 
 /**
  * Tour Hero — Voyage style (dark premium, serif headline, pill search).

@@ -99,7 +99,7 @@ if ($search && $fromCode && $toCode) {
         } catch (Throwable $e) {}
     }
     if (empty($trips)) {
-        $pelniError = t('Tidak ada jadwal kapal ditemukan untuk rute/tanggal ini. Coba tanggal lain.');
+        $pelniError = t('Tidak ada jadwal kapal ditemukan untuk rute/tanggal ini. Coba tanggal lain untuk rute ' . ($fromName ?: $from) . ' → ' . ($toName ?: $to) . '.');
     }
 } elseif ($search && (!$fromCode || !$toCode)) {
     $pelniError = t('Pelabuhan asal/tujuan tidak ditemukan. Coba: Batam, Jakarta.');

@@ -141,8 +141,8 @@ require_once 'includes/header-shared.php';
                     <div class="card-body p-3 p-md-4">
                         <div class="row align-items-center g-3">
                             <div class="col-md-2 d-flex align-items-center gap-2">
-                                <?php if ($logo): ?><img src="<?= e($logo) ?>" alt="<?= e($f['company']) ?>" style="width:44px;height:44px;object-fit:contain" class="bg-white rounded-2 border" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-                                <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary fw-bold rounded-2" style="width:44px;height:44px;<?= $logo ? 'display:none;' : '' ?>"><?= e(substr($f['company'] ?? 'F', 0, 2)) ?></div><?php else: ?>
+                                <?php if ($logo): ?><img src="<?= e($logo) ?>" alt="<?= e($f['company']) ?>" style="width:44px;height:44px;object-fit:contain" class="bg-white rounded-2 border" onerror="this.style.display='none'">
+                                <?php else: ?>
                                 <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary fw-bold rounded-2" style="width:44px;height:44px;"><i class="bi bi-water"></i></div><?php endif; ?>
                                 <div><div class="fw-semibold small"><?= e($f['company']) ?></div><small class="text-muted" style="font-size:11px;"><?= e($f['vessel_name'] ?? '-') ?></small></div>
                             </div>
