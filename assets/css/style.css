@@ -800,3 +800,16 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 
 .input-group .btn{flex:none!important;min-width:64px;text-align:center}
 .input-group .form-control{min-width:0}
+
+/* Bookings admin fit desktop */
+@media(min-width:1100px){
+.admin-table{width:100%!important;table-layout:fixed}
+.admin-table th:nth-child(1){width:44px}
+.admin-table th:nth-child(2){width:110px}
+.admin-table .col-name{width:150px}
+.admin-table .col-item{width:190px}
+.admin-table th:nth-child(6){width:118px}
+.admin-table th:nth-child(7){width:52px}
+.admin-table th:nth-child(8){width:110px}
+.admin-table th:nth-child(10){width:130px}
+}

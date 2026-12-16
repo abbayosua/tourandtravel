@@ -568,5 +568,13 @@ document.addEventListener('click', function(e){
 });
 </script>
 
+<script id="noteModalPortal">
+document.addEventListener('shown.bs.modal', function(e){
+  var m = e.target;
+  if(m && m.id && m.id.indexOf('noteModal') === 0 && m.parentElement !== document.body){
+    document.body.appendChild(m);
+  }
+});
+</script>
 <?php require_once 'includes/confirm-modal.php'; ?>
 <?php require_once 'includes/admin-footer.php'; ?>

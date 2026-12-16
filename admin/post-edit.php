@@ -14,6 +14,7 @@ if (!$isAdd) {
     $st->execute([$id]);
     $item = $st->fetch();
     if (!$item) { header('Location: posts.php'); exit; }
+    if (($item['title'] ?? '') !== '' && ($item['title'] ?? '') === ($item['title_zh'] ?? '')) { $item['title'] = ''; }
 }
 
 $error = '';
