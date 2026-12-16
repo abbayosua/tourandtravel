@@ -94,7 +94,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                         <div class="collapse d-lg-block" id="filterCollapse">
                             <form method="GET">
                                 <h6 class="fw-semibold mb-2"><?= t('Kategori') ?></h6>
-                                <select name="category" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="category" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kategori') ?></option>
                                     <?php foreach ($categories as $cat): ?>
                                         <option value="<?= e($cat) ?>" <?= $category === $cat ? 'selected' : '' ?>><?= e(t($cat)) ?></option>
@@ -121,7 +121,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                 <button type="submit" class="btn btn-sm btn-primary w-100 mb-3" data-testid="apply-price"><?= t('Terapkan') ?></button>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Waktu Keberangkatan') ?></h6>
-                                <select name="departure" class="form-select form-select-sm mb-3" onchange="this.form.submit()" data-testid="departure-select">
+                                <select name="departure" class="form-select form-select-sm mb-3 auto-filter-select" data-testid="departure-select">
                                     <option value=""><?= t('Kapan saja') ?></option>
                                     <?php foreach ($departureOptions as $k => $v): ?>
                                         <option value="<?= $k ?>" <?= $departure === $k ? 'selected' : '' ?>><?= $v ?></option>
@@ -129,7 +129,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Durasi') ?></h6>
-                                <select name="durasi" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="durasi" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Durasi') ?></option>
                                     <?php foreach ($durasiOptions as $k => $v): ?>
                                         <option value="<?= $k ?>" <?= $duration === $k ? 'selected' : '' ?>><?= $v ?></option>
@@ -137,7 +137,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Harga') ?></h6>
-                                <select name="harga" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="harga" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Harga') ?></option>
                                     <?php foreach ($hargaOptions as $k => $v): ?>
                                         <option value="<?= $k ?>" <?= $priceRange === $k ? 'selected' : '' ?>><?= $v ?></option>
@@ -145,7 +145,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Rating') ?></h6>
-                                <select name="rating" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="rating" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Rating') ?></option>
                                     <?php foreach ($ratingOptions as $k => $v): ?>
                                         <option value="<?= $k ?>" <?= $rating === $k ? 'selected' : '' ?>><?= $v ?></option>
@@ -153,7 +153,7 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Urutkan') ?></h6>
-                                <select name="sort" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="sort" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Urutkan') ?></option>
                                     <?php foreach ($sortOptions as $k => $v): ?>
                                         <option value="<?= $k ?>" <?= $sort === $k ? 'selected' : '' ?>><?= $v ?></option>

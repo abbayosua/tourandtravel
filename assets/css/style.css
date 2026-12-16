@@ -719,3 +719,10 @@ footer a:hover {
 .hero-search-section .form-text {
     color: #6c757d;
 }
+
+/* Custom filter select (klik mouse eksplisit) */
+.cs-wrap{position:relative;margin-bottom:1rem}
+.cs-btn{width:100%;text-align:left}
+.cs-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:1060;background:#fff;border:1px solid #dee2e6;border-radius:.5rem;box-shadow:0 8px 24px rgba(0,0,0,.15);list-style:none;margin:0;padding:4px;max-height:240px;overflow:auto}
+.cs-list li{padding:6px 10px;border-radius:.35rem;cursor:pointer;font-size:.875rem}
+.cs-list li:hover,.cs-list li:focus{background:#e8f4fd;outline:none}

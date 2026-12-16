@@ -46,7 +46,7 @@ const CurrencySwitcher = {
             if (cached) {
                 this.rates = JSON.parse(cached);
             } else {
-                this.rates = { IDR: 17000, SGD: 1.45, USD: 1.08 };
+                this.rates = { IDR: 20566, SGD: 1.48, USD: 1.09 };
             }
         }
     },

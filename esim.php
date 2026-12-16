@@ -37,7 +37,7 @@ require_once 'includes/header-shared.php';
                         <div class="collapse d-lg-block" id="filterCollapse">
                             <form method="GET">
                                 <h6 class="fw-semibold mb-2"><?= t('Tipe') ?></h6>
-                                <select name="type" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="type" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Tipe') ?></option>
                                     <?php foreach ($types as $t): ?>
                                         <option value="<?= e($t) ?>" <?= $type === $t ? 'selected' : '' ?>><?= ucfirst(e($t)) ?></option>
@@ -45,7 +45,7 @@ require_once 'includes/header-shared.php';
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Negara') ?></h6>
-                                <select name="country" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <select name="country" class="form-select form-select-sm auto-filter-select">
                                     <option value=""><?= t('Semua Negara') ?></option>
                                     <?php foreach ($countries as $c): ?>
                                         <option value="<?= e($c) ?>" <?= $country === $c ? 'selected' : '' ?>><?= e($c) ?></option>

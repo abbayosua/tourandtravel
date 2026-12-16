@@ -39,7 +39,7 @@ require_once 'includes/header-shared.php';
                         <div class="collapse d-lg-block" id="filterCollapse">
                             <form method="GET">
                                 <h6 class="fw-semibold mb-2"><?= t('Dari') ?></h6>
-                                <select name="from" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="from" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Lokasi') ?></option>
                                     <?php foreach ($fromCities as $c): ?>
                                         <option value="<?= e($c) ?>" <?= $fromCity === $c ? 'selected' : '' ?>><?= e(t($c)) ?></option>
@@ -47,7 +47,7 @@ require_once 'includes/header-shared.php';
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Ke') ?></h6>
-                                <select name="to" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="to" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Tujuan') ?></option>
                                     <?php foreach ($toCities as $c): ?>
                                         <option value="<?= e($c) ?>" <?= $toCity === $c ? 'selected' : '' ?>><?= e(t($c)) ?></option>
@@ -55,7 +55,7 @@ require_once 'includes/header-shared.php';
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Tipe Kendaraan') ?></h6>
-                                <select name="vehicle" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <select name="vehicle" class="form-select form-select-sm auto-filter-select">
                                     <option value=""><?= t('Semua Tipe') ?></option>
                                     <?php foreach ($vehicleTypes as $v): ?>
                                         <option value="<?= e($v) ?>" <?= $vehicleType === $v ? 'selected' : '' ?>><?= e($v) ?></option>

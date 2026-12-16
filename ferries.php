@@ -107,6 +107,9 @@ if (empty($ferries)) {
     }
 }
 
+if ($search && empty($ferries) && empty($easybookError)) {
+    $easybookError = t('Tidak ada jadwal ferry ditemukan untuk rute/tanggal ini. Coba rute atau tanggal lain (Batam → Singapore tersedia).');
+}
 require_once 'includes/components/breadcrumb.php';
 require_once 'includes/components/hero-loader.php';
 $heroSlides = getHeroSlides('ferry');
@@ -166,7 +169,7 @@ require_once 'includes/header-shared.php';
         <div class="text-center py-5">
             <i class="bi bi-water fs-1 text-muted"></i>
             <p class="mt-2 text-muted"><?= $search ? t('Tidak ada jadwal ferry untuk rute/tanggal ini.') : t('Masukkan kota asal dan tujuan untuk mencari jadwal ferry.') ?></p>
-            <p class="small text-muted"><?= t('Coba: Batam → Singapore, atau ubah tanggal.') ?></p>
+            <p class="small text-muted"><?= e($from) ?> → <?= e($to) ?> · <?= formatDate($date) ?> — <?= t('Coba: Batam → Singapore, atau ubah tanggal.') ?></p>
             <a href="ferries.php" class="btn btn-primary rounded-pill px-4"><?= t('Reset') ?></a>
         </div>
         <?php endif; ?>

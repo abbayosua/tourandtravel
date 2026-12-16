@@ -616,7 +616,8 @@ require_once 'includes/header-shared.php';
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
                     <div class="card-body p-4">
-                        <h5 class="fw-bold text-primary mb-3"><?= formatCurrencySpan($hotel['price_per_night'], 'IDR') ?> <small class="fw-normal text-muted fs-6"><?= t('/malam') ?></small></h5>
+                        <?php $headRoomId = 0; $headRoomRate = (float)$hotel['price_per_night']; foreach ($hotelRooms as $hr0) { if ($hr0['stock'] >= 1) { $headRoomId = (int)$hr0['id']; $headRoomRate = (float)$hr0['rate']; break; } } if ($prefillRoomId > 0) { foreach ($hotelRooms as $hr0) { if ((int)$hr0['id'] === $prefillRoomId) { $headRoomId = $prefillRoomId; $headRoomRate = (float)$hr0['rate']; break; } } } ?>
+                        <h5 class="fw-bold text-primary mb-3"><span id="roomRateHeading"><?= formatCurrencySpan($headRoomRate, 'IDR') ?></span> <small class="fw-normal text-muted fs-6"><?= t('/malam') ?></small></h5>
 
                         <!-- Price Alert -->
                         <?php if (isLoggedIn()): ?>
@@ -824,6 +825,8 @@ require_once 'includes/header-shared.php';
                                     return CurrencySwitcher.format(v, c);
                                 }
                             } catch(e) {}
+                            if (window.CurrencySwitcher && window.CurrencySwitcher.currentCurrency && window.CurrencySwitcher.currentCurrency !== 'IDR' && window.CurrencySwitcher.rates) { var _c = window.CurrencySwitcher.currentCurrency; return window.CurrencySwitcher.format(window.CurrencySwitcher.convert(n, 'IDR', _c), _c); }
+                            if (window.CurrencySwitcher && window.CurrencySwitcher.currentCurrency && window.CurrencySwitcher.currentCurrency !== 'IDR') return '…';
                             return 'Rp ' + Math.round(n).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
                         }
                         document.addEventListener('currency:changed', function(){ updateTotal(); });
@@ -946,6 +949,11 @@ require_once 'includes/header-shared.php';
                             var badges = document.getElementById('roomBadges');
                             var hidden = document.getElementById('roomIdInput');
                             var overflow = document.getElementById('guestOverflow');
+                            var headEl = document.getElementById('roomRateHeading');
+                            if (headEl) {
+                                if (opt && opt.value) headEl.textContent = fmtHotelIDR(parseFloat(opt.dataset.rate) || 0);
+                                else headEl.textContent = fmtHotelIDR(pricePerNight);
+                            }
                             if (opt && opt.value) {
                                 hidden.value = opt.value;
                                 var tags = [];

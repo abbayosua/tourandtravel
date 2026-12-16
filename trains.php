@@ -152,7 +152,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                         <div class="collapse d-lg-block" id="filterCollapse">
                             <form method="GET">
                                 <h6 class="fw-semibold mb-2"><?= t('Dari') ?></h6>
-                                <select name="from" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="from" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($fromCities as $c): ?>
                                         <option value="<?= e($c) ?>" <?= ($routeFrom === $c || stripos($c, strtok($routeFrom, ',')) !== false) ? 'selected' : '' ?>><?= e($c) ?></option>
@@ -160,7 +160,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Ke') ?></h6>
-                                <select name="to" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="to" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($toCities as $c): ?>
                                         <option value="<?= e($c) ?>" <?= ($routeTo === $c || stripos($c, strtok($routeTo, ',')) !== false) ? 'selected' : '' ?>><?= e($c) ?></option>
@@ -168,7 +168,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Kelas') ?></h6>
-                                <select name="class" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="class" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kelas') ?></option>
                                     <?php foreach ($classes as $v): ?>
                                         <option value="<?= e($v) ?>" <?= $class === $v ? 'selected' : '' ?>><?= e($v) ?></option>
@@ -176,7 +176,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Urutkan') ?></h6>
-                                <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <select name="sort" class="form-select form-select-sm auto-filter-select">
                                     <option value="price" <?= $sort === 'price' ? 'selected' : '' ?>><?= t('Harga Terendah') ?></option>
                                     <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>><?= t('Harga Tertinggi') ?></option>
                                     <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>><?= t('Nama') ?></option>

@@ -37,7 +37,7 @@ require_once 'includes/header-shared.php';
                         <div class="collapse d-lg-block" id="filterCollapse">
                             <form method="GET">
                                 <h6 class="fw-semibold mb-2"><?= t('Kota') ?></h6>
-                                <select name="city" class="form-select form-select-sm mb-3" onchange="this.form.submit()">
+                                <select name="city" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($cities as $c): ?>
                                         <option value="<?= e($c) ?>" <?= $city === $c ? 'selected' : '' ?>><?= e(t($c)) ?></option>
@@ -45,7 +45,7 @@ require_once 'includes/header-shared.php';
                                 </select>
 
                                 <h6 class="fw-semibold mb-2"><?= t('Kategori') ?></h6>
-                                <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <select name="category" class="form-select form-select-sm auto-filter-select">
                                     <option value=""><?= t('Semua Kategori') ?></option>
                                     <?php foreach ($categories as $cat): ?>
                                         <option value="<?= e($cat) ?>" <?= $category === $cat ? 'selected' : '' ?>><?= e(t($cat)) ?></option>

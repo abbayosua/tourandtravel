@@ -169,7 +169,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                                 <?php endif; ?>
                                 <div class="col-12">
                                     <label class="form-label small fw-semibold text-muted"><?= t('Urutkan') ?></label>
-                                    <select name="sort" class="form-select form-select-sm" onchange="onHotelFilterChange()">
+                                    <select name="sort" class="form-select form-select-sm auto-filter-select">
                                         <option value="price" <?= $sort === 'price' ? 'selected' : '' ?>><?= t('Harga Termurah') ?></option>
                                         <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>><?= t('Harga Termahal') ?></option>
                                         <option value="stars" <?= $sort === 'stars' ? 'selected' : '' ?>><?= t('Bintang Tertinggi') ?></option>
