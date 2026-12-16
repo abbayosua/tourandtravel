@@ -72,3 +72,31 @@ test('R3 dest overlay teks putih kontras', async ({ page }) => {
   const col = await page.evaluate(() => { const el = document.querySelector('.dest-overlay .fw-semibold'); return el ? getComputedStyle(el).color : ''; });
   expect(col).toBe('rgb(255, 255, 255)');
 });
+
+test('R4 statistik destinasi selaras kategori (bukan 1)', async ({ page }) => {
+  await page.goto(B + '/'); await page.waitForTimeout(1100);
+  const stats = await page.locator('.voyage-glass-sec .fs-5').allTextContents();
+  const nums = stats.map(x => parseInt(x.replace(/[^0-9]/g, ''), 10));
+  expect(nums[2]).toBeGreaterThan(1);
+});
+test('R4 guests plus menambah kamar tanpa menutup popover', async ({ page }) => {
+  await page.goto(B + '/hotels.php'); await page.waitForTimeout(900);
+  await page.locator('#voyageRoomBtn').click(); await page.waitForTimeout(400);
+  const before = await page.locator('#voyage-rooms').textContent();
+  await page.locator('#voyageRoomPop button[data-room="rooms"][data-d="1"]').click();
+  await page.waitForTimeout(400);
+  const after = await page.locator('#voyage-rooms').textContent();
+  expect(Number(after)).toBeGreaterThan(Number(before));
+  await expect(page.locator('#voyageRoomPop')).toHaveClass(/show/);
+});
+test('R4 chip KAI tanpa lompat tanggal/search', async ({ page }) => {
+  await page.goto(B + '/trains.php'); await page.waitForTimeout(900);
+  const href = await page.locator('.voyage-chips a').first().getAttribute('href');
+  expect(href).not.toContain('search=1');
+  expect(href).not.toMatch(/date=2026/);
+});
+test('R4 filter Best Seller hotel tidak kosong bila tak ada best_seller', async ({ page }) => {
+  await page.goto(B + '/hotels.php?best=1'); await page.waitForTimeout(1200);
+  const n = await page.locator('[data-testid="card-price"]').count();
+  expect(n).toBeGreaterThan(0);
+});

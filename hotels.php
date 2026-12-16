@@ -39,7 +39,11 @@ if (count($amenities)) {
 }
 if ($freeCancel) { $whereSql .= " AND free_cancellation = 1"; }
 if ($instantConf) { $whereSql .= " AND instant_confirmation = 1"; }
-if ($bestSeller) { $whereSql .= " AND best_seller = 1"; }
+if ($bestSeller) {
+    $bsCount = (int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active = 1 AND best_seller = 1")->fetchColumn();
+    if ($bsCount > 0) $whereSql .= " AND best_seller = 1";
+    else $bestSellerFallback = true;
+}
 $sql = "SELECT * FROM hotels WHERE is_active = 1" . $whereSql . match($sort) {
     'price' => " ORDER BY price_per_night ASC",
     'price_desc' => " ORDER BY price_per_night DESC",

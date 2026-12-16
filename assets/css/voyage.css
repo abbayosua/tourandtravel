@@ -107,3 +107,6 @@ footer.voyage-footer{margin-top:0!important;position:relative;z-index:1;backgrou
 /* =====
 
 .flatpickr-calendar{z-index:1090!important}
+
+.voyage-nav-wrap{pointer-events:none}.voyage-nav,.voyage-tabs{pointer-events:auto}
+main h1,main h2{scroll-margin-top:120px}

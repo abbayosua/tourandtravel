@@ -142,9 +142,9 @@ $tsSub = t('Pesan tiket KAI — booking instan, harga terbaik.');
 $tsProof = t('trains');
 $tsError = $keretaError;
 $tsChips = [
-    ['l' => 'Jakarta → Bandung', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Bandung, Bandung') . '&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
-    ['l' => 'Jakarta → Yogyakarta', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Yogyakarta, Yogyakarta') . '&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
-    ['l' => 'Jakarta → Surabaya', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Surabaya Gubeng, Surabaya') . '&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
+    ['l' => 'Jakarta → Bandung', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Bandung, Bandung') . ''],
+    ['l' => 'Jakarta → Yogyakarta', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Yogyakarta, Yogyakarta') . ''],
+    ['l' => 'Jakarta → Surabaya', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Surabaya Gubeng, Surabaya') . ''],
 ];
 $tsPhFrom = t('Stasiun asal');
 $tsPhTo = t('Stasiun tujuan');
