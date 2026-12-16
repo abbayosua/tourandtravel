@@ -27,12 +27,12 @@ try {
 
 // Summary
 $totalTx = count($rows);
-$activeRows = array_filter($rows, fn($r) => !in_array($r['status'], ['cancelled'], true));
+$activeRows = array_filter($rows, fn($r) => in_array($r['status'], ['confirmed', 'paid'], true));
 $totalRevenue = array_sum(array_column($activeRows, 'total_price'));
 $avgTx = count($activeRows) > 0 ? $totalRevenue / count($activeRows) : 0.0;
 $perType = [];
 foreach ($rows as $r) {
-    $perType[$r['btype']] = ($perType[$r['btype']] ?? 0) + (in_array($r['status'], ['cancelled'], true) ? 0 : (float)$r['total_price']);
+    $perType[$r['btype']] = ($perType[$r['btype']] ?? 0) + (in_array($r['status'], ['confirmed', 'paid'], true) ? (float)$r['total_price'] : 0);
 }
 arsort($perType);
 $topVertical = array_key_first($perType);
@@ -113,7 +113,7 @@ require_once 'includes/admin-header.php';
     <?php
     $summary = [
         [t('Total Transaksi'), number_format($totalTx), 'bi-receipt', 'primary'],
-        [t('Total Pendapatan'), formatRupiah($totalRevenue), 'bi-cash-stack', 'success'],
+        [t('Total Pendapatan (Confirmed+Paid)'), formatRupiah($totalRevenue), 'bi-cash-stack', 'success'],
         [t('Rata-rata per Transaksi'), formatRupiah($avgTx), 'bi-calculator', 'info'],
         [t('Vertikal Teratas'), $topVertical ? $verticalLabels[$topVertical] : '-', 'bi-trophy', 'warning'],
     ];

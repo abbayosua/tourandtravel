@@ -46,10 +46,20 @@ function analyticsTableFor(?string $type): ?string {
 }
 
 function analyticsBookingsPerDay(string $from, string $to, ?string $type = null): array {
-    $table = analyticsTableFor($type) ?? 'bookings';
-    $st = db()->prepare("SELECT DATE(created_at) d, COUNT(*) n FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY GROUP BY DATE(created_at) ORDER BY d");
-    $st->execute([$from, $to]);
-    return $st->fetchAll();
+    $byDay = [];
+    $tables = ($type === null || $type === '') ? analyticsBookingTables() : [analyticsTableFor($type)];
+    foreach ($tables as $table) {
+        if (!$table) continue;
+        try {
+            $st = db()->prepare("SELECT DATE(created_at) d, COUNT(*) n FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY GROUP BY DATE(created_at) ORDER BY d");
+            $st->execute([$from, $to]);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $byDay[$r['d']] = ($byDay[$r['d']] ?? 0) + (int)$r['n'];
+        } catch (Throwable $e) {}
+    }
+    ksort($byDay);
+    $out = [];
+    foreach ($byDay as $d => $n) $out[] = ['d' => $d, 'n' => $n];
+    return $out;
 }
 
 function analyticsRevenuePerVertical(string $from, string $to, ?string $type = null): array {
@@ -233,24 +243,17 @@ function analyticsRevenueTrend(string $from, string $to): array {
  *          bila $type diisi hanya vertikal itu yang dikembalikan)
  */
 function analyticsBookingsPerVertical(string $from, string $to, ?string $type = null): array {
-    $out = [];
-    $parts = [];
-    $params = [];
     $tables = analyticsBookingTables();
     if ($type !== null && $type !== '' && isset($tables[$type])) $tables = [$type => $tables[$type]];
-    foreach ($tables as $typeKey => $table) {
-        $parts[] = "SELECT '$typeKey' btype, COUNT(*) n FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY";
-        $params[] = $from;
-        $params[] = $to;
-    }
-    try {
-        $st = db()->prepare("SELECT btype, SUM(n) n FROM (" . implode(" UNION ALL ", $parts) . ") u GROUP BY btype");
-        $st->execute($params);
-        foreach ($st->fetchAll() as $r) $out[$r['btype']] = (int)$r['n'];
-    } catch (Throwable $e) {}
     $final = [];
-    foreach (array_keys($tables) as $typeKey) {
-        $final[] = ['type' => $typeKey, 'n' => $out[$typeKey] ?? 0];
+    foreach ($tables as $typeKey => $table) {
+        $n = 0;
+        try {
+            $st = db()->prepare("SELECT COUNT(*) n FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY");
+            $st->execute([$from, $to]);
+            $n = (int)$st->fetchColumn();
+        } catch (Throwable $e) {}
+        $final[] = ['type' => $typeKey, 'n' => $n];
     }
     return $final;
 }

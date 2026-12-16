@@ -77,13 +77,8 @@ $activities = array_slice($activities, 0, 10);
 // Chart data: revenue trend 30 hari + booking per vertikal
 $chartTo = date('Y-m-d');
 $chartFrom = date('Y-m-d', strtotime('-29 day'));
-try {
-    $latestB = db()->query("SELECT MAX(created_at) FROM (" . implode(' UNION ALL ', array_map(fn($t) => "SELECT MAX(created_at) m FROM `$t`", analyticsBookingTables())) . ") u")->fetchColumn();
-    if ($latestB) {
-        $latestD = date('Y-m-d', strtotime((string)$latestB));
-        if ($latestD < $chartFrom) { $chartTo = $latestD; $chartFrom = date('Y-m-d', strtotime($latestD . ' -29 day')); }
-    }
-} catch (Throwable $e) {}
+$latestD = analyticsLatestBookingDate();
+if ($latestD && $latestD < $chartFrom) { $chartTo = $latestD; $chartFrom = date('Y-m-d', strtotime($latestD . ' -29 day')); }
 $trend = analyticsRevenueTrend($chartFrom, $chartTo);
 $perVertical = analyticsBookingsPerVertical($chartFrom, $chartTo);
 
