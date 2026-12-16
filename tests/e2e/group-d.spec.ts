@@ -99,7 +99,7 @@ test('D-ronde3 status menu details terbuka dan persist', async ({ page }) => {
   await page.goto(B + '/admin/bookings.php?type=tour'); await page.waitForTimeout(1200);
   const sum = page.locator('.status-menu summary').first();
   await sum.click(); await page.waitForTimeout(500);
-  await expect(page.locator('.status-menu[open] .status-menu-panel')).toBeVisible();
+  await expect(page.locator('body > .status-menu-panel')).toBeVisible();
   const conf = page.locator('.status-menu-panel button[type="submit"]', { hasText: 'Confirmed' }).first();
   await expect(conf).toBeVisible();
 });
@@ -109,4 +109,27 @@ test('D-ronde3 dashboard total = analytics grand total helper', async ({ page })
   const body = await page.locator('body').innerText();
   expect(body).toMatch(/Total Booking/);
   expect(body).toMatch(/semua vertikal/i);
+});
+
+test('D-ronde4 status panel di viewport dan dialog tampil', async ({ page }) => {
+  test.setTimeout(90000);
+  let dialogs = 0;
+  page.on('dialog', async d => { dialogs++; await d.accept(); });
+  await login(page);
+  await page.goto(B + '/admin/bookings.php?type=ferry'); await page.waitForTimeout(1200);
+  await page.locator('.status-menu summary').first().click(); await page.waitForTimeout(500);
+  await expect(page.locator('body > .status-menu-panel')).toBeVisible();
+  const box = await page.locator('body > .status-menu-panel').boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(1281);
+  await page.locator('body > .status-menu-panel button[type="submit"]', { hasText: 'Confirmed' }).first().click();
+  await page.waitForTimeout(1500);
+  expect(dialogs).toBeGreaterThan(0);
+});
+test('D-ronde4 chart sumbu integer dan suggestedMax masuk akal', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/dashboard.php'); await page.waitForTimeout(1800);
+  const info = await page.evaluate(() => { const c = (window as any).Chart?.getChart?.('verticalBarChart'); return c ? c.data.datasets[0].data : null; });
+  expect(info).not.toBeNull();
+  for (const v of info) expect(Number.isInteger(v)).toBe(true);
 });

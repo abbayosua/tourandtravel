@@ -130,7 +130,7 @@ require_once 'includes/admin-header.php';
                                 <?= $t['is_active'] ? t('Aktif') : t('Nonaktif') ?>
                             </span>
                         </td>
-                        <td class="table-action" style="position:sticky;right:0;background:#fff;white-space:nowrap;">
+                        <td class="table-action" style="position:sticky;right:0;background:#fff;white-space:nowrap;min-width:150px;">
                             <a href="../tour-detail.php?slug=<?= htmlspecialchars($t['slug']) ?>" target="_blank" class="btn btn-sm btn-info text-white" title="<?= t('Lihat') ?>"><i class="bi bi-eye"></i></a>
                             <a href="tour-edit.php?id=<?= $t['id'] ?>" class="btn btn-sm btn-warning" title="<?= t('Edit') ?>"><i class="bi bi-pencil"></i></a>
                             <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus tour ini?') ?>')" data-testid="tour-delete-form"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_tour" value="<?= (int)$t['id'] ?>"><button type="submit" class="btn btn-sm btn-danger" title="<?= t('Hapus') ?>" data-testid="tour-trash"><i class="bi bi-trash"></i></button></form>

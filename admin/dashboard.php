@@ -271,7 +271,7 @@ require_once 'includes/admin-header.php';
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                y: { ticks: { callback: function (v) { return 'Rp ' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : (v >= 1000 ? (v / 1000).toFixed(0) + 'rb' : v)); } } }
+                y: { beginAtZero: true, suggestedMax: Math.max.apply(null, trendData.concat([1000000])), ticks: { precision: 0, callback: function (v) { return 'Rp ' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : (v >= 1000 ? (v / 1000).toFixed(0) + 'rb' : v)); } } }
             }
         }
     });

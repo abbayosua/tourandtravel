@@ -526,19 +526,33 @@ require_once 'includes/admin-header.php';
 <?php endforeach; ?>
 
 <?php require_once __DIR__ . '/../includes/components/passport-modal.php'; ?>
-<?php require_once 'includes/admin-footer.php'; ?>
+
+
 
 <script>
 document.addEventListener('click', function(e){
   var sum = e.target.closest('.status-menu summary');
-  document.querySelectorAll('.status-menu[open]').forEach(function(d){ if(!sum || !d.contains(sum)) d.removeAttribute('open'); });
+  document.querySelectorAll('.status-menu[open]').forEach(function(d){
+    if(!sum || !d.contains(sum)){
+      var pn = d.querySelector('.status-menu-panel');
+      if(pn && pn.parentElement !== d){ /* panel sudah di body: sembunyikan */ pn.style.display = 'none'; }
+      d.removeAttribute('open');
+    }
+  });
   if(sum){
-    var det = sum.closest('.status-menu'); var panel = det.querySelector('.status-menu-panel'); var btn = sum.getBoundingClientRect();
+    var det = sum.closest('.status-menu');
+    var panel = det.querySelector(':scope > .status-menu-panel') || det.querySelector('.status-menu-panel');
+    if(!panel) return;
+    document.body.appendChild(panel);
+    panel.style.display = 'block';
+    var btn = sum.getBoundingClientRect();
     requestAnimationFrame(function(){
       var pw = panel.offsetWidth || 200;
-      panel.style.top = Math.min(window.innerHeight - panel.offsetHeight - 8, btn.bottom + 4) + 'px';
-      panel.style.left = Math.max(8, btn.right - pw) + 'px';
+      panel.style.top = Math.max(8, Math.min(window.innerHeight - panel.offsetHeight - 8, btn.bottom + 4)) + 'px';
+      panel.style.left = Math.max(8, Math.min(btn.right - pw, window.innerWidth - pw - 8)) + 'px';
     });
   }
 });
 </script>
+
+<?php require_once 'includes/admin-footer.php'; ?>

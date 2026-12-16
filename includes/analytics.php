@@ -6,9 +6,9 @@ function analyticsRange(?string $from = null, ?string $to = null): array {
     // default dari waktu MySQL (hindari mismatch timezone PHP vs DB)
     $today = date("Y-m-d");
     try { $today = (string)db()->query("SELECT CURDATE() d")->fetch()["d"]; } catch (Throwable $e) {}
-    $from = $from ?: date("Y-m-d", strtotime($today . " -30 days"));
+    $from = $from ?: date("Y-m-d", strtotime($today . " -29 days"));
     $to = $to ?: $today;
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = date("Y-m-d", strtotime($today . " -30 days"));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = date("Y-m-d", strtotime($today . " -29 days"));
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) $to = $today;
     return [$from, $to];
 }
