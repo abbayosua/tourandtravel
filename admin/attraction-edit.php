@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Upload image
         if (isset($_FILES['cover_image']) && $_FILES['cover_image']['error'] !== UPLOAD_ERR_NO_FILE) {
             $upload = uploadGambar($_FILES['cover_image'], __DIR__ . '/../uploads/attractions');
-            if ($upload['success']) $coverImage = 'uploads/attractions/' . $upload['filename'];
+            if ($upload['success']) $coverImage = 'uploads/attractions/' . $upload['filename']; else $error = $upload['message'];
         }
 
         if ($isAdd) {

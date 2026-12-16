@@ -96,6 +96,7 @@ function analyticsBookingTables(): array {
         'train'      => 'train_bookings',
         'esim'       => 'connectivity_bookings',
         'ferry'      => 'ferry_bookings',
+        'rental'     => 'rental_bookings',
     ];
 }
 
@@ -129,14 +130,16 @@ function analyticsSalesUnion(string $from, string $to, ?string $type = null, ?st
             'train'      => ["JOIN trains tr ON b.train_id = tr.id", 'tr.name', "CONCAT(b.seats,' kursi')", 'b.travel_date'],
             'esim'       => ["JOIN connectivity_products cp ON b.product_id = cp.id", 'cp.name', "CONCAT(b.quantity,' pcs')", 'NULL'],
             'ferry'      => [null, "CONCAT(b.company,': ',b.route_from,' → ',b.route_to)", "CONCAT(b.passengers,' pax')", 'b.departure_date'],
+            'rental'     => [null, "COALESCE(b.car_name,'Rental')", "CONCAT(b.days,' hari')", 'b.pickup_date'],
         };
 
-        $sql = "SELECT b.id, " . ($typeKey === 'tour' || $typeKey === 'attraction' || $typeKey === 'transfer' || $typeKey === 'train' || $typeKey === 'esim' || $typeKey === 'ferry' ? 'b.booking_code' : 'NULL') . " AS booking_code,
-                b.user_id, b.name, b.email, b.phone, b.total_price, b.cogs, b.status, b.created_at,
+        $cogsExpr = ($typeKey === 'rental') ? '0 AS cogs' : 'b.cogs AS cogs';
+        $sql = "SELECT b.id, " . ($typeKey === 'tour' || $typeKey === 'attraction' || $typeKey === 'transfer' || $typeKey === 'train' || $typeKey === 'esim' || $typeKey === 'ferry' || $typeKey === 'rental' ? 'CAST(b.booking_code AS CHAR) COLLATE utf8mb4_unicode_ci' : "CAST(NULL AS CHAR) COLLATE utf8mb4_unicode_ci") . " AS booking_code,
+                b.user_id, CAST(b.name AS CHAR) COLLATE utf8mb4_unicode_ci AS name, CAST(b.email AS CHAR) COLLATE utf8mb4_unicode_ci AS email, CAST(b.phone AS CHAR) COLLATE utf8mb4_unicode_ci AS phone, b.total_price, $cogsExpr, CAST(b.status AS CHAR) COLLATE utf8mb4_unicode_ci AS status, b.created_at,
                 '$typeKey' AS btype,
-                $itemExpr AS item_title,
-                $qtyExpr AS qty_label,
-                " . ($dateExpr === 'NULL' ? 'NULL' : $dateExpr) . " AS travel_label
+                CAST($itemExpr AS CHAR) COLLATE utf8mb4_unicode_ci AS item_title,
+                CAST($qtyExpr AS CHAR) COLLATE utf8mb4_unicode_ci AS qty_label,
+                " . ($dateExpr === 'NULL' ? "''" : "CAST($dateExpr AS CHAR)") . " COLLATE utf8mb4_unicode_ci AS travel_label
             FROM `$table` b
             " . ($joinSql ?? '') . "
             WHERE b.created_at BETWEEN ? AND ? + INTERVAL 1 DAY";
@@ -168,7 +171,7 @@ function analyticsRevenueTrend(string $from, string $to): array {
     $parts = [];
     $params = [];
     foreach (analyticsBookingTables() as $table) {
-        $parts[] = "SELECT DATE(created_at) d, total_price, status FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY";
+        $parts[] = "SELECT DATE(created_at) d, total_price, status COLLATE utf8mb4_unicode_ci AS status FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY";
         $params[] = $from;
         $params[] = $to;
     }
@@ -234,7 +237,8 @@ function accountingPnL(string $from, string $to): array {
     $parts = [];
     $params = [];
     foreach (analyticsBookingTables() as $typeKey => $table) {
-        $parts[] = "SELECT '$typeKey' btype, COUNT(*) n, COALESCE(SUM(total_price),0) revenue, COALESCE(SUM(cogs),0) cogs
+        $cogsSql = ($typeKey === 'rental') ? '0' : 'COALESCE(SUM(cogs),0)';
+        $parts[] = "SELECT '$typeKey' btype, COUNT(*) n, COALESCE(SUM(total_price),0) revenue, $cogsSql cogs
                     FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY AND status IN ('confirmed','paid')";
         $params[] = $from;
         $params[] = $to;

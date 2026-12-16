@@ -13,8 +13,9 @@ $editId = (int)($_GET['edit'] ?? 0);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM reseller_tour_prices WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: reseller-pricing.php?msg=deleted'); exit; }
 
 // Handle toggle active
-if (isset($_GET['toggle'])) {
-    $togId = (int)$_GET['toggle'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_id'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $togId = (int)$_POST['toggle_id'];
     if ($togId) {
         db()->prepare("UPDATE reseller_tour_prices SET active = NOT active WHERE id = ?")->execute([$togId]);
         header('Location: reseller-pricing.php?msg=toggled');
@@ -148,7 +149,7 @@ require_once 'includes/admin-header.php';
                         </td>
                         <td class="text-end">
                             <a href="?edit=<?= $p['id'] ?>" class="btn btn-sm btn-outline-primary" title="<?= t('Edit') ?>"><i class="bi bi-pencil"></i></a>
-                            <a href="?toggle=<?= $p['id'] ?>" class="btn btn-sm btn-outline-warning" title="<?= t('Toggle') ?>" onclick="return confirm('<?= t('Toggle status?') ?>')"><i class="bi bi-toggle-<?= $p['active'] ? 'on' : 'off' ?>"></i></a>
+                            <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $p['id'] ?>"><button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button></form>
                             <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                         </td>
                     </tr>

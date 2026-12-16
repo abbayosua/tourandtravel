@@ -41,3 +41,27 @@ test('promo HEMAT10 cap 500000 di ajax', async ({ page }) => {
   expect(Number(j.discount)).toBe(500000);
   expect(Number(j.max_discount)).toBe(500000);
 });
+
+test('D2 dashboard chart non-flat dan recent 5', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/dashboard.php'); await page.waitForTimeout(2000);
+  const chart = await page.evaluate(() => { const c = (window as any).Chart?.getChart?.('revenueTrendChart'); return c ? c.data.datasets[0].data : null; });
+  expect(chart).not.toBeNull();
+  expect(Math.max(...chart)).toBeGreaterThan(0);
+  const vert = await page.evaluate(() => { const c = (window as any).Chart?.getChart?.('verticalBarChart'); return c ? { labels: c.data.labels, data: c.data.datasets[0].data } : null; });
+  expect(vert.labels.some((l:string)=>/Rental/.test(l))).toBe(true);
+  expect(Math.max(...vert.data)).toBeGreaterThan(0);
+});
+test('D1 bookings mutasi POST bukan GET', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/bookings.php?type=tour'); await page.waitForTimeout(1000);
+  expect(await page.locator('a[href*="update_status="]').count()).toBe(0);
+  expect(await page.locator('a[href*="bookings.php?delete="]').count()).toBe(0);
+  expect(await page.locator('button[data-testid="mark-paid"]').count()).toBeGreaterThan(0);
+});
+test('D8 search q hotels menyaring nama', async ({ page }) => {
+  await login(page);
+  await page.goto(B + '/admin/hotels.php?q=Aston'); await page.waitForTimeout(1000);
+  const txt = await page.locator('body').innerText();
+  expect(txt).toContain('Aston');
+});

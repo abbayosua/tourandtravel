@@ -43,17 +43,11 @@ $conversionRate = $convBase > 0 ? round($totalConfirmed / $convBase * 100, 1) : 
 
 // Booking terbaru (union ternormalisasi)
 $recentBookings = [];
-try { $recentBookings = array_slice(analyticsSalesUnion(date('Y-m-d', strtotime('-90 day')), date('Y-m-d')), 0, 5); } catch (Throwable $e) {}
-if (empty($recentBookings)) {
-    // Jendela 90 hari kosong (data lama): tampilkan 5 booking terbaru tanpa batas tanggal
-    // agar dashboard tak terlihat kosong saat ratusan booking historis ada.
-    try { $recentBookings = array_slice(analyticsSalesUnion('2000-01-01', date('Y-m-d')), 0, 5); } catch (Throwable $e) {}
-    usort($recentBookings, fn($a, $b2) => strtotime($b2['created_at']) <=> strtotime($a['created_at']));
-}
+try { $recentBookings = array_slice(analyticsSalesUnion('2000-01-01', date('Y-m-d', strtotime('+1 day'))), 0, 5); } catch (Throwable $e) {}
 
 // Activity feed: 10 aktivitas terakhir (booking baru + pembayaran) digabung urut waktu
 $activities = [];
-$verticalLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'ferry' => t('Ferry')];
+$verticalLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => 'eSIM', 'ferry' => t('Ferry'), 'rental' => t('Rental Mobil')];
 foreach (analyticsSalesUnion(date('Y-m-d', strtotime('-7 day')), date('Y-m-d')) as $b) {
     $activities[] = [
         'icon' => 'bi-ticket-perforated',
@@ -196,7 +190,7 @@ require_once 'includes/admin-header.php';
                         <tbody>
                             <?php
                             $typeName = $verticalLabels;
-                            $typeBadge = ['tour' => 'primary', 'attraction' => 'info', 'transfer' => 'warning text-dark', 'train' => 'success', 'esim' => 'secondary', 'hotel' => 'danger', 'flight' => 'dark', 'ferry' => 'primary'];
+                            $typeBadge = ['tour' => 'primary', 'attraction' => 'info', 'transfer' => 'warning text-dark', 'train' => 'success', 'esim' => 'secondary', 'hotel' => 'danger', 'flight' => 'dark', 'ferry' => 'primary', 'rental' => 'warning text-dark'];
                             foreach ($recentBookings as $b): ?>
                             <tr>
                                 <td><?= (int)$b['id'] ?></td>

@@ -9,10 +9,11 @@ requireAdminPage();
 $adminId = $_SESSION['user_id'] ?? 0;
 
 // Fase 3: approve/reject refund (tour bookings)
-if (isset($_GET['refund_action'], $_GET['id']) && ($_GET['type'] ?? 'tour') === 'tour') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refund_action'], $_POST['id'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
     require_once '../includes/refund.php';
-    $refundBookingId = (int)$_GET['id'];
-    $approve = $_GET['refund_action'] === 'approve';
+    $refundBookingId = (int)$_POST['id'];
+    $approve = $_POST['refund_action'] === 'approve';
     [$rok, $rmsg] = decideRefund($refundBookingId, $approve, (int)$adminId);
     header('Location: bookings.php?type=tour&refund_msg=' . ($rok ? 'ok' : 'fail') . '&rmsg=' . urlencode($rmsg));
     exit;
@@ -33,18 +34,38 @@ $tableMap = [
 
 
 
-if (isset($_GET['update_status'])) {
-    $id = (int)$_GET['update_status'];
-    $status = $_GET['status'] ?? 'pending';
-    $type = $_GET['type'] ?? 'tour';
-    $note = trim($_POST['admin_note'] ?? ($_GET['note'] ?? ''));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['update_status']) || isset($_GET['update_status']))) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $id = (int)($_POST['update_status'] ?? $_GET['update_status']);
+    $status = $_POST['status'] ?? $_GET['status'] ?? 'pending';
+    $type = $_POST['type'] ?? $_GET['type'] ?? 'tour';
+    $note = trim($_POST['admin_note'] ?? '');
     if (in_array($status, ['pending', 'confirmed', 'cancelled', 'paid', 'refunded']) && isset($tableMap[$type])) {
         $table = $tableMap[$type];
         $hasAdminNote = (bool)db()->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = " . db()->quote($table) . " AND COLUMN_NAME = 'admin_note'")->fetchColumn();
         $hasCogs = (bool)db()->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = " . db()->quote($table) . " AND COLUMN_NAME = 'cogs'")->fetchColumn();
         $cogs = isset($_POST['cogs']) && $_POST['cogs'] !== '' ? max(0, (float)$_POST['cogs']) : null;
+        // Enum status per tabel beragam (bookings: pending/confirmed/cancelled).
+        // 'paid' dipetakan ke kolom status yang sah + payment_status='paid' bila ada.
+        $enumStmt = db()->prepare("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'status'");
+        $enumStmt->execute([$table]);
+        $colType = (string)($enumStmt->fetchColumn() ?: '');
+        $allowedSt = [];
+        if (preg_match_all("/'([^']+)'/", $colType, $mm)) $allowedSt = $mm[1];
+        $dbStatus = $status;
+        $extraSets = [];
+        if ($status === 'paid') {
+            $dbStatus = in_array('confirmed', $allowedSt, true) ? 'confirmed' : $status;
+            $hasPaySt = (bool)db()->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = " . db()->quote($table) . " AND COLUMN_NAME = 'payment_status'")->fetchColumn();
+            if ($hasPaySt) $extraSets[] = "payment_status = 'paid'";
+        } elseif ($status === 'refunded' && !in_array('refunded', $allowedSt, true)) {
+            $dbStatus = in_array('cancelled', $allowedSt, true) ? 'cancelled' : $status;
+        }
+        if ($allowedSt && !in_array($dbStatus, $allowedSt, true)) { header('Location: bookings.php?msg=updated'); exit; }
+        $status = $dbStatus;
         $sets = ["status = ?"];
         $vals = [$status];
+        foreach ($extraSets as $es) $sets[] = $es;
         if ($hasAdminNote && $note !== '') { $sets[] = "admin_note = ?"; $vals[] = $note; }
         if ($hasCogs && $cogs !== null) { $sets[] = "cogs = ?"; $vals[] = $cogs; }
         $vals[] = $id;
@@ -118,10 +139,11 @@ if (isset($_GET['update_status'])) {
     }
 }
 
-// Hapus booking
-if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
-    $type = $_GET['type'] ?? 'tour';
+// Hapus booking (POST + CSRF)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_booking'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $id = (int)$_POST['delete_booking'];
+    $type = $_POST['type'] ?? 'tour';
     if (isset($tableMap[$type])) {
         $table = $tableMap[$type];
         db()->prepare("DELETE FROM `$table` WHERE id = ?")->execute([$id]);
@@ -132,12 +154,14 @@ if (isset($_GET['delete'])) {
 // Kelola peserta tour (ubah nama / hapus / tambah)
 require_once '../includes/participants.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pax_update'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
     $bid = (int)($_POST['booking_id'] ?? 0);
     $names = is_array($_POST['pax_name'] ?? null) ? $_POST['pax_name'] : [];
     if ($bid && $names) updateParticipantNames($bid, $names);
     header('Location: bookings.php?type=tour&msg=pax_updated'); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pax_add'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
     $bid = (int)($_POST['booking_id'] ?? 0);
     $nm = trim($_POST['new_pax_name'] ?? '');
     $pf = null;
@@ -148,8 +172,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pax_add'])) {
     if ($bid && $nm !== '') addParticipant($bid, $nm, $pf);
     header('Location: bookings.php?type=tour&msg=pax_updated'); exit;
 }
-if (isset($_GET['delete_pax'], $_GET['booking'])) {
-    deleteParticipant((int)$_GET['booking'], (int)$_GET['delete_pax']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_pax'], $_POST['booking'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    deleteParticipant((int)$_POST['booking'], (int)$_POST['delete_pax']);
     header('Location: bookings.php?type=tour&msg=pax_updated'); exit;
 }
 
@@ -368,7 +393,7 @@ require_once 'includes/admin-header.php';
                         <td><?= formatRupiah($b['total_price']) ?><?= $btype === 'tour' && !empty($b['insurance_premi']) ? ' <span class="badge bg-success-subtle text-success" title="' . t('Asuransi perjalanan') . '"><i class="bi bi-shield-check"></i> +' . formatRupiah((float)$b['insurance_premi']) . '</span>' : '' ?></td>
                         <td data-testid="cogs-cell" class="d-none">
                             <small class="text-muted"><?= formatRupiah($b['cogs'] ?? 0) ?></small>
-                            <form method="POST" data-submit-once action="bookings.php?update_status=<?= $b['id'] ?>&status=<?= e($b['status']) ?>&type=<?= $btype ?>" class="d-flex gap-1 mt-1" style="max-width:130px;">
+                            <form method="POST" data-submit-once action="bookings.php?update_status=<?= $b['id'] ?>&status=<?= e($b['status']) ?>&type=<?= $btype ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="<?= e($b['status']) ?>"><input type="hidden" name="type" value="<?= $btype ?>">
                                 <input type="number" name="cogs" class="form-control form-control-sm" value="<?= e($b['cogs'] ?? 0) ?>" min="0" step="0.01" aria-label="<?= t('COGS') ?>">
                                 <button type="submit" class="btn btn-sm btn-outline-secondary" title="<?= t('Simpan COGS') ?>"><i class="bi bi-check"></i></button>
                             </form>
@@ -406,26 +431,26 @@ require_once 'includes/admin-header.php';
                                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-display="static"><?= t('Ubah Status') ?></button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><h6 class="dropdown-header"><?= t('Status booking') ?></h6></li>
-                                    <li><a class="dropdown-item" href="bookings.php?update_status=<?= $b['id'] ?>&status=pending&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><?= t('Pending') ?></a></li>
-                                    <li><a class="dropdown-item text-success" href="bookings.php?update_status=<?= $b['id'] ?>&status=confirmed&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><?= t('Confirmed') ?></a></li>
-                                    <li><a class="dropdown-item text-primary" href="bookings.php?update_status=<?= $b['id'] ?>&status=paid&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)" data-testid="mark-paid"><?= t('Paid') ?></a></li>
-                                    <li><a class="dropdown-item text-warning" href="bookings.php?update_status=<?= $b['id'] ?>&status=refunded&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)" data-testid="mark-refund"><?= t('Refunded') ?></a></li>
-                                    <li><a class="dropdown-item text-danger" href="bookings.php?update_status=<?= $b['id'] ?>&status=cancelled&type=<?= $btype ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><?= t('Cancelled') ?></a></li>
+                                    <li><form method="POST" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="pending"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="dropdown-item"><?= t('Pending') ?></button></form></li>
+                                    <li><form method="POST" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="confirmed"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="dropdown-item text-success"><?= t('Confirmed') ?></button></form></li>
+                                    <li><form method="POST" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="paid"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="dropdown-item text-primary" data-testid="mark-paid"><?= t('Paid') ?></button></form></li>
+                                    <li><form method="POST" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="refunded"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="dropdown-item text-warning" data-testid="mark-refund"><?= t('Refunded') ?></button></form></li>
+                                    <li><form method="POST" onsubmit="return confirm(<?= htmlspecialchars(json_encode(t('Ubah status booking ini? Customer akan menerima notifikasi.')), ENT_QUOTES) ?>)"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="cancelled"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="dropdown-item text-danger"><?= t('Cancelled') ?></button></form></li>
                                     <?php if ($btype === 'tour' && ($b['refund_status'] ?? 'none') === 'requested'): ?>
                                     <li><hr class="dropdown-divider"></li>
                                     <li><h6 class="dropdown-header"><?= t('Pengajuan refund') ?></h6></li>
-                                    <li><a class="dropdown-item text-success fw-bold" href="bookings.php?refund_action=approve&id=<?= $b['id'] ?>&type=tour" data-testid="refund-approve-<?= $b['id'] ?>" onclick="return confirm(<?= htmlspecialchars(json_encode(t('Setujui refund booking ini? Dana akan dikredit ke TravelPoints user.')), ENT_QUOTES) ?>)"><i class="bi bi-check-circle"></i> <?= t('Setujui Refund') ?></a></li>
-                                    <li><a class="dropdown-item text-danger" href="bookings.php?refund_action=reject&id=<?= $b['id'] ?>&type=tour" data-testid="refund-reject-<?= $b['id'] ?>" onclick="return confirm('<?= t('Tolak pengajuan refund ini?') ?>')"><i class="bi bi-x-circle"></i> <?= t('Tolak Refund') ?></a></li>
+                                    <li><form method="POST" onsubmit="return confirm('<?= t('Setujui refund booking ini? Dana akan dikredit ke TravelPoints user.') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="refund_action" value="approve"><input type="hidden" name="id" value="<?= $b['id'] ?>"><button type="submit" class="dropdown-item text-success fw-bold" data-testid="refund-approve-<?= $b['id'] ?>"><?= t('Setujui Refund') ?></button></form></li>
+                                    <li><form method="POST" onsubmit="return confirm('<?= t('Tolak pengajuan refund ini?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="refund_action" value="reject"><input type="hidden" name="id" value="<?= $b['id'] ?>"><button type="submit" class="dropdown-item text-danger" data-testid="refund-reject-<?= $b['id'] ?>"><?= t('Tolak Refund') ?></button></form></li>
                                     <?php endif; ?>
                                 </ul>
                             </div>
                             <button class="btn btn-sm btn-outline-secondary mt-1" data-bs-toggle="modal" data-bs-target="#noteModal<?= $b['id'] ?>" title="<?= t('Catatan internal') ?>"><i class="bi bi-sticky"></i></button>
-                            <a href="bookings.php?delete=<?= $b['id'] ?>&type=<?= $btype ?>" class="btn btn-sm btn-danger mt-1" onclick="return confirm('<?= t('Hapus booking ini?') ?>')"><i class="bi bi-trash"></i></a>
+                            <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Hapus booking ini?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_booking" value="<?= $b['id'] ?>"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="btn btn-sm btn-danger mt-1"><i class="bi bi-trash"></i></button></form>
                             <!-- Modal catatan internal -->
                             <div class="modal fade" id="noteModal<?= $b['id'] ?>" tabindex="-1">
                               <div class="modal-dialog modal-sm">
                                 <div class="modal-content">
-                                  <form method="POST" data-submit-once action="bookings.php?update_status=<?= $b['id'] ?>&status=<?= e($b['status']) ?>&type=<?= $btype ?>">
+                                  <form method="POST" data-submit-once action="bookings.php?update_status=<?= $b['id'] ?>&status=<?= e($b['status']) ?>&type=<?= $btype ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="<?= e($b['status']) ?>"><input type="hidden" name="type" value="<?= $btype ?>">
                                     <div class="modal-header py-2"><h6 class="modal-title"><?= t('Catatan internal') ?> — <?= e($b['name']) ?></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
                                     <div class="modal-body">
                                       <textarea name="admin_note" class="form-control form-control-sm" rows="3" placeholder="<?= t('Catatan untuk tim (tidak dikirim ke pelanggan email)') ?>"><?= e($b['admin_note'] ?? '') ?></textarea>
@@ -473,7 +498,7 @@ require_once 'includes/admin-header.php';
                                             <span class="badge bg-light text-dark">#<?= $pi + 1 ?></span>
                                             <div class="d-flex gap-1 align-items-center">
                                               <?php if ($p['passport_photo']): ?><button type="button" class="btn btn-sm btn-outline-primary" data-passport="../uploads/passports/<?= e($p['passport_photo']) ?>"><?= t('Foto') ?></button><?php else: ?><span class="text-muted small"><?= t('Tanpa paspor') ?></span><?php endif; ?>
-                                              <a href="bookings.php?delete_pax=<?= (int)$p['id'] ?>&booking=<?= (int)$b['id'] ?>" class="btn btn-sm btn-outline-danger" data-testid="pax-del-<?= (int)$p['id'] ?>" onclick="return confirm('<?= t('Hapus peserta ini?') ?>')"><i class="bi bi-trash"></i></a>
+                                              <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Hapus peserta ini?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_pax" value="<?= (int)$p['id'] ?>"><input type="hidden" name="booking" value="<?= (int)$b['id'] ?>"><button type="submit" class="btn btn-sm btn-outline-danger" data-testid="pax-del-<?= (int)$p['id'] ?>"><i class="bi bi-trash"></i></button></form>
                                             </div>
                                           </div>
                                           <input type="text" name="pax_name[<?= (int)$p['id'] ?>]" class="form-control form-control-sm" value="<?= e($p['full_name']) ?>" placeholder="<?= t('Nama lengkap sesuai paspor') ?>" data-testid="pax-name-<?= (int)$p['id'] ?>">

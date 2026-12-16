@@ -12,11 +12,7 @@ $pageTitle = t('Hero Slides');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM hero_slides WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: hero-slides.php?msg=deleted'); exit; }
 
 // Toggle status cepat
-if (isset($_GET['toggle'])) {
-    db()->prepare("UPDATE hero_slides SET is_active = 1 - is_active WHERE id = ?")->execute([(int)$_GET['toggle']]);
-    header('Location: hero-slides.php?msg=updated');
-    exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("UPDATE hero_slides SET is_active = 1 - is_active WHERE id = ?")->execute([(int)$_POST['toggle_id']]); header('Location: hero-slides.php?msg=updated'); exit; }
 
 $focusLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat'), 'all' => t('Semua Fokus')];
 $slides = db()->query("SELECT * FROM hero_slides ORDER BY focus ASC, sort_order ASC, id ASC")->fetchAll();
@@ -67,9 +63,8 @@ require_once __DIR__ . '/includes/admin-header.php';
                         <td><span class="badge bg-secondary"><?= $focusLabels[$s['focus']] ?? e($s['focus']) ?></span></td>
                         <td><?= (int)$s['sort_order'] ?></td>
                         <td>
-                            <a href="hero-slides.php?toggle=<?= (int)$s['id'] ?>" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>">
-                                <?= $s['is_active'] ? t('Aktif') : t('Nonaktif') ?>
-                            </a>
+                            <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $s['id'] ?>"><button type="submit" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>">" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>">
+                                <?= $s['is_active'] ? t('Aktif') : t('Nonaktif') ?></button></form>
                         </td>
                         <td class="text-end">
                             <a href="hero-slide-edit.php?id=<?= (int)$s['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>

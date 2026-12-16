@@ -12,11 +12,7 @@ $icons = ['bi-map','bi-building','bi-airplane','bi-water','bi-car-front','bi-tra
 $msg = '';
 if (isset($_GET['msg'])) $msg = match($_GET['msg']) { 'added' => t('Berhasil ditambahkan'), 'updated' => t('Berhasil diperbarui'), 'deleted' => t('Berhasil dihapus'), 'toggled' => t('Status diubah'), default => '' };
 
-if (isset($_GET['toggle'])) {
-    $id = (int)$_GET['toggle'];
-    db()->prepare("UPDATE nav_menus SET is_active = 1 - is_active WHERE id=?")->execute([$id]);
-    header('Location: nav-menus.php?msg=toggled'); exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("UPDATE nav_menus SET is_active = 1 - is_active WHERE id=?")->execute([(int)$_POST['toggle_id']]); header('Location: nav-menus.php?msg=toggled'); exit; }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM nav_menus WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: nav-menus.php?msg=deleted'); exit; }
 
 $editItem = null;
@@ -129,7 +125,7 @@ require_once 'includes/admin-header.php';
 <td><code><?=e($i['url'])?></code></td>
 <td><?= $i['show_in_tabs'] ? '✅' : '—' ?></td>
 <td><?= $i['show_in_menu'] ? '✅' : '—' ?></td>
-<td><a href="nav-menus.php?toggle=<?=$i['id']?>" class="badge text-decoration-none bg-<?=$i['is_active']?'success':'secondary'?>"><?=$i['is_active']?t('Aktif'):t('Nonaktif')?></a></td>
+<td><form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $i['id'] ?>"><button type="submit" class="badge text-decoration-none bg-<?=$i['is_active']?'success':'secondary'?>">" class="badge text-decoration-none bg-<?=$i['is_active']?'success':'secondary'?>"><?=$i['is_active']?t('Aktif'):t('Nonaktif')?></button></form></td>
 <td><a href="nav-menus.php?edit=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
 <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach; ?></tbody></table></div></div>
