@@ -770,3 +770,8 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table ~ * .btn.btn-sm,.d-flex.gap-2.flex-wrap .btn.btn-sm,[data-testid="booking-tabs"] .nav-link{border-radius:999px!important;padding:.3rem .75rem!important;font-size:.82rem!important;line-height:1.15!important;min-height:30px}
 
 .d-flex.gap-2.flex-wrap .btn.btn-sm{height:30px!important;min-height:30px!important;max-height:30px!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex!important;align-items:center!important}
+
+.booking-filter-bar{align-items:center!important}
+.booking-filter-bar .btn.btn-sm{height:30px!important;display:inline-flex!important;align-items:center!important;line-height:1!important}
+.booking-filter-bar form{flex:none;line-height:1}
+.admin-table td.col-title{overflow:hidden}

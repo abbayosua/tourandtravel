@@ -333,8 +333,8 @@ require_once 'includes/admin-header.php';
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="fw-bold mb-0"><?= t('Kelola Booking') ?></h4>
-    <div class="d-flex gap-2 flex-wrap">
-        <form method="GET" class="d-flex gap-1">
+    <div class="d-flex gap-2 flex-wrap align-items-center booking-filter-bar">
+        <form method="GET" class="d-flex gap-1 align-items-center flex-nowrap" style="min-width:280px">
             <?php if ($statusFilter): ?><input type="hidden" name="status" value="<?= e($statusFilter) ?>"><?php endif; ?>
             <?php if ($typeFilter): ?><input type="hidden" name="type" value="<?= e($typeFilter) ?>"><?php endif; ?>
             <input type="text" name="q" class="form-control form-control-sm" placeholder="<?= t('Cari') ?>" value="<?= e($q) ?>" data-testid="admin-list-search">

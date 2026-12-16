@@ -25,7 +25,7 @@ require_once __DIR__ . '/includes/admin-header.php';
 </div>
 
 <?php if (isset($_GET['msg'])): ?>
-    <div class="alert alert-success py-2 small"><?= t('Berhasil diperbarui') ?></div>
+    <div class="alert alert-success py-2 small"><?= ($_GET['msg'] ?? '') === 'deleted' ? t('Berhasil dihapus') : t('Berhasil diperbarui') ?></div>
 <?php endif; ?>
 
 <div class="card border-0 shadow-sm">
