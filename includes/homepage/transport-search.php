@@ -144,7 +144,7 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
 
     </div>
     <div class="voyage-inner">
-        <h1 class="voyage-title"><?= $isPelni ? t('Pesan Tiket Kapal') . '<br><span class="serif voyage-title-accent">' . t('PELNI') . '</span>' : (($isFerry ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Ferry') . '</span>' : (($isTrain ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Kereta') . ' KAI</span>' : t('Find Your') . '<br><span class="serif voyage-title-accent">' . t('Perfect') . '</span> ' . t($tsTitleB))))) ?></h1>
+        <h1 class="voyage-title"><?= $isPelni ? t('Pesan Tiket Kapal') . '<br><span class="serif voyage-title-accent">' . t('PELNI') . '</span>' : (($isFerry ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Ferry') . '</span>' : (($isTrain ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Kereta') . ' KAI</span>' : t('Temukan') . '<br><span class="serif voyage-title-accent">' . t('Sempurna') . '</span> ' . t($tsTitleB))))) ?></h1>
         <p class="voyage-sub"><?= e($tsSub) ?></p>
         <div class="flight-glass">
             <div class="booking-tabs" role="tablist">

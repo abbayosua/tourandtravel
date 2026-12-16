@@ -1122,6 +1122,15 @@ function getTourImage($tour, $size = 'medium') {
     if (!empty($tour['cover_image']) && is_file(__DIR__ . '/../uploads/' . $tour['cover_image'])) {
         return BASE_URL . '/uploads/' . $tour['cover_image'];
     }
+    // Galeri asli (tour_images) lebih relevan daripada pool generik — pakai foto pertama galeri bila ada.
+    try {
+        $gal = getTourImages((int)($tour['id'] ?? 0));
+        if (!empty($gal)) {
+            $gp = (string)($gal[0]['image_path'] ?? '');
+            if (preg_match('#^https?://#i', $gp)) return $gp;
+            if ($gp !== '' && is_file(__DIR__ . '/../uploads/' . ltrim($gp, '/'))) return BASE_URL . '/uploads/' . ltrim($gp, '/');
+        }
+    } catch (Throwable $e) {}
 
     // 2. Wikimedia Commons (via DB — path relatif: wiki/hash.webp)
     if (!empty($tour['wiki_image'])) {

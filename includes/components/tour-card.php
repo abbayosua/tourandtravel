@@ -37,7 +37,7 @@ function renderTourCard($tour, $wishlistIds = [], $options = []) {
                 <?php if ($diskon > 0): ?>
                     <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow-sm">-<?= $diskon ?>%</span>
                 <?php elseif (!empty($tour['best_seller'])): ?>
-                    <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= t('Best Seller') ?></span>
+                    <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= t('Terlaris') ?></span>
                 <?php endif; ?>
 
                 <!-- Badge Instant Confirmation -->
