@@ -861,10 +861,10 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
     $countParams = [];
 
     if ($category) {
-        $sql .= " AND category = ?";
-        $countSql .= " AND category = ?";
-        $params[] = $category;
-        $countParams[] = $category;
+        $sql .= " AND (category = ? OR title LIKE ? OR location_city = ?)";
+        $countSql .= " AND (category = ? OR title LIKE ? OR location_city = ?)";
+        $params[] = $category; $params[] = "%$category%"; $params[] = $category;
+        $countParams[] = $category; $countParams[] = "%$category%"; $countParams[] = $category;
     }
 
     if ($search) {
@@ -891,14 +891,14 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
     }
 
     if ($duration) {
-        $durSql = match($duration) {
-            '1' => " AND (title REGEXP '[3-5][Dd][0-9]?[Nn]?' OR title REGEXP '3[[:space:]]*Hari')",
-            '2' => " AND (title REGEXP '[6-8][Dd][0-9]?[Nn]?' OR title REGEXP '[6-8][[:space:]]*Hari')",
-            '3' => " AND (title REGEXP '1[0-9][Dd]' OR title REGEXP '1[0-9][[:space:]]*Hari' OR title REGEXP '11[Dd]')",
-            default => ''
+        $durWhere = match($duration) {
+            '1' => "(COALESCE(NULLIF(duration_days,0), (SELECT COUNT(*) FROM itineraries it WHERE it.tour_id = tours.id)) BETWEEN 3 AND 5)",
+            '2' => "(COALESCE(NULLIF(duration_days,0), (SELECT COUNT(*) FROM itineraries it WHERE it.tour_id = tours.id)) BETWEEN 6 AND 8)",
+            '3' => "(COALESCE(NULLIF(duration_days,0), (SELECT COUNT(*) FROM itineraries it WHERE it.tour_id = tours.id)) >= 9)",
+            default => '1=1'
         };
-        $sql .= $durSql;
-        $countSql .= $durSql;
+        $sql .= " AND " . $durWhere;
+        $countSql .= " AND " . $durWhere;
     }
 
     if ($rating) {

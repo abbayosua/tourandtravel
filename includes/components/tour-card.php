@@ -66,7 +66,7 @@ function renderTourCard($tour, $wishlistIds = [], $options = []) {
 
                 <!-- Category badge -->
                 <span class="badge bg-white text-dark position-absolute bottom-0 start-0 m-2 shadow-sm"><?= e(tContent($tour, 'category')) ?></span>
-                <?php $durD = (int)($tour['duration_days'] ?? 0); if ($durD <= 0) { try { $durD = (int)db()->query("SELECT COUNT(*) FROM itineraries WHERE tour_id=" . (int)$tour['id'])->fetchColumn(); } catch (Throwable $e) {} } if ($durD > 0): ?><span class="badge bg-dark position-absolute bottom-0 end-0 m-2 shadow-sm"><?= $durD ?>H<?php $durN = (int)($tour['duration_nights'] ?? max(0, $durD - 1)); if ($durN > 0) echo $durN . 'M'; ?></span><?php endif; ?>
+                <?php $durD = (int)($tour['duration_days'] ?? 0); if ($durD <= 0) { try { $durD = (int)db()->query("SELECT COUNT(*) FROM itineraries WHERE tour_id=" . (int)$tour['id'])->fetchColumn(); } catch (Throwable $e) {} } if ($durD > 0): ?><span class="badge bg-dark position-absolute bottom-0 end-0 m-2 shadow-sm"><?= $durD ?><?= getCurrentLang() === 'en' ? 'D' : 'H' ?><?php $durN = (int)($tour['duration_nights'] ?? max(0, $durD - 1)); if ($durN > 0) echo $durN . (getCurrentLang() === 'en' ? 'N' : 'M'); ?></span><?php endif; ?>
             </div>
 
             <div class="card-body p-3 d-flex flex-column">

@@ -40,7 +40,7 @@ $voyageNoSpacer = !empty($voyageNoSpacer) || in_array($voyagePage, $voyageHeroPa
 </head>
 <body<?= $voyageDark ? ' class="voyage-page"' : '' ?>>
 
-<a class="skip-link" href="#mainContent"><?= t('Skip to content') ?></a>
+<a class="skip-link" href="#mainContent"><?= t('Lewati ke konten') ?></a>
 <script>
 (function () {
     var t = localStorage.getItem('theme') || 'light';
