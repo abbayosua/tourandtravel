@@ -77,7 +77,7 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
 ?>
 <style>
 .voyage-transport-hero{overflow-x:clip;overflow-y:visible}
-.voyage-transport-hero .ts-aurora{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.voyage-transport-hero .ts-aurora{display:none!important}
 .voyage-transport-hero .ts-aurora-a{top:-30%;left:-20%;width:80%;height:80%;opacity:.25;background:radial-gradient(60% 60% at 50% 50%,#7DD3FC 0%,#38BDF8 20%,transparent 70%);animation:tsAurora 18s ease-in-out infinite}
 .voyage-transport-hero .ts-aurora-b{top:-20%;right:-10%;width:70%;height:70%;opacity:.2;background:radial-gradient(60% 60% at 50% 50%,#A78BFA 0%,#8B5CF6 25%,transparent 70%);animation:tsAurora 22s ease-in-out infinite reverse}
 .voyage-transport-hero .ts-aurora-c{top:30%;left:10%;width:60%;height:50%;opacity:.14;background:radial-gradient(60% 60% at 50% 50%,#7DD3FC 0%,#A78BFA 40%,transparent 70%)}
@@ -153,9 +153,7 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
         <div class="voyage-bg-img" style="background-image:url('<?= e($tsBg) ?>')"></div>
         <div class="voyage-bg-grad"></div>
         <div class="voyage-bg-glow"></div>
-        <div class="ts-aurora ts-aurora-a"></div>
-        <div class="ts-aurora ts-aurora-b"></div>
-        <div class="ts-aurora ts-aurora-c"></div>
+
     </div>
     <div class="voyage-inner">
         <h1 class="voyage-title"><?= t('Find Your') ?><br><span class="serif voyage-title-accent"><?= t('Perfect') ?></span> <?= t($tsTitleB) ?></h1>
@@ -164,7 +162,7 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
             <div class="booking-tabs" role="tablist">
                 <a href="flights.php" class="booking-tab <?= $isFlight ? 'active' : '' ?>" role="tab"><i class="bi bi-airplane"></i> <?= t('Pesawat') ?></a>
                 <a href="ferries.php" class="booking-tab <?= $isFerry ? 'active' : '' ?>" role="tab"><i class="bi bi-water"></i> <?= t('Ferry') ?></a>
-                <a href="pelni.php" class="booking-tab <?= $isPelni ? 'active' : '' ?>" role="tab"><i class="bi bi-ship"></i> <?= t('Pelni') ?></a>
+                <a href="pelni.php" class="booking-tab <?= $isPelni ? 'active' : '' ?>" role="tab"><i class="bi bi-ship"></i> <?= t('PELNI') ?></a>
                 <a href="trains.php" class="booking-tab <?= $isTrain ? 'active' : '' ?>" role="tab"><i class="bi bi-train-front"></i> <?= t('KAI') ?></a>
                 <a href="rental-cars.php" class="booking-tab" role="tab"><i class="bi bi-car-front"></i> <?= t('Rental') ?></a>
             </div>
@@ -272,6 +270,32 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
             <?php endforeach; ?>
         </div>
     </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var f = document.getElementById('<?= $tsFormId ?>');
+    if (!f || f.dataset.requiredInit) return; f.dataset.requiredInit = '1';
+    f.addEventListener('submit', function (e) {
+        var fromEl = f.querySelector('input[name="from"],input[name="from_station"]');
+        var toEl = f.querySelector('input[name="to"],input[name="to_station"]');
+        var fromV = fromEl ? fromEl.value.trim() : '';
+        var toV = toEl ? toEl.value.trim() : '';
+        if (!fromV || !toV) {
+            e.preventDefault();
+            var box = document.getElementById('tsRequiredError');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'tsRequiredError';
+                box.className = 'alert alert-danger py-2 small mb-3 fw-semibold';
+                box.setAttribute('role', 'alert');
+                f.parentNode.insertBefore(box, f);
+            }
+            box.textContent = '<?= t('Stasiun/kota asal dan tujuan wajib diisi. Pilih terlebih dahulu.') ?>';
+            box.scrollIntoView({ block: 'center' });
+        }
+    });
+});
+</script>
 </section>
 <?php if ($isTrain && !empty($KERETA_STATION_CODE_MAP)):
 $kaiStations = [];

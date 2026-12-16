@@ -61,12 +61,14 @@ function seoTour(array $tour): array {
         ],
     ];
 
-    // Add rating if available
-    if (!empty($tour['rating']) && (float)$tour['rating'] > 0) {
+    // Rating hanya dari ulasan nyata (konsisten kartu/detail); tanpa ulasan = tanpa aggregateRating.
+    $realR = function_exists('getRealRating') ? getRealRating((int)$tour['id']) : (float)($tour['rating'] ?? 0);
+    $realC = function_exists('getReviewCount') ? getReviewCount((int)$tour['id']) : (int)($tour['total_reviews'] ?? 0);
+    if ($realC > 0 && $realR > 0) {
         $schema['aggregateRating'] = [
             '@type' => 'AggregateRating',
-            'ratingValue' => (float)$tour['rating'],
-            'reviewCount' => (int)($tour['total_reviews'] ?? 0),
+            'ratingValue' => $realR,
+            'reviewCount' => $realC,
             'bestRating' => 5,
         ];
     }

@@ -455,6 +455,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     var grid = document.getElementById('hotelContent');
                     if (grid) {
                         grid.insertAdjacentHTML('beforeend', temp.innerHTML);
+                        var cntEl = document.getElementById('hotelResultCount');
+                        if (cntEl) cntEl.textContent = grid.querySelectorAll('[data-testid="card-price"]').length || cntEl.textContent;
                     }
                     loadMoreTrigger.dataset.page = currentPage;
                     if (currentPage >= lastPage) {

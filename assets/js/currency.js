@@ -77,7 +77,10 @@ const CurrencySwitcher = {
             const fromCurrency = el.dataset.fromCurrency || 'IDR';
             if (!isNaN(price)) {
                 const converted = this.convert(price, fromCurrency, this.currentCurrency);
-                el.textContent = this.format(converted, this.currentCurrency);
+                var _txt = this.format(converted, this.currentCurrency);
+                var _sym = (this.currencies[this.currentCurrency] || {}).symbol || '';
+                if (_sym && _txt.indexOf(_sym + _sym) === 0) _txt = _txt.slice(_sym.length);
+                el.textContent = _txt;
             }
         });
         document.querySelectorAll('.currency-btn').forEach(btn => {

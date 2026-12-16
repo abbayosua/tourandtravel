@@ -124,8 +124,8 @@ $tsTitleB = 'PELNI';
 $tsSub = t('Pesan tiket kapal PELNI — Batam, Jakarta, dan rute lainnya.');
 $tsProof = t('kapal PELNI');
 $tsChips = [
-    ['l' => 'Batam → Jakarta', 'u' => 'pelni.php?from=Pulau+Batam%2C+Kota+Batam&to=Tanjung+Priok%2C+Jakarta+Utara&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
-    ['l' => 'Jakarta → Batam', 'u' => 'pelni.php?from=Tanjung+Priok%2C+Jakarta+Utara&to=Pulau+Batam%2C+Kota+Batam&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
+    ['l' => 'Batam → Jakarta', 'u' => 'pelni.php?from=' . urlencode('Pulau Batam, Kota Batam') . '&to=' . urlencode('Tanjung Priok, Jakarta Utara')],
+    ['l' => 'Jakarta → Batam', 'u' => 'pelni.php?from=' . urlencode('Tanjung Priok, Jakarta Utara') . '&to=' . urlencode('Pulau Batam, Kota Batam')],
 ];
 $tsPhFrom = t('Pelabuhan asal');
 $tsPhTo = t('Pelabuhan tujuan');

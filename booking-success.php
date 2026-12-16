@@ -417,7 +417,7 @@ require_once 'includes/header-shared.php';
                             <form method="POST" action="ajax/create-payment.php" id="createPaymentForm" style="display:none;"></form>
                         <?php endif; ?>
                         <a href="track.php?code=<?= urlencode($booking['booking_code']) ?>" class="btn btn-primary px-4"><i class="bi bi-binoculars me-1"></i><?= t('Tracking Booking') ?></a>
-                        <a href="<?= $itemLink ?: 'tours.php' ?>" class="btn btn-outline-primary"><?= t('Lihat Detail') ?></a>
+                        <a href="<?= $itemLink ?: 'tours.php' ?>" class="btn btn-outline-secondary"><?= t('Lihat Paket') ?></a>
                     </div>
 
                     <?php if ($paymentEnabled && $btype === 'tour'): ?>

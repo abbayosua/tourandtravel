@@ -1,8 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
 .voyage-hero{position:relative;z-index:1;color:#0d1b33;padding:0 0 48px;overflow:clip}
 .voyage-hero .serif{font-family:'Instrument Serif',serif}
-.voyage-bg{position:fixed;inset:0;z-index:0;pointer-events:none}body:has(.voyage-hero){background:#f5f9ff}body:has(.voyage-hero) .voyage-glass-sec{background:rgba(255,255,255,.42)}
-.voyage-bg-img{position:absolute;inset:0;opacity:.38;background-size:cover;background-position:center 35%}
+.voyage-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}body:has(.voyage-hero){background:#f5f9ff}body:has(.voyage-hero) .voyage-glass-sec{background:#ffffff}
+.voyage-bg-img{position:absolute;inset:0;opacity:.30;background-size:cover;background-position:center 35%}
 .voyage-bg-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(231,240,255,.42) 0%,rgba(245,249,255,.55) 30%,rgba(245,249,255,.35) 60%,rgba(245,249,255,.55) 100%),linear-gradient(90deg,rgba(13,110,253,.10),transparent 55%,rgba(102,16,242,.07))}
 .voyage-bg-glow{position:absolute;inset:0;opacity:.5;background:radial-gradient(900px circle at 15% 15%,rgba(13,110,253,.14),transparent 60%),radial-gradient(700px circle at 85% 25%,rgba(255,122,26,.10),transparent 60%)}
 .voyage-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:120px 20px 0}body.voyage-page .voyage-hero{padding-top:0!important}

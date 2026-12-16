@@ -165,7 +165,8 @@ document.addEventListener('DOMContentLoaded', function () {
             function pick() {
                 if (sel.value !== opt.value) { sel.value = opt.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
                 close(); syncLabel();
-                if (typeof onHotelFilterChange === 'function' && sel.form && sel.form.id === 'hotelFilterForm') { onHotelFilterChange(); }
+                if (sel.id === 'roomSelect') { if (typeof updateTotal === 'function') updateTotal(); }
+                else if (typeof onHotelFilterChange === 'function' && sel.form && sel.form.id === 'hotelFilterForm') { onHotelFilterChange(); }
                 else submitForm();
             }
             li.addEventListener('click', function (ev) { ev.stopPropagation(); pick(); });

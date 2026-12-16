@@ -24,6 +24,16 @@ try {
 } catch (Throwable $e) {}
 $navLangParams = $_GET;
 $navTabs = array_values(array_filter($voyageMenus, fn($m) => !empty($m['show_in_tabs'])));
+// Nav atas selalu konsisten: Tour, Hotel, Pesawat, Ferry, PELNI, KAI (tab widget = link yang sama).
+$navTabsByUrl = [];
+foreach ($voyageMenus as $m) $navTabsByUrl[$m['url'] ?? ''] = $m;
+$navTabs = [];
+foreach (['tours.php','hotels.php','flights.php','ferries.php','pelni.php','trains.php'] as $u) {
+    if (isset($navTabsByUrl[$u])) $navTabs[] = $navTabsByUrl[$u];
+    else {
+        foreach (navMenuDefaults() as $dflt) { if (($dflt['url'] ?? '') === $u) { $navTabs[] = $dflt; break; } }
+    }
+}
 $navMenuItems = array_values(array_filter($voyageMenus, fn($m) => !empty($m['show_in_menu'])));
 ?>
 <div class="voyage-nav-wrap">

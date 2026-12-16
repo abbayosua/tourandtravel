@@ -128,6 +128,7 @@ $tsShowCal = false;
 $tsTitleB = 'KAI';
 $tsSub = t('Pesan tiket KAI — booking instan, harga terbaik.');
 $tsProof = t('trains');
+$tsError = $keretaError;
 $tsChips = [
     ['l' => 'Jakarta → Bandung', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Bandung, Bandung') . '&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
     ['l' => 'Jakarta → Yogyakarta', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Yogyakarta, Yogyakarta') . '&date=' . date('Y-m-d', strtotime('+7 days')) . '&search=1'],
@@ -149,13 +150,13 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                         <button class="btn btn-outline-primary btn-sm w-100 d-lg-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
                             <i class="bi bi-funnel me-1"></i><?= t('Filter') ?>
                         </button>
-                        <div class="collapse d-lg-block" id="filterCollapse">
+                        <div class="collapse d-lg-block <?= $search ? 'show' : '' ?>" id="filterCollapse">
                             <form method="GET">
                                 <h6 class="fw-semibold mb-2"><?= t('Dari') ?></h6>
                                 <select name="from" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($fromCities as $c): ?>
-                                        <option value="<?= e($c) ?>" <?= ($routeFrom === $c || stripos($c, strtok($routeFrom, ',')) !== false) ? 'selected' : '' ?>><?= e($c) ?></option>
+                                        <option value="<?= e($c) ?>" <?= ($routeFrom === $c || strtok($routeFrom, ',') === strtok($c, ',')) ? 'selected' : '' ?>><?= e($c) ?></option>
                                     <?php endforeach; ?>
                                 </select>
 
@@ -163,7 +164,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 <select name="to" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>
                                     <?php foreach ($toCities as $c): ?>
-                                        <option value="<?= e($c) ?>" <?= ($routeTo === $c || stripos($c, strtok($routeTo, ',')) !== false) ? 'selected' : '' ?>><?= e($c) ?></option>
+                                        <option value="<?= e($c) ?>" <?= ($routeTo === $c || strtok($routeTo, ',') === strtok($c, ',')) ? 'selected' : '' ?>><?= e($c) ?></option>
                                     <?php endforeach; ?>
                                 </select>
 

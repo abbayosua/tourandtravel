@@ -685,7 +685,7 @@ require_once 'includes/header-shared.php';
                             <input type="hidden" name="promo_code_rate" id="promoRateInput" value="0">
                             <div class="mb-2">
                                 <label class="form-label small"><?= t('Tipe Kamar') ?></label>
-                                <select name="room_id_select" id="roomSelect" class="form-select form-select-sm" data-testid="room-select" required>
+                                <select name="room_id_select" id="roomSelect" class="form-select form-select-sm auto-filter-select" data-testid="room-select" required>
                                     <option value=""><?= t('Pilih tipe kamar') ?></option>
                                     <?php $cheapestRoomId = 0; $cheapestRate = PHP_INT_MAX; foreach ($hotelRooms as $hr) { if ($hr['stock'] >= 1 && (float)$hr['rate'] < $cheapestRate) { $cheapestRate = (float)$hr['rate']; $cheapestRoomId = (int)$hr['id']; } } ?>
                                     <?php foreach ($hotelRooms as $hr): if ($hr['stock'] < 1) continue; ?>
@@ -826,7 +826,7 @@ require_once 'includes/header-shared.php';
                                 }
                             } catch(e) {}
                             if (window.CurrencySwitcher && window.CurrencySwitcher.currentCurrency && window.CurrencySwitcher.currentCurrency !== 'IDR' && window.CurrencySwitcher.rates) { var _c = window.CurrencySwitcher.currentCurrency; return window.CurrencySwitcher.format(window.CurrencySwitcher.convert(n, 'IDR', _c), _c); }
-                            if (window.CurrencySwitcher && window.CurrencySwitcher.currentCurrency && window.CurrencySwitcher.currentCurrency !== 'IDR') return '…';
+                            if (window.CurrencySwitcher && window.CurrencySwitcher.currentCurrency && window.CurrencySwitcher.currentCurrency !== 'IDR') { var _c2 = window.CurrencySwitcher.currentCurrency; var _r = window.CurrencySwitcher.rates || { IDR: 20566, SGD: 1.48, USD: 1.09 }; var _v = n / (_r.IDR || 20566) * (_r[_c2] || 1); return window.CurrencySwitcher.format(_v, _c2); }
                             return 'Rp ' + Math.round(n).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID');
                         }
                         document.addEventListener('currency:changed', function(){ updateTotal(); });
@@ -892,7 +892,7 @@ require_once 'includes/header-shared.php';
                                 return;
                             }
                             if (nd) nd.textContent = nights;
-                            if (ns) ns.textContent = fmtHotelIDR(subtotal) + (nights > 1 ? ' × ' + nights : '');
+                            if (ns) ns.textContent = nights > 1 ? fmtHotelIDR(subtotal / nights) + ' × ' + nights + ' = ' + fmtHotelIDR(subtotal) : fmtHotelIDR(subtotal);
                             if (discount > 0) {
                                 if (prow) prow.style.display = 'flex';
                                 if (pdisp) pdisp.textContent = '- ' + fmtHotelIDR(discount);

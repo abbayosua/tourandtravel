@@ -6,13 +6,22 @@
         require_once __DIR__ . '/../components/dest-card.php';
         $cityDests = [];
         try {
-            $cityDests = db()->query("SELECT city, COUNT(*) AS n FROM hotels WHERE is_active = 1 GROUP BY city ORDER BY n DESC LIMIT 8")->fetchAll(PDO::FETCH_ASSOC);
+            // Hitungan kartu HARUS hitungan tour di kota itu (bukan jumlah hotel).
+            $cityRows = db()->query("SELECT DISTINCT city FROM hotels WHERE is_active = 1 ORDER BY city ASC")->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($cityRows as $cn) {
+                $tc = countToursByCity((string)$cn);
+                if ($tc > 0) $cityDests[] = ['city' => (string)$cn, 'n' => $tc];
+            }
+            if (!$cityDests) {
+                $tourCities = db()->query("SELECT DISTINCT location_city FROM tours WHERE is_active = 1 AND location_city IS NOT NULL AND location_city <> ''")->fetchAll(PDO::FETCH_COLUMN);
+                foreach ($tourCities as $cn) { $tc = countToursByCity((string)$cn); if ($tc > 0) $cityDests[] = ['city' => (string)$cn, 'n' => $tc]; }
+            }
         } catch (Throwable $e) {}
-        if (!$cityDests) { $cityDests = getCityDestinations(); }
         ?>
+        <?php if (!$cityDests): ?><p class="text-muted small mb-0"><?= t('Belum ada destinasi dengan paket tour saat ini.') ?></p><?php endif; ?>
         <div class="row g-2">
-            <?php foreach ($cityDests as $dest): $cityName = $dest['city'] ?? ''; $cnt = (int)($dest['n'] ?? countToursByCity($cityName)); ?>
-                <?php if ($cityName !== '') renderDestCard(['city' => $cityName, 'count' => $cnt]); ?>
+            <?php foreach ($cityDests as $dest): $cityName = $dest['city'] ?? ''; $cnt = (int)($dest['n'] ?? 0); ?>
+                <?php if ($cityName !== '' && $cnt > 0) renderDestCard(['city' => $cityName, 'count' => $cnt], ['link' => 'tours.php?search=' . urlencode($cityName)]); ?>
             <?php endforeach; ?>
         </div>
     </div>

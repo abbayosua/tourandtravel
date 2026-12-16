@@ -3,8 +3,13 @@
 $statTours = 0; $statCustomers = 0; $statDest = 0;
 try { $statTours = (int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active = 1")->fetchColumn(); } catch (Throwable $e) {}
 try { $statCustomers = (int)db()->query("SELECT COUNT(DISTINCT COALESCE(NULLIF(user_id,0), email)) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn(); } catch (Throwable $e) {}
-try { $statDest = (int)db()->query("SELECT COUNT(DISTINCT route_cities) FROM tours WHERE is_active = 1 AND route_cities IS NOT NULL AND route_cities <> ''")->fetchColumn(); } catch (Throwable $e) {}
-if ($statDest <= 0) { try { $statDest = (int)db()->query("SELECT COUNT(DISTINCT city) FROM hotels")->fetchColumn(); } catch (Throwable $e) {} }
+try {
+    // Satu sumber: kota yang benar-benar punya tour aktif (sama dengan kartu Destinasi Populer).
+    $destCities = db()->query("SELECT DISTINCT location_city FROM tours WHERE is_active = 1 AND location_city IS NOT NULL AND location_city <> ''")->fetchAll(PDO::FETCH_COLUMN);
+    $statDest = 0;
+    foreach ($destCities as $dcn) { if (countToursByCity((string)$dcn) > 0) $statDest++; }
+    if ($statDest <= 0) $statDest = (int)db()->query("SELECT COUNT(DISTINCT city) FROM hotels WHERE is_active = 1")->fetchColumn();
+} catch (Throwable $e) {}
 ?>
 <section class="voyage-glass-sec border-bottom">
     <div class="container py-3">

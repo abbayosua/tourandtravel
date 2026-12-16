@@ -79,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['form_submitted'])) {
     if (!csrfCheck()) $errors[] = t('Sesi tidak valid, silakan muat ulang halaman.');
     if (!$name) $errors[] = t('Nama harus diisi');
     elseif (strlen($name) < 3) $errors[] = t('Nama minimal 3 karakter');
+    elseif (preg_match('/\d/', $name)) $errors[] = t('Nama tidak boleh mengandung angka');
     if (!$phone) $errors[] = t('No. WhatsApp harus diisi');
     elseif (!preg_match('/^08\d{8,11}$/', $phone)) $errors[] = t('No. WhatsApp tidak valid (format: 08xxxxxxxxxx)');
     if (!$email) $errors[] = t('Email harus diisi');
@@ -804,9 +805,9 @@ require_once 'includes/header-shared.php';
                         </div>
                         <div class="mb-3">
                             <button type="button" class="btn btn-outline-primary btn-sm w-100" id="paxDataBtn" data-testid="open-pax-modal">
-                                <i class="bi bi-people me-1"></i><?= t('Isi Data Peserta & Paspor') ?> <span class="badge bg-secondary ms-1" id="paxDataCount">1</span>
+                                <i class="bi bi-people me-1"></i><?= t('Isi Data Peserta') ?> <span class="badge bg-secondary ms-1" id="paxDataCount">1</span>
                             </button>
-                            <div class="form-text" id="paxDataHint"><?= t('Lengkapi nama & foto paspor setiap peserta.') ?></div>
+                            <div class="form-text" id="paxDataHint"><?= t('Lengkapi nama setiap peserta. Foto paspor opsional — boleh menyusul, tidak memblokir pemesanan.') ?></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label small"><?= t('Catatan (opsional)') ?></label>
@@ -999,6 +1000,7 @@ require_once 'includes/header-shared.php';
                                 var nameEl = document.getElementById('bookingName');
                                 var name = nameEl ? nameEl.value.trim() : '';
                                 if (name.length < 3) add(vMsg.nameMin, nameEl);
+                                else if (/\d/.test(name)) add(vMsg.nameDigits, nameEl);
                                 
                                 var phoneEl = document.getElementById('bookingPhone');
                                 var phone = phoneEl ? phoneEl.value.trim() : '';
