@@ -39,7 +39,7 @@ require_once 'includes/header-shared.php';
                                 <img src="<?= getTourImage($t, 'small') ?>" class="w-100" style="height: 110px; object-fit: cover;" alt="<?= e(tContent($t, 'title')) ?>">
                                 <div class="card-body p-2">
                                     <h6 class="fw-semibold small text-dark mb-1"><?= e(tContent($t, 'title')) ?></h6>
-                                    <span class="fw-bold text-primary small"><?= formatRupiah($t['price']) ?></span>
+                                    <span class="fw-bold text-primary small"><?= formatCurrencySpan($t['price'], 'IDR') ?></span>
                                 </div>
                             </div>
                         </a>

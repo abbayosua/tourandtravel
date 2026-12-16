@@ -144,7 +144,7 @@ require_once 'includes/header-shared.php';
                                 </div>
                             </div>
                             <div class="col-md-2 text-center"><?php if ($isCheapest): ?><span class="badge bg-success rounded-pill"><?= t('Hemat') ?></span><?php else: ?><span class="badge bg-light text-dark border rounded-pill"><?= t('Ferry') ?></span><?php endif; ?><small class="d-block text-muted mt-1" style="font-size:11px"><i class="bi bi-ticket-perforated me-1"></i><?= t('e-ticket') ?></small></div>
-                            <div class="col-md-2 text-center"><div class="fs-6 fw-bold text-primary"><?= formatRupiah($f['price']) ?></div><small class="text-muted">/ <?= t('orang') ?></small></div>
+                            <div class="col-md-2 text-center"><div class="fs-6 fw-bold text-primary"><?= formatCurrencySpan($f['price'], 'IDR') ?></div><small class="text-muted">/ <?= t('orang') ?></small></div>
                             <div class="col-md-2 text-md-end"><?php if ($fPast): ?><span class="badge bg-secondary rounded-pill px-3 py-2" data-testid="ferry-past"><?= t('Sudah berangkat') ?></span><?php else: ?><a href="<?= $bookUrl ?>" class="btn btn-primary rounded-pill px-4 fw-semibold w-100" data-testid="btn-book-ferry"><?= t('Pesan') ?></a><?php endif; ?></div>
                         </div>
                     </div>

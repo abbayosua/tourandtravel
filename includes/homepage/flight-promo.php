@@ -55,7 +55,7 @@ $flightRoutes = db()->query("
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                     <small class="text-muted"><?= $r['jadwal'] ?> <?= t('jadwal') ?></small>
                                     <div class="text-end">
-                                        <span class="fw-bold text-primary"><?= formatRupiah($r['min_price']) ?></span>
+                                        <span class="fw-bold text-primary"><?= formatCurrencySpan($r['min_price'], 'IDR') ?></span>
                                         <small class="text-muted d-block" style="font-size: 10px;"><?= t('harga mulai') ?></small>
                                     </div>
                                 </div>

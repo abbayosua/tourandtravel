@@ -23,7 +23,7 @@ $hotelCityStats = db()->query("SELECT city, MIN(price_per_night) AS min_price, C
                                 <div class="fs-3 text-primary mb-2"><i class="bi bi-geo-alt-fill"></i></div>
                                 <div class="fw-semibold small px-2"><?= e($cs['city']) ?></div>
                                 <small class="text-muted mt-1">
-                                    <?= formatRupiah($cs['min_price']) ?><br>
+                                    <?= formatCurrencySpan($cs['min_price'], 'IDR') ?><br>
                                     <span style="font-size: 10px;"><?= $cs['total'] ?> <?= t('hotel') ?></span>
                                 </small>
                             </div>

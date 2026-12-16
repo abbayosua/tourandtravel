@@ -251,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['form_submitted'])) {
         require_once 'includes/email.php';
         sendEmailTemplate($email, 'booking-created', [
             'booking_code' => $bookingCode,
-            'total' => formatRupiah($totalPrice),
+            'total' => formatCurrencySpan($totalPrice, 'IDR'),
             'tour_title' => tContent($tour, 'title'),
             'departure_date' => tglIndonesia($selectedDate['departure_date']),
             'participants' => $participants,

@@ -80,7 +80,7 @@ require_once 'includes/header-shared.php';
             <div class="row row-cols-1 row-cols-md-3 g-3 mb-4" data-testid="wishlist-hotels">
                 <?php foreach ($hotels as $h): ?>
                     <?php renderItemCard($h, 'hotel', $wishlistItems['hotel'], [
-                        'price' => formatRupiah($h['price_per_night']) . ' <small class="fw-normal text-muted">/' . t('malam') . '</small>',
+                        'price' => formatCurrencySpan($h['price_per_night'], 'IDR') . ' <small class="fw-normal text-muted">/' . t('malam') . '</small>',
                     ]); ?>
                 <?php endforeach; ?>
             </div>
@@ -104,7 +104,7 @@ require_once 'includes/header-shared.php';
                     <?php renderItemCard($ep, 'esim', $wishlistItems['esim'], [
                         'title' => $ep['name'],
                         'image' => 'https://placehold.co/400x200?text=' . urlencode($ep['type']),
-                        'price' => formatRupiah($ep['price']),
+                        'price' => formatCurrencySpan($ep['price'], 'IDR'),
                     ]); ?>
                 <?php endforeach; ?>
             </div>

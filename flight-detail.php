@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['book_duffel'])) {
             header('Location: booking-success.php?code=' . urlencode($bookingCode) . '&btype=flight');
             exit;
         }
-        $bookingSuccess = t('Penerbangan berhasil dipesan! Total: ').formatRupiah($total);
+        $bookingSuccess = t('Penerbangan berhasil dipesan! Total: ').formatCurrencySpan($total, 'IDR');
     }
 }
 
@@ -358,7 +358,7 @@ require_once 'includes/header-shared.php';
                 <div class="card border-0 shadow-sm">
                     <div class="card-body p-4">
                         <h5 class="fw-bold mb-3"><?= t('Pesan Penerbangan') ?></h5>
-                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom"><span class="fw-semibold"><?= e($schedule['airline']) ?> · <?= e($schedule['flight_number']) ?></span><span class="fw-bold text-primary fs-5"><?= formatRupiah($schedule['price']) ?><small class="fw-normal fs-6 text-muted">/<?= t('org') ?></small></span></div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom"><span class="fw-semibold"><?= e($schedule['airline']) ?> · <?= e($schedule['flight_number']) ?></span><span class="fw-bold text-primary fs-5"><?= formatCurrencySpan($schedule['price'], 'IDR') ?><small class="fw-normal fs-6 text-muted">/<?= t('org') ?></small></span></div>
                         <?php if ($bookingSuccess): ?><div class="alert alert-success py-2"><?= $bookingSuccess ?></div><?php endif; ?>
                         <?php if (!isLoggedIn()): ?><div class="text-center py-3"><p class="fw-semibold mb-2"><?= t('Login untuk Memesan') ?></p><a href="login.php?redirect=<?= urlencode($_SERVER['REQUEST_URI']) ?>" class="btn btn-primary w-100"><?= t('Masuk / Daftar') ?></a></div><?php elseif ($schedule['available_seats'] < 1): ?><div class="alert alert-danger py-2"><?= t('Kursi penuh untuk jadwal ini.') ?></div><?php else: ?>
                         <form method="POST" data-submit-once><div class="row g-2"><div class="col-md-6"><input type="text" name="name" class="form-control" placeholder="<?= t('Nama Lengkap') ?>" value="<?= e(getUser()['name'] ?? '') ?>" required></div><div class="col-md-6"><input type="text" name="phone" class="form-control" placeholder="<?= t('No. Telepon') ?>" value="<?= e(getUser()['phone'] ?? '') ?>" required></div><div class="col-md-4"><select name="passengers" class="form-select"><?php for ($i=1; $i<=min(9, $schedule['available_seats']); $i++): ?><option value="<?= $i ?>"><?= $i ?> <?= t('Penumpang') ?></option><?php endfor; ?></select></div><div class="col-md-8 d-grid"><button type="submit" class="btn btn-primary fw-semibold"><?= t('Pesan Sekarang') ?></button></div></div></form><?php endif; ?>

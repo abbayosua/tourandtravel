@@ -213,7 +213,7 @@ require_once 'includes/header-shared.php';
                             <hr>
                             <div class="row">
                                 <div class="col-5 text-muted"><?= t('Total Bayar') ?></div>
-                                <div class="col-7 fw-bold text-primary fs-5"><?= formatRupiah($totalPrice) ?></div>
+                                <div class="col-7 fw-bold text-primary fs-5"><?= formatCurrencySpan($totalPrice, 'IDR') ?></div>
                             </div>
                         </div>
 
@@ -317,7 +317,7 @@ require_once 'includes/header-shared.php';
                             </div>
                             <div class="text-end">
                                 <div class="text-muted small"><?= t('Harga/pax') ?></div>
-                                <div class="fw-bold text-primary"><?= formatRupiah($pricePerPax) ?></div>
+                                <div class="fw-bold text-primary"><?= formatCurrencySpan($pricePerPax, 'IDR') ?></div>
                             </div>
                         </div>
                     </div>
@@ -394,7 +394,7 @@ require_once 'includes/header-shared.php';
                         <div class="card-body">
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted"><?= t('Harga per penumpang') ?></span>
-                                <span><?= formatRupiah($pricePerPax) ?></span>
+                                <span><?= formatCurrencySpan($pricePerPax, 'IDR') ?></span>
                             </div>
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted"><?= t('Jumlah penumpang') ?></span>
@@ -403,7 +403,7 @@ require_once 'includes/header-shared.php';
                             <hr>
                             <div class="d-flex justify-content-between">
                                 <span class="fw-bold fs-5"><?= t('Total') ?></span>
-                                <span class="fw-bold text-primary fs-5" data-testid="total-price" id="totalPriceDisplay"><?= formatRupiah($totalPrice) ?></span>
+                                <span class="fw-bold text-primary fs-5" data-testid="total-price" id="totalPriceDisplay"><?= formatCurrencySpan($totalPrice, 'IDR') ?></span>
                             </div>
                         </div>
                     </div>
@@ -444,7 +444,7 @@ document.getElementById('passengers').addEventListener('change', function() {
 
     // Update price display
     document.getElementById('paxCountDisplay').textContent = count;
-    document.getElementById('totalPriceDisplay').textContent = 'Rp ' + total.toLocaleString((window.I18N && window.I18N.locale) || 'id-ID');
+    document.getElementById('totalPriceDisplay').textContent = (window.CurrencySwitcher && CurrencySwitcher.rates) ? CurrencySwitcher.format(CurrencySwitcher.convert(total, 'IDR', CurrencySwitcher.currentCurrency), CurrencySwitcher.currentCurrency) : 'Rp ' + total.toLocaleString((window.I18N && window.I18N.locale) || 'id-ID');
 
     // Show/hide pax name fields
     document.querySelectorAll('.pax-field').forEach(function(el) {
