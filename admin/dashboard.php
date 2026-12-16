@@ -99,7 +99,7 @@ require_once 'includes/admin-header.php';
         [t('Total Booking'), number_format($totalBookings), 'bi-ticket-perforated', 'info', t('Semua status, semua vertikal')],
         [t('Pending'), number_format($totalPending), 'bi-hourglass-split', 'warning', t('Menunggu')],
         [t('Confirmed'), number_format($totalConfirmed), 'bi-check-circle', 'success', t('Confirmed+Paid, 8 vertikal')],
-        [t('Revenue'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', t('Confirmed+Paid, 8 vertikal')],
+        [t('Revenue (semua periode, Confirmed+Paid)'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', t('Confirmed+Paid, 8 vertikal')],
         [t('Net Profit'), formatRupiah($netProfit), 'bi-graph-up-arrow', $netProfit >= 0 ? 'success' : 'danger', t('Laba bersih')],
         [t('Avg Order Value'), formatRupiah($aov), 'bi-receipt', 'info', t('Revenue / transaksi Confirmed+Paid')],
         [t('Conversion Rate'), $conversionRate . '%', 'bi-percent', 'warning', t('Confirmed+Paid / total booking')],
