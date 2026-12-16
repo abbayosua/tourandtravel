@@ -846,3 +846,20 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table.tour-table th:nth-child(7),.admin-table.tour-table td:nth-child(7){min-width:104px!important;width:104px!important}
 .admin-table.tour-table th:nth-child(7){padding-right:6px}
 }
+
+/* R19: lebar bookings/tour presisi total, ACTION sticky utuh */
+@media(min-width:1100px){
+.admin-table.booking-table th:nth-child(3){width:150px}
+.admin-table.booking-table th:nth-child(4){width:210px}
+.admin-table.booking-table th:nth-child(5){width:96px}
+.admin-table.booking-table th:nth-child(6){width:104px}
+.admin-table.booking-table th:nth-child(7){width:56px}
+.admin-table.booking-table th:nth-child(8){width:118px}
+.admin-table.booking-table th:nth-child(10){width:128px}
+.admin-table.booking-table td{overflow:hidden;text-overflow:ellipsis}
+.admin-table.tour-table th:nth-child(3){width:300px}
+.admin-table.tour-table th:nth-child(4){width:110px}
+.admin-table.tour-table th:nth-child(5){width:120px}
+.admin-table.tour-table th:nth-child(7){width:104px!important}
+.admin-table.tour-table td:nth-child(2) img{width:60px!important;height:40px!important;object-fit:cover!important;display:block}
+}

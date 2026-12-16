@@ -116,7 +116,7 @@ require_once 'includes/admin-header.php';
                         <td><input type="checkbox" class="form-check-input tour-check" value="<?= $t['id'] ?>"></td>
                         <td>
                             <?php if ($t['cover_image']): ?>
-                                <img src="<?= e(getTourImage($t, 'small')) ?>" alt="" onerror="this.src='<?= getTourImageFallback($t, 'small') ?>'">
+                                <img src="<?= e(getTourImage($t, 'small')) ?>" alt="" style="width:60px;height:40px;object-fit:cover" class="rounded border" onerror="this.src='<?= getTourImageFallback($t, 'small') ?>'">
                             <?php else: ?>
                                 <div class="bg-secondary rounded d-flex align-items-center justify-content-center text-white" style="width:60px;height:40px;"><i class="bi bi-image"></i></div>
                             <?php endif; ?>
