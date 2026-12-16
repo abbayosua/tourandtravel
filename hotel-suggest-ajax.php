@@ -31,5 +31,15 @@ if (!$out) {
         foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $c) $out[] = ['label' => (string)$c, 'location_id' => null];
     } catch (Throwable $e) {}
 }
+try {
+    $st2 = db()->prepare("SELECT name, city FROM hotels WHERE is_active = 1 AND (name LIKE ? OR city LIKE ?) ORDER BY name ASC LIMIT 8");
+    $st2->execute(['%' . $q . '%', '%' . $q . '%']);
+    foreach ($st2->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $nm = (string)$r['name'];
+        $exists = false;
+        foreach ($out as $o) { if ($o['label'] === $nm || ($o['label'] === (string)$r['city'])) { $exists = true; break; } }
+        if (!$exists) $out[] = ['label' => $nm, 'full_label' => $nm . ', ' . (string)$r['city'], 'location_id' => null];
+    }
+} catch (Throwable $e) {}
 
 echo json_encode($out);

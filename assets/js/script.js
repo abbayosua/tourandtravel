@@ -4,7 +4,10 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     if (anchor.classList.contains('skip-link')) return;
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
+        const href = this.getAttribute('href');
+        if (!href || href === '#') return;
+        let target = null;
+        try { target = document.querySelector(href); } catch (err) { return; }
         if (target) {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }

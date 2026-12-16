@@ -83,6 +83,15 @@ const CurrencySwitcher = {
         document.querySelectorAll('.currency-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.currency === this.currentCurrency);
         });
+        var labelEl = document.getElementById('currencyLabel');
+        if (labelEl) labelEl.textContent = this.currentCurrency;
+        document.querySelectorAll('[data-currency-symbol]').forEach(function (el) {
+            var cfg0 = CurrencySwitcher.currencies[CurrencySwitcher.currentCurrency] || CurrencySwitcher.currencies.IDR;
+            el.textContent = '(' + cfg0.symbol + ')';
+        });
+        document.querySelectorAll('[data-currency-code]').forEach(function (el) {
+            el.textContent = CurrencySwitcher.currentCurrency;
+        });
         try {
             document.dispatchEvent(new CustomEvent('currency:changed', { detail: { currency: this.currentCurrency } }));
         } catch (e) {}
@@ -90,10 +99,15 @@ const CurrencySwitcher = {
 
     switchTo(currency) {
         if (this.currencies[currency]) {
+            var prev = this.currentCurrency;
             this.currentCurrency = currency;
-            localStorage.setItem('currency', currency);
+            try { localStorage.setItem('currency', currency); } catch (e) {}
             document.cookie = 'currency=' + encodeURIComponent(currency) + '; path=/; max-age=31536000; SameSite=Lax';
             this.render();
+            if (currency !== prev && window.location && window.location.pathname) {
+                try { sessionStorage.setItem('currencyApplied:' + currency + ':' + window.location.pathname, '1'); } catch (e) {}
+                window.location.reload();
+            }
         }
     },
 

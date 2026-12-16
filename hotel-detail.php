@@ -197,6 +197,25 @@ $guests = (int)($_GET['guests'] ?? 2);
 
 $bookingSuccess = '';
 $bookingError = '';
+$prefillName = (string)(getUser()['name'] ?? '');
+$prefillPhone = (string)(getUser()['phone'] ?? '');
+$prefillEmail = (string)(getUser()['email'] ?? '');
+$prefillRoomId = 0;
+$prefillRooms = 1;
+$prefillPromo = '';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (!empty($_SESSION['hotel_form_prefill']['name'])) {
+        $f = $_SESSION['hotel_form_prefill'];
+        $prefillName = (string)$f['name'];
+        $prefillPhone = (string)$f['phone'];
+        $prefillEmail = (string)$f['email'];
+        $prefillRoomId = (int)$f['room_id'];
+        $prefillRooms = max(1, (int)$f['rooms']);
+        $prefillPromo = (string)$f['promo_code'];
+        $guests = max(1, (int)$f['guests']);
+        unset($_SESSION['hotel_form_prefill']);
+    }
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ci = $_POST['checkin'] ?? $checkin;
     $co = $_POST['checkout'] ?? $checkout;
@@ -336,18 +355,35 @@ require_once 'includes/header-shared.php';
                 <div class="row g-2">
                     <div class="col-md-8">
                         <a href="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
-                            <img src="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="w-100 rounded-4 shadow-sm lazy-image" style="height: 350px; object-fit: cover;" alt="" loading="lazy">
+                            <img src="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="w-100 rounded-4 shadow-sm lazy-image" style="height: 350px; object-fit: cover;" alt="<?= e(tContent($hotel, 'name')) ?>" loading="lazy">
                         </a>
                     </div>
                     <div class="col-md-4">
                         <div class="row g-2">
-                            <?php for ($i=1; $i<=2; $i++): ?>
+                            <?php
+                            $galleryExtra = array_values(array_filter([$hotel['cover_image'] ?? ''], fn($v) => $v !== ''));
+                            $galleryPool = [
+                                'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80',
+                                'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80',
+                                'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80',
+                                'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80',
+                                'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=800&q=80',
+                                'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=80',
+                            ];
+                            $seed = (int)$hotel['id'];
+                            $sideImgs = [];
+                            for ($gi = 0; $gi < 2; $gi++) {
+                                $cand = $galleryPool[($seed + $gi * 2) % count($galleryPool)];
+                                if ($cand !== ($hotel['cover_image'] ?? '') && !in_array($cand, $sideImgs, true)) $sideImgs[] = $cand;
+                            }
+                            foreach ($sideImgs as $gImg):
+                            ?>
                             <div class="col-6 col-md-12">
-                                <a href="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
-                                    <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80" class="w-100 rounded-3 shadow-sm lazy-image" style="height: 170px; object-fit: cover;" alt="" loading="lazy">
+                                <a href="<?= e($gImg) ?>" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
+                                    <img src="<?= e($gImg) ?>" class="w-100 rounded-3 shadow-sm lazy-image" style="height: 170px; object-fit: cover;" alt="<?= e(tContent($hotel, 'name')) ?>" loading="lazy">
                                 </a>
                             </div>
-                            <?php endfor; ?>
+                            <?php endforeach; ?>
                         </div>
                     </div>
                 </div>
@@ -396,7 +432,7 @@ require_once 'includes/header-shared.php';
                                     <th><?= t('Tipe Kasur') ?></th>
                                     <th><?= t('Kapasitas') ?></th>
                                     <th><?= t('Fasilitas') ?></th>
-                                    <th class="text-end"><?= t('Harga/Malam (Rp)') ?></th>
+                                    <th class="text-end"><?= t('Harga/Malam') ?> <span data-currency-symbol>(<?= e(getCurrencySymbol(getActiveCurrency())) ?>)</span></th>
                                     <th></th>
                                 </tr></thead>
                                 <tbody>
@@ -607,8 +643,44 @@ require_once 'includes/header-shared.php';
                         <?php if (!isLoggedIn()): ?>
                             <div class="alert alert-warning py-2 small mb-2"><i class="bi bi-info-circle me-1"></i><?= t('Anda dapat booking sebagai tamu.') ?></div>
                         <?php endif; ?>
+                        <script>
+                        (function(){
+                            var KEY = 'hotelForm:' + window.location.pathname;
+                            function snapshot() {
+                                var d = {
+                                    name: (document.getElementById('hotelBookingName')||{}).value || '',
+                                    phone: (document.getElementById('hotelBookingPhone')||{}).value || '',
+                                    email: (document.querySelector('input[name="email"]')||{}).value || '',
+                                    room_id: (document.getElementById('roomSelect')||{}).value || '',
+                                    promo_code: (document.getElementById('promoCodeHotel')||{}).value || '',
+                                    rooms: (document.getElementById('roomsSelect')||{}).value || '',
+                                    guests: (document.getElementById('guestsSelect')||{}).value || ''
+                                };
+                                try { sessionStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {}
+                            }
+                            document.addEventListener('DOMContentLoaded', function(){
+                                var form = document.getElementById('hotelBookingForm');
+                                if (form) {
+                                    form.addEventListener('input', snapshot);
+                                    form.addEventListener('change', snapshot);
+                                }
+                                var _hf = null;
+                                try { _hf = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch(e) {}
+                                if (_hf) {
+                                    var nm = document.getElementById('hotelBookingName'); if (nm && _hf.name) nm.value = _hf.name;
+                                    var ph = document.getElementById('hotelBookingPhone'); if (ph && _hf.phone) ph.value = _hf.phone;
+                                    var em = document.querySelector('input[name="email"]'); if (em && _hf.email) em.value = _hf.email;
+                                    var rm = document.getElementById('roomSelect'); if (rm && _hf.room_id) rm.value = _hf.room_id;
+                                    var pr = document.getElementById('promoCodeHotel'); if (pr && _hf.promo_code) pr.value = _hf.promo_code;
+                                    var rs = document.getElementById('roomsSelect'); if (rs && _hf.rooms) rs.value = _hf.rooms;
+                                    var gs = document.getElementById('guestsSelect'); if (gs && _hf.guests) gs.value = _hf.guests;
+                                    if (typeof updateTotal === 'function') updateTotal();
+                                }
+                            });
+                        })();
+                        </script>
                         <form method="POST" id="hotelBookingForm" data-submit-once>
-                            <input type="hidden" name="room_id" id="roomIdInput" value="">
+                            <input type="hidden" name="room_id" id="roomIdInput" value="<?= $prefillRoomId ?>">
                             <input type="hidden" name="promo_code_rate" id="promoRateInput" value="0">
                             <div class="mb-2">
                                 <label class="form-label small"><?= t('Tipe Kamar') ?></label>
@@ -616,7 +688,7 @@ require_once 'includes/header-shared.php';
                                     <option value=""><?= t('Pilih tipe kamar') ?></option>
                                     <?php $cheapestRoomId = 0; $cheapestRate = PHP_INT_MAX; foreach ($hotelRooms as $hr) { if ($hr['stock'] >= 1 && (float)$hr['rate'] < $cheapestRate) { $cheapestRate = (float)$hr['rate']; $cheapestRoomId = (int)$hr['id']; } } ?>
                                     <?php foreach ($hotelRooms as $hr): if ($hr['stock'] < 1) continue; ?>
-                                        <option value="<?= $hr['id'] ?>" <?= (int)$hr['id'] === $cheapestRoomId ? 'selected' : '' ?> data-rate="<?= (float)$hr['rate'] ?>" data-breakfast="<?= (int)$hr['breakfast'] ?>" data-refundable="<?= (int)$hr['refundable'] ?>" data-max-guest="<?= (int)$hr['max_guest'] ?>" data-stock="<?= (int)$hr['stock'] ?>">
+                                        <option value="<?= $hr['id'] ?>" <?= ((int)$hr['id'] === ($prefillRoomId > 0 ? $prefillRoomId : $cheapestRoomId)) ? 'selected' : '' ?> data-rate="<?= (float)$hr['rate'] ?>" data-breakfast="<?= (int)$hr['breakfast'] ?>" data-refundable="<?= (int)$hr['refundable'] ?>" data-max-guest="<?= (int)$hr['max_guest'] ?>" data-stock="<?= (int)$hr['stock'] ?>">
                                             <?= e(match(true) { getCurrentLang() === 'zh' && !empty($hr['name_zh']) => $hr['name_zh'], getCurrentLang() === 'en' && !empty($hr['name_en']) => $hr['name_en'], default => $hr['name'] }) ?> — <?= formatCurrencySpan($hr['rate'], 'IDR') ?>
                                         </option>
                                     <?php endforeach; ?>
@@ -626,7 +698,7 @@ require_once 'includes/header-shared.php';
                             <div class="mb-2">
                                 <label class="form-label small"><?= t('Kode Promo (opsional)') ?></label>
                                 <div class="input-group input-group-sm">
-                                    <input type="text" name="promo_code" class="form-control klook-promo-input" placeholder="<?= t('Masukkan kode promo') ?>" id="promoCodeHotel" autocomplete="off">
+                                    <input type="text" name="promo_code" class="form-control klook-promo-input" placeholder="<?= t('Masukkan kode promo') ?>" id="promoCodeHotel" autocomplete="off" value="<?= e($prefillPromo) ?>">
                                     <button type="button" class="btn btn-outline-primary klook-promo-btn" onclick="applyPromoHotel()"><?= t('Pakai') ?></button>
                                 </div>
                                 <div class="klook-promo-result small mt-1" id="promoResultHotel"></div>
@@ -644,7 +716,7 @@ require_once 'includes/header-shared.php';
                                     <label class="form-label small"><?= t('Kamar') ?></label>
                                     <select name="rooms" id="roomsSelect" class="form-select" onchange="updateTotal()">
                                         <?php for ($r=1; $r<=5; $r++): ?>
-                                        <option value="<?= $r ?>"><?= $r ?> <?= t('Kamar') ?></option>
+                                        <option value="<?= $r ?>" <?= $prefillRooms === $r ? 'selected' : '' ?>><?= $r ?> <?= t('Kamar') ?></option>
                                         <?php endfor; ?>
                                     </select>
                                 </div>
@@ -685,15 +757,15 @@ require_once 'includes/header-shared.php';
                             <?php endif; ?>
                             <div class="mb-2">
                                 <label class="form-label small"><?= t('Nama Lengkap') ?></label>
-                                <input type="text" name="name" class="form-control" id="hotelBookingName" value="<?= e(getUser()['name'] ?? '') ?>" required>
+                                <input type="text" name="name" class="form-control" id="hotelBookingName" value="<?= e($prefillName) ?>" required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small"><?= t('No. Telepon') ?></label>
-                                <input type="text" name="phone" class="form-control" id="hotelBookingPhone" value="<?= e(getUser()['phone'] ?? '') ?>" required>
+                                <input type="text" name="phone" class="form-control" id="hotelBookingPhone" value="<?= e($prefillPhone) ?>" required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small"><?= t('Email') ?></label>
-                                <input type="email" name="email" class="form-control" value="<?= e(getUser()['email'] ?? '') ?>" placeholder="<?= e(t('email@contoh.com')) ?>">
+                                <input type="email" name="email" class="form-control" value="<?= e($prefillEmail) ?>" placeholder="<?= e(t('email@contoh.com')) ?>">
                             </div>
                             <?php if (!empty($_SESSION['user_id'])): require_once 'includes/wallet.php'; $walletBal = getWalletBalance($_SESSION['user_id']); ?>
                                 <?php if ($walletBal > 0): ?>
@@ -729,6 +801,9 @@ require_once 'includes/header-shared.php';
 
                         function calcNightTotal(ciStr, coStr, rooms, roomRate) {
                             var sum = 0, n = 0;
+                            if (!ciStr || !coStr) return { total: 0, nights: 0, valid: false };
+                            var ciD = new Date(ciStr + 'T00:00:00'), coD = new Date(coStr + 'T00:00:00');
+                            if (isNaN(ciD.getTime()) || isNaN(coD.getTime()) || coD <= ciD) return { total: 0, nights: 0, valid: false };
                             var byDate = {};
                             HOTEL_CAL.forEach(function(r) { byDate[r.date] = r.price; });
                             var cur = new Date(ciStr);
@@ -739,7 +814,7 @@ require_once 'includes/header-shared.php';
                                 cur.setDate(cur.getDate() + 1);
                                 n++;
                             }
-                            return { total: sum * rooms, nights: Math.max(1, n) };
+                            return { total: sum * rooms, nights: n, valid: n > 0 };
                         }
                         function fmtHotelIDR(n) {
                             try {
@@ -777,39 +852,92 @@ require_once 'includes/header-shared.php';
                             var code = (document.getElementById('promoCodeHotel').value || '').trim().toUpperCase();
                             var result = document.getElementById('promoResultHotel');
                             if (!code) { result.textContent = '<?= t('Masukkan kode promo') ?>'; result.className = 'klook-promo-result small mt-1 text-danger'; return; }
-                            var sel2 = document.getElementById('roomSelect');
-                            var opt2 = sel2 ? sel2.options[sel2.selectedIndex] : null;
-                            var roomRate2 = (opt2 && opt2.value) ? parseFloat(opt2.dataset.rate) : NaN;
-                            var sub = calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value), roomRate2).total;
+                            var r = currentSubtotal();
+                            if (!r.valid) { result.textContent = '<?= t('Tanggal tidak valid') ?>'; result.className = 'klook-promo-result small mt-1 text-danger'; paintTotals(0, 0, 0, false); return; }
+                            var sub = r.total;
                             result.textContent = '<?= t('Memeriksa kode promo') ?>...';
                             result.className = 'klook-promo-result small mt-1 text-muted';
                             fetch('apply-promo-ajax.php', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: 'code=' + encodeURIComponent(code) + '&subtotal=' + encodeURIComponent(sub) })
-                            .then(function(r){ return r.json(); })
+                            .then(function(r2){ return r2.json(); })
                             .then(function(d){
+                                var rNow = currentSubtotal();
                                 if (d.success) {
                                     hotelPromo = { code: code, discount: parseFloat(d.discount) || 0 };
-                                    document.getElementById('promoDiscountRow').style.display = 'flex';
-                                    document.getElementById('promoDiscountDisplay').textContent = '- ' + fmtHotelIDR(hotelPromo.discount);
-                                    document.getElementById('totalDisplay').textContent = fmtHotelIDR(sub - hotelPromo.discount);
-                                    result.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>' + (d.message || '<?= t('Kode promo berlaku!') ?>') + ' <strong>Rp ' + Number(d.discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + '</strong>' + (d.max_discount ? ' <span class="text-muted">(<?= t('maks.') ?> Rp ' + Number(d.max_discount).toLocaleString(window.I18N ? window.I18N.locale : 'id-ID') + ')</span>' : '') + ' — <?= t('Total setelah diskon') ?> ' + fmtHotelIDR(sub - hotelPromo.discount);
+                                    paintTotals(rNow.total, hotelPromo.discount, rNow.nights, rNow.valid);
+                                    result.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i>' + (d.message || '<?= t('Kode promo berlaku!') ?>') + ' <strong>' + fmtHotelIDR(hotelPromo.discount) + '</strong>' + (d.max_discount ? ' <span class="text-muted">(<?= t('maks.') ?> ' + fmtHotelIDR(parseFloat(d.max_discount)) + ')</span>' : '') + ' — <?= t('Total setelah diskon') ?> ' + fmtHotelIDR(Math.max(0, rNow.total - hotelPromo.discount));
                                     result.className = 'klook-promo-result small mt-1 text-success';
                                 } else {
-                                    resetHotelPromo(true);
+                                    hotelPromo = { code: '', discount: 0 };
+                                    paintTotals(rNow.total, 0, rNow.nights, rNow.valid);
                                     result.innerHTML = '<i class="bi bi-x-circle-fill text-danger me-1"></i>' + (d.message || '<?= t('Kode promo tidak berlaku') ?>');
                                     result.className = 'klook-promo-result small mt-1 text-danger';
                                 }
                             })
                             .catch(function(){ result.textContent = '<?= t('Terjadi kesalahan. Coba lagi nanti.') ?>'; result.className = 'klook-promo-result small mt-1 text-danger'; });
                         }
-                        function updateTotal() {
+                        function paintTotals(subtotal, discount, nights, datesValid) {
+                            var nd = document.getElementById('nightsDisplay');
+                            var ns = document.getElementById('nightlySummary');
+                            var td = document.getElementById('totalDisplay');
+                            var prow = document.getElementById('promoDiscountRow');
+                            var pdisp = document.getElementById('promoDiscountDisplay');
+                            if (!datesValid) {
+                                var msg = '<?= t('Tanggal tidak valid') ?>';
+                                if (nd) nd.textContent = '0';
+                                if (ns) ns.textContent = msg;
+                                if (td) td.textContent = msg;
+                                return;
+                            }
+                            if (nd) nd.textContent = nights;
+                            if (ns) ns.textContent = fmtHotelIDR(subtotal) + (nights > 1 ? ' × ' + nights : '');
+                            if (discount > 0) {
+                                if (prow) prow.style.display = 'flex';
+                                if (pdisp) pdisp.textContent = '- ' + fmtHotelIDR(discount);
+                            } else {
+                                if (prow) prow.style.display = 'none';
+                                if (pdisp) pdisp.textContent = '—';
+                            }
+                            if (td) td.textContent = fmtHotelIDR(Math.max(0, subtotal - discount));
+                        }
+                        function currentSubtotal() {
                             var sel = document.getElementById('roomSelect');
                             var opt = sel ? sel.options[sel.selectedIndex] : null;
                             var roomRate = (opt && opt.value) ? parseFloat(opt.dataset.rate) : NaN;
-                            var r = calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value), roomRate);
-                            document.getElementById('nightsDisplay').textContent = r.nights;
-                            document.getElementById('nightlySummary').textContent = fmtHotelIDR(r.total / r.nights * parseInt(roomsSelect.value)) + (r.nights > 1 ? ' × ' + r.nights : '');
-                            if (hotelPromo.discount > 0) { resetHotelPromo(); }
-                            document.getElementById('totalDisplay').textContent = fmtHotelIDR(r.total);
+                            return calcNightTotal(checkinInput.value, checkoutInput.value, parseInt(roomsSelect.value, 10) || 1, roomRate);
+                        }
+                        function revalidatePromoQuiet() {
+                            if (!hotelPromo.code) return Promise.resolve();
+                            var code = hotelPromo.code;
+                            var r = currentSubtotal();
+                            if (!r.valid) { paintTotals(0, 0, 0, false); return Promise.resolve(); }
+                            var sub = r.total;
+                            return fetch('apply-promo-ajax.php', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: 'code=' + encodeURIComponent(code) + '&subtotal=' + encodeURIComponent(sub) })
+                                .then(function(r2){ return r2.json(); })
+                                .then(function(d){
+                                    if (d && d.success) {
+                                        hotelPromo.discount = parseFloat(d.discount) || 0;
+                                    } else {
+                                        hotelPromo = { code: '', discount: 0 };
+                                        var inp = document.getElementById('promoCodeHotel'); if (inp) inp.value = '';
+                                        var rr2 = document.getElementById('promoResultHotel'); if (rr2) { rr2.innerHTML = '<i class="bi bi-x-circle-fill text-danger me-1"></i>' + ((d && d.message) || '<?= t('Kode promo tidak berlaku') ?>'); rr2.className = 'klook-promo-result small mt-1 text-danger'; }
+                                    }
+                                    var r3 = currentSubtotal();
+                                    paintTotals(r3.total, hotelPromo.discount, r3.nights, r3.valid);
+                                })
+                                .catch(function(){
+                                    var r4 = currentSubtotal();
+                                    paintTotals(r4.total, hotelPromo.discount, r4.nights, r4.valid);
+                                });
+                        }
+                        function updateTotal() {
+                            var r = currentSubtotal();
+                            if (!r.valid) { paintTotals(0, 0, 0, false); syncRoomUI(); return; }
+                            if (hotelPromo.code) {
+                                paintTotals(r.total, hotelPromo.discount, r.nights, true);
+                                revalidatePromoQuiet();
+                            } else {
+                                paintTotals(r.total, 0, r.nights, true);
+                            }
                             syncRoomUI();
                         }
                         function syncRoomUI() {
@@ -840,7 +968,9 @@ require_once 'includes/header-shared.php';
                                 sel.addEventListener('change', updateTotal);
                                 document.getElementById('guestsSelect').addEventListener('change', syncRoomUI);
                             }
-                            // Date picker ditangani komponen date-picker (onChange updateTotal).
+                            updateTotal();
+                            var preCode = (document.getElementById('promoCodeHotel')||{}).value || '';
+                            if (preCode.trim() !== '') applyPromoHotel();
                         });
                         document.querySelectorAll('.room-select-btn').forEach(function(btn) {
                             btn.addEventListener('click', function() {

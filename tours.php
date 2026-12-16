@@ -101,11 +101,11 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                     <?php endforeach; ?>
                                 </select>
 
-                                <h6 class="fw-semibold mb-2"><?= t('Rentang Harga (IDR)') ?></h6>
+                                <h6 class="fw-semibold mb-2"><?= t('Rentang Harga') ?> (<span data-currency-code><?= e(getActiveCurrency()) ?></span>)</h6>
                                 <div class="mb-1 d-flex justify-content-between small fw-semibold">
-                                    <span id="priceMinLabel">Rp <?= number_format((float)($minPrice ?: $priceFloor), 0, ',', '.') ?></span>
+                                    <span id="priceMinLabel"><?= formatCurrency((float)($minPrice ?: $priceFloor), getActiveCurrency(), 'IDR') ?></span>
                                     <span class="text-muted fw-normal">–</span>
-                                    <span id="priceMaxLabel">Rp <?= number_format((float)($maxPrice ?: $priceCeil), 0, ',', '.') ?></span>
+                                    <span id="priceMaxLabel"><?= formatCurrency((float)($maxPrice ?: $priceCeil), getActiveCurrency(), 'IDR') ?></span>
                                 </div>
                                 <div class="t-dual-range">
                                     <div class="t-dual-track"><div class="t-dual-fill" id="priceFill"></div></div>
@@ -339,7 +339,9 @@ document.addEventListener('DOMContentLoaded', function() {
     var ABS_MAX = parseInt(minR.max, 10) || <?= (int)$priceCeil ?>;
     var GAP = parseInt(minR.step, 10) || 500000;
     var loc = (window.I18N && window.I18N.locale) || 'id-ID';
-    var fmt = function(n) { return 'Rp ' + Number(n).toLocaleString(loc); };
+    var fmt = function(n) { try { if (window.CurrencySwitcher && CurrencySwitcher.rates) return CurrencySwitcher.format(CurrencySwitcher.convert(n,'IDR',CurrencySwitcher.currentCurrency), CurrencySwitcher.currentCurrency); } catch(e) {} return 'Rp ' + Number(n).toLocaleString(loc); };
+    function refreshLabels(){ sync(); }
+    document.addEventListener('currency:changed', refreshLabels);
     function sync(from) {
         var lo = parseInt(minR.value, 10), hi = parseInt(maxR.value, 10);
         if (lo > hi - GAP) {

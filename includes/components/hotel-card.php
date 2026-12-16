@@ -12,7 +12,7 @@ function renderHotelCard($hotel, $maxDescription = 90) {
     $name = tContent($hotel, 'name');
     $desc = trim((string)tContent($hotel, 'description'));
     $link = 'hotel-detail.php?slug=' . e($hotel['slug']);
-    $img = 'https://placehold.co/640x480?text=' . urlencode($name);
+    $img = $hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=640&q=80';
     $flash = getFlashSalePrice((float)$hotel['price_per_night'], 'hotel', (int)$hotel['id']);
     $flashSale = $flash['flash'];
     $displayPrice = $flash['price'];

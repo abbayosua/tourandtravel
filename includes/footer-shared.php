@@ -104,7 +104,7 @@ $footMenus = getNavMenus();
 </footer>
 
 <!-- Wishlist toast -->
-<div id="wlToast" class="position-fixed top-0 start-50 translate-middle-x mt-3 d-none" style="z-index: 1090;" data-testid="wishlist-toast" role="status" aria-live="polite">
+<div id="wlToast" class="position-fixed bottom-0 start-50 translate-middle-x mb-3 d-none" style="z-index: 1090; pointer-events: none;" data-testid="wishlist-toast" role="status" aria-live="polite">
     <div id="wlToastInner" class="d-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow text-white bg-dark">
         <i id="wlToastIcon" class="bi bi-heart-fill text-danger"></i>
         <span id="wlToastMsg" class="small fw-semibold"></span>

@@ -409,8 +409,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     minR.addEventListener('input', function() { sync('min'); if (window.HOTEL_LIVE) applyHotelFilter(); });
     maxR.addEventListener('input', function() { sync('max'); if (window.HOTEL_LIVE) applyHotelFilter(); });
-    minR.addEventListener('change', onHotelFilterChange);
-    maxR.addEventListener('change', onHotelFilterChange);
+    minR.addEventListener('change', function(){ if (typeof onHotelFilterChange === 'function') onHotelFilterChange(); });
+    maxR.addEventListener('change', function(){ if (typeof onHotelFilterChange === 'function') onHotelFilterChange(); });
+    document.addEventListener('currency:changed', function(){ sync(); });
     sync();
 })();
 </script>
