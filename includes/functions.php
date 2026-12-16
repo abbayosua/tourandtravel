@@ -1403,9 +1403,13 @@ function getCityDestinations() {
  */
 function countToursByCategoryOrTitle($city) {
     try {
-        $st = db()->prepare("SELECT COUNT(*) FROM tours WHERE is_active=1 AND (category = ? OR title LIKE ? OR location_city = ?)");
-        $st->execute([$city, "%$city%", $city]);
-        return (int)$st->fetchColumn();
+        $st = db()->prepare("SELECT COUNT(*) FROM tours WHERE is_active=1 AND category = ?");
+        $st->execute([$city]);
+        $n = (int)$st->fetchColumn();
+        if ($n > 0) return $n;
+        $st2 = db()->prepare("SELECT COUNT(*) FROM tours WHERE is_active=1 AND (title LIKE ? OR location_city = ?)");
+        $st2->execute(["%$city%", $city]);
+        return (int)$st2->fetchColumn();
     } catch (Throwable $e) { return countToursByCity($city); }
 }
 function countToursByCity($city) {
