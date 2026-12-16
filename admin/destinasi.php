@@ -28,7 +28,7 @@ require_once 'includes/admin-header.php';
 <?php foreach ($hotelCities as $c): ?><div class="d-flex justify-content-between py-1 border-bottom"><span><?= e($c['city']) ?></span><span class="badge bg-primary"><?= (int)$c['n'] ?> hotel</span></div><?php endforeach; ?>
 <a class="btn btn-sm btn-primary mt-2" href="hotels.php"><?= t('Kelola Hotel') ?></a></div></div></div>
 <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><h6 class="fw-semibold"><?= t('Kota Tour') ?></h6>
-<?php foreach ($tourCities as $c): ?><div class="d-flex justify-content-between py-1 border-bottom"><span><?= e($c['city']) ?></span><span class="badge bg-success"><?= (int)$c['n'] ?> tour</span></div><?php endforeach; ?>
+<?php $shownTourCities = array_values(array_filter($tourCities, fn($c) => (int)$c['n'] > 0)); if (!$shownTourCities): ?><p class="small text-muted mb-0"><?= t('Belum ada kota dengan tour aktif.') ?></p><?php endif; ?><?php foreach ($shownTourCities as $c): ?><div class="d-flex justify-content-between py-1 border-bottom"><span><?= e($c['city']) ?></span><span class="badge bg-success"><?= (int)$c['n'] ?> tour</span></div><?php endforeach; ?>
 <a class="btn btn-sm btn-primary mt-2" href="tours.php"><?= t('Kelola Tour') ?></a></div></div></div>
 </div>
 <?php require_once __DIR__ . '/includes/admin-footer.php'; ?>

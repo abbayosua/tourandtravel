@@ -125,7 +125,7 @@ require_once 'includes/admin-header.php';
 <td><code><?=e($i['url'])?></code></td>
 <td><?= $i['show_in_tabs'] ? '✅' : '—' ?></td>
 <td><?= $i['show_in_menu'] ? '✅' : '—' ?></td>
-<td><form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $i['id'] ?>"><button type="submit" class="badge text-decoration-none bg-<?=$i['is_active']?'success':'secondary'?>><?=$i['is_active']?t('Aktif'):t('Nonaktif')?></button></form></td>
+<td><form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm border-0 text-white text-decoration-none bg-<?= $i['is_active'] ? 'success' : 'secondary' ?>"><?= $i['is_active'] ? t('Aktif') : t('Nonaktif') ?></button></form></td>
 <td><a href="nav-menus.php?edit=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
 <form method="POST" class="d-inline" onsubmit="return confirm('<?= t('Yakin ingin menghapus?') ?>')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach; ?></tbody></table></div></div>

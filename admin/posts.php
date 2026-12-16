@@ -43,7 +43,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                     <td class="small fw-semibold"><?= e($r['title']) ?></td>
                     <td><span class="badge bg-light text-dark border"><?= e($r['category'] ?? '-') ?></span></td>
                     <td><span class="badge <?= $r['status'] === 'published' ? 'bg-success' : 'bg-secondary' ?>"><?= e(bookingStatusLabel($r['status'])) ?></span></td>
-                    <td><small class="text-muted"><?= $r['published_at'] ? date('d/m/y', strtotime($r['published_at'])) : '-' ?></small></td>
+                    <td><small class="text-muted"><?= $r['published_at'] ? date('d/m/y', strtotime($r['published_at'])) : (!empty($r['created_at']) ? date('d/m/y', strtotime($r['created_at'])) : '-') ?></small></td>
                     <td class="text-end">
                         <a href="post-edit.php?id=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
                         <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $r['id'] ?>"><button type="submit" class="btn btn-sm btn-outline-secondary" title="<?= t('Toggle Draft/Publish') ?>"><?= t('Draft/Publish') ?></button></form>

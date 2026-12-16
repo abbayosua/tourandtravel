@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                    trim($_POST['title_en'] ?? ''), trim($_POST['excerpt_en'] ?? ''), trim($_POST['body_en'] ?? ''),
                    trim($_POST['title_zh'] ?? ''), trim($_POST['excerpt_zh'] ?? ''), trim($_POST['body_zh'] ?? '')];
         if ($isAdd) {
-            $pub = ($_POST['status'] ?? '') === 'published' ? date('Y-m-d H:i:s') : null;
+            $pub = ($_POST['status'] ?? '') === 'published' ? (!empty($_POST['published_at']) ? date('Y-m-d H:i:s', strtotime(str_replace('T',' ',$_POST['published_at']))) : date('Y-m-d H:i:s')) : (!empty($_POST['published_at']) ? date('Y-m-d H:i:s', strtotime(str_replace('T',' ',$_POST['published_at']))) : null);
             db()->prepare("INSERT INTO posts (title, slug, excerpt, body, cover_image, category, status, published_at, title_en, excerpt_en, body_en, title_zh, excerpt_zh, body_zh) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
                 ->execute([$title, $slug, $fields[1], $fields[2], $fields[3], $fields[4], $fields[5], $pub, $fields[6], $fields[7], $fields[8], $fields[9], $fields[10], $fields[11]]);
         } else {
@@ -77,6 +77,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                         <option value="draft" <?= $item['status'] === 'draft' ? 'selected' : '' ?>><?= t('Draft') ?></option>
                         <option value="published" <?= $item['status'] === 'published' ? 'selected' : '' ?>><?= t('Publish') ?></option>
                     </select>
+                    <div class="mb-3"><label class="form-label small"><?= t('Tanggal Publikasi') ?></label><input type="datetime-local" name="published_at" class="form-control form-control-sm" value="<?= e($item['published_at'] ? date('Y-m-d\TH:i', strtotime($item['published_at'])) : '') ?>"></div>
                 </div>
                 <button type="submit" class="btn btn-primary w-100"><?= t('Simpan') ?></button>
                 <a href="posts.php" class="btn btn-outline-secondary w-100 mt-2"><?= t('Batal') ?></a>

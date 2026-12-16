@@ -751,3 +751,8 @@ body:has(.voyage-hero) .voyage-glass-sec{background:#fff!important}
 [data-testid="booking-tabs"] .nav-link{border-radius:999px;padding:.35rem .8rem;font-size:.85rem}
 .admin-table .table-action{position:sticky;right:0;background:#fff;z-index:2;min-width:170px}
 .admin-table td,.admin-table th{vertical-align:middle}
+
+/* Admin bookings pills: tinggi wajar, teks sejajar tengah */
+[data-testid="booking-tabs"]{gap:.4rem}
+[data-testid="booking-tabs"] .nav-link{border-radius:999px!important;padding:.35rem .9rem!important;font-size:.85rem;line-height:1.2!important;display:inline-flex;align-items:center;min-height:32px}
+[data-testid="booking-tabs"] .nav-link .badge{margin-left:.35rem}
