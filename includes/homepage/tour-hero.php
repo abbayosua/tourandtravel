@@ -112,7 +112,7 @@ require_once __DIR__ . '/../components/date-picker.php';
                     $vRev = function_exists('getReviewCount') ? getReviewCount((int)$vc['id']) : (int)($vc['total_reviews'] ?? 0);
                     $vDays = (int)($vc['duration_days'] ?? 0);
                     if ($vDays <= 0) { try { $vDays = (int)db()->query("SELECT COUNT(*) FROM itineraries WHERE tour_id=".(int)$vc['id'])->fetchColumn(); } catch (Throwable $e) {} }
-                    $vDur = $vDays > 0 ? $vDays . 'D' . (!empty($vc['duration_nights']) ? (int)$vc['duration_nights'] . 'N' : ($vDays > 1 ? ($vDays - 1) . 'N' : '')) : t('Tour');
+                    $vDur = $vDays > 0 ? $vDays . 'H' . (!empty($vc['duration_nights']) ? (int)$vc['duration_nights'] . 'M' : ($vDays > 1 ? ($vDays - 1) . 'M' : '')) : t('Tour');
                     try { $vDisc = function_exists('getDiskonPersen') ? (int)getDiskonPersen($vc) : 0; } catch (Throwable $e) { $vDisc = 0; }
                     $vHi = [];
                     if (!empty(tContent($vc, 'highlights'))) {

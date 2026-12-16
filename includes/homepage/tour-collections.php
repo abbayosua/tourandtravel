@@ -11,7 +11,7 @@
         </div>
         <div class="row g-3">
             <?php foreach (array_slice($collTours, 0, 4) as $tour): ?>
-                <?php renderTourCard($tour, $wishlistIds); ?>
+                <?php renderTourCard($tour, $wishlistIds, ['force_best_badge' => (stripos((string)($coll['name'] ?? ''), 'best') !== false)]); ?>
             <?php endforeach; ?>
         </div>
     </div>

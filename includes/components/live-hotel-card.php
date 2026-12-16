@@ -35,14 +35,15 @@ function renderLiveHotelCard(array $h, string $city = '', string $checkin = '', 
         <?php endif; ?>
         <div class="row g-0">
             <div class="col-md-3 col-4" style="min-height: 160px;">
-                <img src="<?= e($img) ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e($name) ?>" loading="lazy"
-                     onerror="this.src='https://placehold.co/640x480?text=<?= urlencode($name) ?>'">
+                <a href="hotel-detail.php?<?= e($detailParams) ?>" class="d-block h-100" aria-label="<?= e($name) ?>">
+                <img src="<?= e($img) ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e($name) ?>" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80'">
+                </a>
             </div>
             <div class="col-md-9 col-8">
                 <div class="card-body p-3 d-flex flex-column h-100">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <h6 class="fw-semibold mb-1"><?= e($name) ?></h6>
+                            <h6 class="fw-semibold mb-1"><a class="text-decoration-none text-dark stretched-link" href="hotel-detail.php?<?= e($detailParams) ?>"><?= e($name) ?></a></h6>
                             <?php if ($star > 0): ?><div class="small text-warning mb-1"><?= str_repeat('★', $star) ?></div><?php endif; ?>
                             <?php if (!empty($h['address'])): ?>
                                 <small class="text-muted d-block"><i class="bi bi-geo-alt me-1"></i><?= e(mb_substr((string)$h['address'], 0, 80)) ?></small>

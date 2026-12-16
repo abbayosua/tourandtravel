@@ -264,13 +264,13 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                     </button>
                     <div class="row g-0">
                         <div class="col-md-3 col-4" style="min-height: 160px;">
-                            <img src="<?= e($h['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=640&q=80') ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e($h['name']) ?>" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=640&q=80'">
+                            <a href="hotel-detail.php?<?= $linkParams ?>" class="d-block h-100" aria-label="<?= e(tContent($h, 'name')) ?>"><img src="<?= e(!empty($h['cover_image']) ? $h['cover_image'] : getDestinasiImage((string)$h['city'])) ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e($h['name']) ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= getDestinasiImage((string)$h['city']) ?>'"></a>
                         </div>
                         <div class="col-md-9 col-8">
                             <div class="card-body p-3 d-flex flex-column h-100">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <h6 class="fw-semibold mb-1"><?= e(tContent($h, 'name')) ?></h6>
+                                        <h6 class="fw-semibold mb-1"><a class="text-decoration-none text-dark stretched-link" href="hotel-detail.php?<?= $linkParams ?>"><?= e(tContent($h, 'name')) ?></a></h6>
                                         <div class="small text-warning mb-1"><?= str_repeat('★', $h['star_rating']) ?></div>
                                         <small class="text-muted"><i class="bi bi-geo-alt me-1"></i><?= e($h['city']) ?></small>
                                     </div>
