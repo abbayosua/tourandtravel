@@ -203,7 +203,7 @@ function analyticsRevenueTrend(string $from, string $to): array {
     $parts = [];
     $params = [];
     foreach (analyticsBookingTables() as $table) {
-        $parts[] = "SELECT DATE(created_at) d, total_price, status COLLATE utf8mb4_unicode_ci AS status FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY";
+        $parts[] = "SELECT DATE(created_at) d, total_price, CAST(status AS CHAR) COLLATE utf8mb4_unicode_ci AS status FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY";
         $params[] = $from;
         $params[] = $to;
     }
