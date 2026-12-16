@@ -18,7 +18,8 @@ $categories = getCategories();
 // Ambil promo tours
 $promoTours = db()->query("SELECT * FROM tours WHERE category = 'Promo' AND is_active = 1")->fetchAll();
 if (!count($promoTours)) {
-    $promoTours = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY price ASC LIMIT 3")->fetchAll();
+    $promoTours = db()->query("SELECT DISTINCT t.* FROM tours t JOIN flash_sales fs ON fs.item_type='tour' AND fs.item_id=t.id AND fs.is_active=1 AND fs.starts_at<=NOW() AND fs.ends_at>NOW() WHERE t.is_active=1 AND t.price>0 ORDER BY t.price ASC LIMIT 3")->fetchAll();
+    if (!count($promoTours)) $promoTours = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY price ASC LIMIT 3")->fetchAll();
 }
 
 $wishlistIds = [];
