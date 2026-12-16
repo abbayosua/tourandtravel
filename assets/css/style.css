@@ -747,3 +747,7 @@ body:has(.voyage-hero) .voyage-glass-sec{background:#fff!important}
 .status-menu summary.btn{border-radius:.5rem!important;padding:.25rem .6rem!important;font-size:.8rem}
 .status-menu-panel{min-width:200px;max-width:240px}
 .status-menu-panel .dropdown-item{padding:.35rem .8rem;font-size:.85rem}
+
+[data-testid="booking-tabs"] .nav-link{border-radius:999px;padding:.35rem .8rem;font-size:.85rem}
+.admin-table .table-action{position:sticky;right:0;background:#fff;z-index:2;min-width:170px}
+.admin-table td,.admin-table th{vertical-align:middle}

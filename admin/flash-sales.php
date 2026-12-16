@@ -71,7 +71,7 @@ require_once 'includes/admin-header.php';
                     $live = $fs['is_active'] && strtotime($fs['starts_at']) <= time() && strtotime($fs['ends_at']) > time() && ($fs['stock_limit'] === null || (int)$fs['sold_count'] < (int)$fs['stock_limit']);
                 ?>
                     <tr>
-                        <td><span class="badge bg-secondary"><?= e($fs['item_type']) ?></span> #<?= (int)$fs['item_id'] ?></td>
+                        <td><span class="badge bg-secondary"><?= e($fs['item_type']) ?></span> #<?= (int)$fs['item_id'] ?><?php $nmFs = ''; try { $stFs=db()->prepare("SELECT title FROM tours WHERE id=?"); $stFs->execute([(int)$fs['item_id']]); $nmFs=(string)$stFs->fetchColumn(); } catch(Throwable $e){} if ($nmFs!==''): ?> <?= e(mb_strimwidth($nmFs,0,40,'…')) ?><?php endif; ?></td>
                         <td><strong class="text-danger">-<?= (int)$fs['discount_percent'] ?>%</strong></td>
                         <td><small><?= e(date('d M Y H:i', strtotime($fs['starts_at']))) ?></small></td>
                         <td><small><?= e(date('d M Y H:i', strtotime($fs['ends_at']))) ?></small></td>
@@ -94,7 +94,7 @@ require_once 'includes/admin-header.php';
             <?php if (!empty($expiredRows)): ?>
             <details class="mt-2"><summary class="small text-muted"><?= t('Flash sale kedaluwarsa') ?> (<?= count($expiredRows) ?>)</summary>
             <table class="table table-sm mb-0 mt-1"><tbody>
-            <?php foreach ($expiredRows as $fs): ?><tr class="text-muted"><td><span class="badge bg-secondary"><?= e($fs['item_type']) ?></span> #<?= (int)$fs['item_id'] ?></td><td>-<?= (int)$fs['discount_percent'] ?>%</td><td><small><?= e(date('d M Y H:i', strtotime($fs['ends_at']))) ?></small></td><td><span class="badge bg-warning text-dark"><?= t('Kedaluwarsa') ?></span></td></tr><?php endforeach; ?>
+            <?php foreach ($expiredRows as $fs): ?><tr class="text-muted"><td><span class="badge bg-secondary"><?= e($fs['item_type']) ?></span> #<?= (int)$fs['item_id'] ?><?php $nmFs = ''; try { $stFs=db()->prepare("SELECT title FROM tours WHERE id=?"); $stFs->execute([(int)$fs['item_id']]); $nmFs=(string)$stFs->fetchColumn(); } catch(Throwable $e){} if ($nmFs!==''): ?> <?= e(mb_strimwidth($nmFs,0,40,'…')) ?><?php endif; ?></td><td>-<?= (int)$fs['discount_percent'] ?>%</td><td><small><?= e(date('d M Y H:i', strtotime($fs['ends_at']))) ?></small></td><td><span class="badge bg-warning text-dark"><?= t('Kedaluwarsa') ?></span></td></tr><?php endforeach; ?>
             </tbody></table></details>
             <?php endif; ?>
         </div></div>

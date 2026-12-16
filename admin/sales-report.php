@@ -114,7 +114,7 @@ require_once 'includes/admin-header.php';
     $summary = [
         [t('Total Transaksi'), number_format($totalTx), 'bi-receipt', 'primary'],
         [t('Total Pendapatan (Confirmed+Paid)'), formatRupiah($totalRevenue), 'bi-cash-stack', 'success'],
-        [t('Rata-rata per Transaksi'), formatRupiah($avgTx), 'bi-calculator', 'info'],
+        [t('Rata-rata per Transaksi Confirmed+Paid'), formatRupiah($avgTx), 'bi-calculator', 'info'],
         [t('Vertikal Teratas'), $topVertical ? $verticalLabels[$topVertical] : '-', 'bi-trophy', 'warning'],
     ];
     foreach ($summary as [$label, $val, $icon, $color]): ?>
