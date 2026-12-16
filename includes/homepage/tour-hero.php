@@ -100,7 +100,7 @@ require_once __DIR__ . '/../components/date-picker.php';
         <div class="voyage-list">
             <?php if (!empty($voyageCards)): ?>
             <div class="voyage-list-head">
-                <div class="voyage-list-title"><h2><?= t('Top experiences') ?></h2><span class="voyage-count"><?= count($voyageCards) ?> <?= t('tour') ?></span></div>
+                <div class="voyage-list-title"><h2><?= t('Pengalaman Terbaik') ?></h2><span class="voyage-count"><?= count($voyageCards) ?> <?= t('paket tour') ?></span></div>
                 <div class="voyage-sort"><span><?= t('Urut:') ?></span><a href="tours.php" class="on"><?= t('Rekomendasi') ?></a><a href="tours.php?sort=termurah"><?= t('Harga') ?></a><a href="tours.php?sort=rating"><?= t('Rating') ?></a></div>
             </div>
             <div class="voyage-tgrid">

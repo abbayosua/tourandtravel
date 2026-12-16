@@ -1119,7 +1119,7 @@ function getCategories() {
  */
 function getTourImage($tour, $size = 'medium') {
     // 1. Uploaded image
-    if ($tour['cover_image']) {
+    if (!empty($tour['cover_image']) && is_file(__DIR__ . '/../uploads/' . $tour['cover_image'])) {
         return BASE_URL . '/uploads/' . $tour['cover_image'];
     }
 
@@ -1147,14 +1147,20 @@ function getTourImage($tour, $size = 'medium') {
  * Ambil URL fallback gambar (picsum) jika loremflickr gagal load
  */
 function getTourImageFallback($tour, $size = 'medium') {
-    $dimensions = [
-        'small'  => '320x240',
-        'medium' => '640x480',
-        'large'  => '1200x800',
+    // Fallback foto nyata (bukan placeholder teks): kota dari getDestinasiImage bila judul memuat kota,
+    // selain itu pool Unsplash terverifikasi bergilir deterministik per tour.
+    $title = (string)($tour['title'] ?? '');
+    foreach (['Beijing','Shanghai','Chengdu',"Xi'an",'Zhangjiajie','Chongqing','Yunnan','Tokyo','Bali'] as $city) {
+        if (stripos($title, $city) !== false) return getDestinasiImage($city);
+    }
+    $pool = [
+        'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80',
     ];
-    $dim = $dimensions[$size] ?? '640x480';
-    $label = urlencode(substr($tour['title'], 0, 20));
-    return "https://placehold.co/{$dim}?text={$label}";
+    $idx = abs(crc32((string)($tour['id'] ?? $title))) % count($pool);
+    return $pool[$idx];
 }
 
 
