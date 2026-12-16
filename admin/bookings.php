@@ -362,7 +362,7 @@ require_once 'includes/admin-header.php';
 <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0 admin-table">
+            <table class="table table-hover mb-0 admin-table booking-table">
                 <thead class="table-light">
                     <tr>
                         <th>#</th>

@@ -825,3 +825,14 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 
 /* R16: STATUS utuh (110px), AKSI tetap 150px di kanan */
 .admin-table th.col-status,.admin-table td.col-status{min-width:110px!important;max-width:110px!important}
+
+/* R17 fit bookings/tours: lebar eksplisit, tanpa overlap */
+@media(min-width:1100px){
+.admin-table.booking-table th:nth-child(6){width:118px}
+.admin-table.booking-table th:nth-child(7){width:56px}
+.admin-table.booking-table th:nth-child(8){width:118px}
+.admin-table.booking-table th:nth-child(10){width:128px}
+.admin-table.booking-table td{overflow:hidden;text-overflow:ellipsis}
+.admin-table.tour-table th:nth-child(7){width:96px}
+.admin-table.tour-table td:nth-child(7){white-space:nowrap}
+}

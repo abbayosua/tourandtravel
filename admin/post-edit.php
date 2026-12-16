@@ -71,7 +71,7 @@ require_once __DIR__ . '/includes/admin-header.php';
             <div class="card border-0 shadow-sm mb-3"><div class="card-body p-4">
                 <div class="mb-3"><label class="form-label"><?= t('Cover') ?></label>
                     <input type="file" name="cover" class="form-control" <?= $isAdd ? '' : '' ?>>
-                    <?php if (!empty($item['cover_image'])): ?><img src="<?= e($item['cover_image']) ?>" class="mt-2 rounded w-100" alt=""><?php endif; ?>
+                    <?php if (!empty($item['cover_image'])): ?><img id="coverPreview" src="<?= e(str_starts_with((string)$item['cover_image'], 'http') ? $item['cover_image'] : '../' . ltrim((string)$item['cover_image'], '/')) ?>" class="mt-2 rounded w-100" alt="" style="max-height:200px;object-fit:cover" onerror="this.style.display='none'"><div class="form-text"><?= e((string)$item['cover_image']) ?></div><?php endif; ?>
                 </div>
                 <div class="mb-3"><label class="form-label"><?= t('Kategori') ?></label><input name="category" class="form-control" value="<?= e($item['category']) ?>"></div>
                 <div class="mb-3"><label class="form-label"><?= t('Status') ?></label>
