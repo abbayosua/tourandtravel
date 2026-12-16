@@ -23,6 +23,12 @@ if (!function_exists('voyageProofLine')) {
     }
 }
 
+function countLabel($n, $oneId, $manyId, $oneEn, $manyEn) {
+    $lang = getCurrentLang();
+    if ($lang === 'en') return ((int)$n === 1 ? $oneEn : $manyEn);
+    if ($lang === 'zh') return $oneId;
+    return ((int)$n === 1 ? $oneId : $manyId);
+}
 function formatRupiah($angka) {
     $sep = in_array(getCurrentLang(), ['en', 'zh'], true) ? [',', '.'] : ['.', ','];
     return 'Rp ' . number_format((float)$angka, 0, $sep[1], $sep[0]);
