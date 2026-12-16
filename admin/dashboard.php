@@ -136,7 +136,7 @@ require_once 'includes/admin-header.php';
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body p-4">
-                <h6 class="fw-semibold mb-3"><?= t('Tren Pendapatan') ?> — <?= tglIndonesia($chartFrom) ?> s/d <?= tglIndonesia($chartTo) ?></h6>
+                <h6 class="fw-semibold mb-3"><?= t('Tren Pendapatan (Confirmed+Paid)') ?> — <?= tglIndonesia($chartFrom) ?> s/d <?= tglIndonesia($chartTo) ?></h6>
                 <div style="height:280px;"><canvas id="revenueTrendChart" data-testid="chart-revenue-trend"></canvas></div>
             </div>
         </div>

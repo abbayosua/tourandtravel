@@ -62,7 +62,7 @@ function analyticsRevenuePerVertical(string $from, string $to, ?string $type = n
     if ($type !== null && $type !== '' && isset($map[$type])) $map = [$type => $map[$type]];
     foreach ($map as $type => $table) {
         try {
-            $st = db()->prepare("SELECT SUM(status IN ('confirmed','paid')) n, COALESCE(SUM(CASE WHEN status IN ('confirmed','paid') THEN total_price ELSE 0 END),0) total FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY AND status != 'cancelled'");
+            $st = db()->prepare("SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN status IN ('confirmed','paid') THEN total_price ELSE 0 END),0) total FROM `$table` WHERE created_at BETWEEN ? AND ? + INTERVAL 1 DAY AND status != 'cancelled'");
             $st->execute([$from, $to]);
             $r = $st->fetch();
             if ((int)$r['n'] > 0) $out[] = ['type' => $type, 'n' => (int)$r['n'], 'total' => (float)$r['total']];
@@ -207,7 +207,7 @@ function analyticsRevenueTrend(string $from, string $to): array {
         $params[] = $from;
         $params[] = $to;
     }
-    $sql = "SELECT d, SUM(CASE WHEN status IN ('confirmed','paid') THEN total_price ELSE 0 END) revenue, SUM(CASE WHEN status IN ('confirmed','paid') THEN 1 ELSE 0 END) n
+    $sql = "SELECT d, SUM(CASE WHEN status IN ('confirmed','paid') THEN total_price ELSE 0 END) revenue, COUNT(*) n
             FROM (" . implode(" UNION ALL ", $parts) . ") u GROUP BY d ORDER BY d";
     try {
         $st = db()->prepare($sql);
