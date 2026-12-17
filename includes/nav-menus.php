@@ -15,6 +15,7 @@ function navMenuDefaults() {
         ['label' => 'KAI', 'url' => 'trains.php', 'icon' => 'bi-train-front', 'match_key' => 'train', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'Atraksi', 'url' => 'attractions.php', 'icon' => 'bi-signpost-2', 'match_key' => 'attraction', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'Transfer', 'url' => 'transfers.php', 'icon' => 'bi-arrow-left-right', 'match_key' => 'transfer', 'show_in_tabs' => 0, 'show_in_menu' => 1],
+        ['label' => 'Blog', 'url' => 'blog.php', 'icon' => 'bi-journal-text', 'match_key' => 'blog', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'eSIM', 'url' => 'esim.php', 'icon' => 'bi-sim', 'match_key' => 'esim', 'show_in_tabs' => 0, 'show_in_menu' => 1],
     ];
 }

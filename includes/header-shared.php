@@ -21,6 +21,7 @@ $voyageNoSpacer = !empty($voyageNoSpacer) || in_array($voyagePage, $voyageHeroPa
     <?php $favIcon = function_exists('siteFaviconUrl') ? siteFaviconUrl() : ''; if ($favIcon !== ''): ?><link rel="icon" href="<?= e($favIcon) ?>" data-testid="brand-favicon"><?php endif; ?>
     <meta name="theme-color" content="<?= e(function_exists('siteThemeColor') ? siteThemeColor() : '#0d6efd') ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<?php /* demo noindex */ if (str_starts_with((string)($_SERVER['HTTP_HOST'] ?? ''), 'demo.')): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
     <meta name="base-url" content="<?= BASE_URL ?>">
     <title><?= e($pageTitle ?? siteName()) ?> - <?= siteName() ?></title>
     <?php require_once __DIR__ . '/seo.php'; seoHead($metaDesc ?? null, $ogImage ?? null, $jsonLd ?? null); ?>

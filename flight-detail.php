@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['book_duffel'])) {
                 $given = $parts[0]; $family = $parts[1] ?? $given;
                 $passengersData = [];
                 foreach($offerPassengers as $op) {
-                    $passengersData[] = ['id'=>$op['id'],'title'=>'mr','given_name'=>$given,'family_name'=>$family,'born_on'=>'1990-01-01','email'=>$email ?: 'guest@example.com','phone_number'=>preg_match('/^\+/', $phone)?$phone:'+62'.ltrim(preg_replace('/[^0-9]/','',$phone),'0'),'gender'=>'m'];
+                    $passengersData[] = ['id'=>$op['id'],'title'=>'mr','given_name'=>$given,'family_name'=>$family,'born_on'=>'','email'=>$email,'phone_number'=>preg_match('/^\+/', $phone)?$phone:('+62'.ltrim(preg_replace('/[^0-9]/','',$phone),'0') ?: ''),'gender'=>'m'];
                 }
                 if ($passengersCount !== count($passengersData)) {
                     if ($passengersCount!==1) $bookingError=t('Untuk multi-penumpang, silakan cari dengan jumlah penumpang yang sesuai.');
@@ -262,6 +262,15 @@ require_once 'includes/header-shared.php';
                         <div class="d-flex justify-content-center gap-4 text-muted small mb-3">
                             <span><?php if(count($slice['segments'])>1) echo (count($slice['segments'])-1).' '.t('transit'); else echo t('Langsung'); ?></span>
                             <span><?= e($offer['total_currency'].' '.number_format((float)$offer['total_amount'],2)) ?> <?= t('total') ?></span>
+                        </div>
+                        <?php $fbBase=(float)($offer['base_amount'] ?? 0); $fbTax=(float)($offer['tax_amount'] ?? 0); if ($fbBase>0 || $fbTax>0): ?>
+                        <div class="text-start small text-muted border-top pt-2" data-testid="flight-price-breakdown">
+                            <div class="d-flex justify-content-between"><span><?= t('Harga dasar') ?></span><span><?= e($offer['total_currency'].' '.number_format($fbBase,2)) ?></span></div>
+                            <div class="d-flex justify-content-between"><span><?= t('Pajak & biaya') ?></span><span><?= e($offer['total_currency'].' '.number_format($fbTax,2)) ?></span></div>
+                            <div class="d-flex justify-content-between fw-bold text-dark"><span><?= t('Total') ?></span><span><?= e($offer['total_currency'].' '.number_format((float)$offer['total_amount'],2)) ?></span></div>
+                        </div>
+                        <?php endif; ?>
+                        <div class="d-none">
                         </div>
                         <?php if (count($allSlices) > 1): ?>
                         <!-- Rincian semua leg -->

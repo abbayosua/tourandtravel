@@ -57,8 +57,8 @@ require_once 'includes/header-shared.php';
                     <h5 class="fw-bold mb-3"><i class="bi bi-telephone text-primary me-2"></i><?= t('Hubungi Kami') ?></h5>
                     <ul class="list-unstyled small text-muted mb-0">
                         <li class="mb-2"><i class="bi bi-geo-alt-fill me-2"></i><?= e(siteContact('address')) ?></li>
-                        <li class="mb-2"><i class="bi bi-telephone-fill me-2"></i><?= e(siteContact('phone')) ?></li>
-                        <li class="mb-2"><i class="bi bi-whatsapp me-2"></i><?= e(siteContact('wa')) ?></li>
+                        <li class="mb-2"><i class="bi bi-telephone-fill me-2"></i><span class="text-muted small"><?= t('Telepon') ?>:</span> <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', siteContact('phone'))) ?>" class="text-decoration-none"><?= e(siteContact('phone')) ?></a></li>
+                        <li class="mb-2"><i class="bi bi-whatsapp me-2"></i><span class="text-muted small">WhatsApp:</span> <a href="https://wa.me/<?= e(preg_replace('/[^0-9]/', '', siteContact('wa'))) ?>" target="_blank" rel="noopener" class="text-decoration-none"><?= e(siteContact('wa')) ?></a></li>
                         <li class="mb-2"><i class="bi bi-envelope-fill me-2"></i><?= e(siteContact('email')) ?></li>
                         <li class="mb-0"><i class="bi bi-clock me-2"></i><?= e(siteContact('hours_weekday')) ?> &middot; <?= e(siteContact('hours_sunday')) ?></li>
                     </ul>

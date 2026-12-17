@@ -179,7 +179,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
         <div class="text-center py-5">
             <i class="bi bi-ship fs-1 text-muted"></i>
             <p class="mt-2 text-muted"><?= $search ? t('Tidak ada jadwal kapal untuk rute/tanggal ini.') : t('Masukkan pelabuhan asal dan tujuan untuk mencari jadwal kapal.') ?></p>
-            <p class="small text-muted"><?= t('Coba: Batam → Jakarta, atau ubah tanggal.') ?></p>
+            <p class="small text-muted"><?= e($from ?: '-') ?> → <?= e($to ?: '-') ?> · <?= formatDate($date) ?> — <?= t('Coba ubah tanggal atau rute lain.') ?></p>
             <a href="pelni.php" class="btn btn-primary rounded-pill px-4"><?= t('Reset') ?></a>
         </div>
         <?php endif; ?>

@@ -14,7 +14,7 @@ $footMenus = getNavMenus();
         <div class="row justify-content-center mb-5">
             <div class="col-lg-7 text-center" data-testid="newsletter-block">
                 <h5 class="fw-bold mb-2"><?= t('Dapatkan Penawaran Terbaik') ?></h5>
-                <p class="text-secondary small mb-3"><?= t('Berlangganan newsletter kami untuk promo eksklusif & tips perjalanan.') ?></p>
+                <p class="footer-muted small mb-3"><?= t('Berlangganan newsletter kami untuk promo eksklusif & tips perjalanan.') ?></p>
                 <form class="d-flex gap-2 klook-newsletter-form" id="newsletterForm" style="max-width: 460px; margin: 0 auto;">
                     <div class="input-group" style="border-radius: var(--radius-full); overflow: hidden;">
                         <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-envelope"></i></span>
@@ -44,7 +44,7 @@ $footMenus = getNavMenus();
                 <h6 class="fw-bold mb-3"><?= t('Layanan') ?></h6>
                 <ul class="list-unstyled small">
                     <?php foreach ($footMenus as $fm): ?>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/<?= e($fm['url']) ?>" class="text-secondary text-decoration-none hover-light"><?= $fm['url'] === 'trains.php' ? 'KAI' : t($fm['label']) ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/<?= e($fm['url']) ?>" class="footer-link text-decoration-none hover-light"><?= $fm['url'] === 'trains.php' ? 'KAI' : t($fm['label']) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </div>
@@ -52,20 +52,20 @@ $footMenus = getNavMenus();
             <div class="col-md-3">
                 <h6 class="fw-bold mb-3"><?= t('Bantuan') ?></h6>
                 <ul class="list-unstyled small">
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/track.php" class="text-secondary text-decoration-none hover-light"><?= t('Lacak Booking') ?></a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/destinasi.php" class="text-secondary text-decoration-none hover-light"><?= t('Destinasi') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/track.php" class="footer-link text-decoration-none hover-light"><?= t('Lacak Booking') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/destinasi.php" class="footer-link text-decoration-none hover-light"><?= t('Destinasi') ?></a></li>
                     <?php if (isLoggedIn()): ?>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/profile.php" class="text-secondary text-decoration-none hover-light"><?= t('Profil') ?></a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/my-bookings.php" class="text-secondary text-decoration-none hover-light"><?= t('Booking Saya') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/profile.php" class="footer-link text-decoration-none hover-light"><?= t('Profil') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/my-bookings.php" class="footer-link text-decoration-none hover-light"><?= t('Booking Saya') ?></a></li>
                     <?php else: ?>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/login.php" class="text-secondary text-decoration-none hover-light"><?= t('Login') ?></a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/register.php" class="text-secondary text-decoration-none hover-light"><?= t('Daftar') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/login.php" class="footer-link text-decoration-none hover-light"><?= t('Login') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/register.php" class="footer-link text-decoration-none hover-light"><?= t('Daftar') ?></a></li>
                     <?php endif; ?>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/wishlist.php" class="text-secondary text-decoration-none hover-light"><?= t('Favorit Saya') ?></a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/about.php" class="text-secondary text-decoration-none hover-light"><?= t('Tentang Kami') ?></a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/terms.php" class="text-secondary text-decoration-none hover-light"><?= t('Ketentuan Layanan') ?></a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/privacy.php" class="text-secondary text-decoration-none hover-light"><?= t('Kebijakan Privasi') ?></a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/refund-policy.php" class="text-secondary text-decoration-none hover-light"><?= t('Kebijakan Refund') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/wishlist.php" class="footer-link text-decoration-none hover-light"><?= t('Favorit Saya') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/about.php" class="footer-link text-decoration-none hover-light"><?= t('Tentang Kami') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/terms.php" class="footer-link text-decoration-none hover-light"><?= t('Ketentuan Layanan') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/privacy.php" class="footer-link text-decoration-none hover-light"><?= t('Kebijakan Privasi') ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/refund-policy.php" class="footer-link text-decoration-none hover-light"><?= t('Kebijakan Refund') ?></a></li>
                 </ul>
             </div>
 
@@ -88,9 +88,10 @@ $footMenus = getNavMenus();
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex flex-wrap align-items-center gap-3 text-secondary small">
                 <span><?= t('Metode Pembayaran') ?>:</span>
-                <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold"><?= t('Visa') ?></span>
-                <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold"><?= t('Mastercard') ?></span>
-                <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold"><?= t('PayPal') ?></span>
+                <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold"><?= t('Transfer Bank') ?></span>
+                <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold"><?= t('Virtual Account') ?></span>
+                <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold">QRIS</span>
+                <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold"><?= t('Bayar di Tempat') ?></span>
                 <span class="badge bg-white bg-opacity-10 text-light px-3 py-2 rounded-pill fw-semibold"><?= t('Bank Transfer') ?></span>
             </div>
             <div class="text-secondary small">
@@ -99,7 +100,7 @@ $footMenus = getNavMenus();
         </div>
 
         <hr class="border-secondary my-3">
-        <p class="text-center text-secondary mb-0 small">&copy; <?= date('Y') ?> <?= siteName() ?>. <?= t('Hak cipta dilindungi.') ?></p>
+        <p class="text-center footer-muted mb-0 small">&copy; <?= date('Y') ?> <?= siteName() ?>. <?= t('Hak cipta dilindungi.') ?></p>
     </div>
 </footer>
 
@@ -262,6 +263,14 @@ function toggleWishlist(btn, tourId, itemType, ev) {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css">
 <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script>
 
+<script>
+document.addEventListener('click', function (e) {
+    var b = e.target.closest('.toggle-pw'); if (!b) return;
+    var inp = document.getElementById(b.dataset.target); if (!inp) return;
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    var ic = b.querySelector('i'); if (ic) ic.className = inp.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+});
+</script>
 </body>
 </html><script>
 (function () {

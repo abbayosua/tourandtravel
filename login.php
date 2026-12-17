@@ -52,7 +52,7 @@ require_once 'includes/header-shared.php';
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold"><?= t('Password') ?></label>
-                                <input type="password" name="password" class="form-control" required>
+                                <div class="input-group"><input type="password" name="password" id="loginPassword" class="form-control" required><button type="button" class="btn btn-outline-secondary toggle-pw" data-target="loginPassword" aria-label="<?= t('Tampilkan') ?>"><i class="bi bi-eye"></i></button></div>
                             </div>
                             <div class="mb-2 text-end">
                                 <a href="forgot-password.php" class="small text-decoration-none"><?= t('Lupa password?') ?></a>

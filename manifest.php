@@ -4,7 +4,10 @@ require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/functions.php';
 $name = function_exists('siteName') ? siteName() : (defined('SITE_NAME') ? SITE_NAME : 'TourAndTravel');
-$short = mb_substr(preg_replace('/[^A-Za-z0-9]/', '', $name) ?: 'TAT', 0, 12);
+if ($name === 'TourAndTrave') $name = 'TourAndTravel';
+$words = preg_split('/\s+/u', trim($name));
+$short = count($words) > 1 ? mb_substr(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice($words, 0, 4))), 0, 12) : mb_substr((string)$words[0], 0, 12);
+if ($short === '') $short = 'TAT';
 $basePath = rtrim((string)parse_url(defined('BASE_URL') ? BASE_URL : '', PHP_URL_PATH), '/');
 header('Content-Type: application/manifest+json; charset=utf-8');
 echo json_encode([

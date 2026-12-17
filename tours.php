@@ -137,8 +137,8 @@ renderPageHero(t('Paket Tour'), $total . ' ' . t('tour ditemukan'), [['label' =>
                                     <?php endforeach; ?>
                                 </select>
 
-                                <h6 class="fw-semibold mb-2"><?= t('Harga') ?></h6>
-                                <select name="harga" class="form-select form-select-sm mb-3 auto-filter-select">
+                                <h6 class="fw-semibold mb-2 d-none"><?= t('Harga') ?></h6>
+                                <select name="harga" class="form-select form-select-sm mb-3 auto-filter-select d-none">
                                     <option value=""><?= t('Semua Harga') ?></option>
                                     <?php foreach ($hargaOptions as $k => $v): ?>
                                         <option value="<?= $k ?>" <?= (string)$priceRange === (string)$k ? 'selected' : '' ?>><?= $v ?></option>

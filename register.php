@@ -15,7 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$name) $error = t('Nama harus diisi');
     elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $error = t('Email tidak valid');
-    elseif (strlen($password) < 6) $error = t('Password minimal 6 karakter');
+    elseif (strlen($password) < 8) $error = t('Password minimal 8 karakter');
+    elseif (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) $error = t('Password harus memuat huruf dan angka');
+    elseif (empty($_POST['agree_terms'])) $error = t('Anda harus menyetujui Syarat & Kebijakan Privasi');
     elseif ($password !== $confirm) $error = t('Konfirmasi password tidak cocok');
 
     if (!$error) {
@@ -99,11 +101,11 @@ require_once 'includes/header-shared.php';
                             </div>
                             <div class="mb-2">
                                 <label class="form-label small fw-semibold"><?= t('Password') ?></label>
-                                <input type="password" name="password" class="form-control" minlength="6" required>
+                                <div class="input-group"><input type="password" name="password" id="regPassword" class="form-control" minlength="8" required aria-describedby="pwRules"><button type="button" class="btn btn-outline-secondary toggle-pw" data-target="regPassword" aria-label="<?= t('Tampilkan') ?>"><i class="bi bi-eye"></i></button></div><div class="form-text" id="pwRules"><?= t('Minimal 8 karakter, kombinasi huruf dan angka.') ?></div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-semibold"><?= t('Konfirmasi Password') ?></label>
-                                <input type="password" name="confirm_password" class="form-control" required>
+                                <div class="input-group"><input type="password" name="confirm_password" id="regConfirm" class="form-control" required><button type="button" class="btn btn-outline-secondary toggle-pw" data-target="regConfirm" aria-label="<?= t('Tampilkan') ?>"><i class="bi bi-eye"></i></button></div>
                             </div>
                             <div class="mb-3 form-check">
                                 <input type="checkbox" name="as_reseller" value="1" class="form-check-input" id="asReseller">

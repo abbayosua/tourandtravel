@@ -48,7 +48,7 @@ ok('tanpa klaim 2M+', !(await pg.content()).includes('2M+'));
 // 4) Promo: section ada, kartu punya persen + harga coret, list promo tidak kosong & bukan 500
 const flash = await pg.evaluate(() => {
   const secs = [...document.querySelectorAll('section')];
-  const sec = secs.find(s => /Promo Kilat|Flash Deals/.test(s.querySelector('h5')?.textContent || ''));
+  const sec = secs.find(s => /Promo Kilat|Flash Deals/.test(s.querySelector('h2,h5')?.textContent || ''));
   if (!sec) return null;
   const cards = [...sec.querySelectorAll('.voyage-flash-card, .card')];
   return { cards: cards.length, badges: [...sec.querySelectorAll('.badge')].map(b => b.textContent.trim()).filter(t => /^-?\d+%$/.test(t)).length,
@@ -170,7 +170,7 @@ ok('galeri tour utama = thumb', tg.main && tg.thumb && tg.main === tg.thumb, (tg
 
 // 17) Home Best Seller = halaman koleksi (4 pertama)
 await pg.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700);
-const homeSlugs = await pg.evaluate(() => [...document.querySelectorAll('section h5')].find(h => /Terlaris|Best Seller/.test(h.textContent))?.closest('section')?.querySelectorAll('a[href*="tour-detail.php?slug="]')?.length || 0);
+const homeSlugs = await pg.evaluate(() => [...document.querySelectorAll('section h2,section h5')].find(h => /Terlaris|Best Seller/.test(h.textContent))?.closest('section')?.querySelectorAll('a[href*="tour-detail.php?slug="]')?.length || 0);
 await pg.goto(BASE + '/collection.php?slug=best-seller', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
 const collSlugs = await pg.locator('a[href*="tour-detail.php?slug="]').count();
 ok('Best Seller home = koleksi', homeSlugs >= 4 && collSlugs >= 4, `home=${homeSlugs} coll=${collSlugs}`);
