@@ -13,7 +13,7 @@ if ($token !== '') {
     $st = db()->prepare("SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() ORDER BY id DESC LIMIT 1");
     $st->execute([hash('sha256', $token)]);
     $row = $st->fetch();
-    if (!$row) $error = t('Tautan reset tidak valid atau sudah kedaluwarsa.');
+    if (!$row) $error = t('Tautan reset tidak valid atau sudah kedaluwarsa.') . ' <a href="forgot-password.php">' . t('Kirim ulang tautan') . '</a>';
 } else {
     $error = t('Tautan reset tidak valid atau sudah kedaluwarsa.');
 }
@@ -21,7 +21,8 @@ if ($token !== '') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $row) {
     $password = $_POST['password'] ?? '';
     $confirm = $_POST['confirm_password'] ?? '';
-    if (strlen($password) < 6) $error = t('Password minimal 6 karakter');
+    if (strlen($password) < 8) $error = t('Password minimal 8 karakter');
+    elseif (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) $error = t('Password harus memuat huruf dan angka');
     elseif ($password !== $confirm) $error = t('Konfirmasi password tidak cocok');
     else {
         db()->prepare("UPDATE users SET password_hash = ? WHERE email = ?")

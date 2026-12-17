@@ -18,7 +18,7 @@ function renderLiveHotelCard(array $h, string $city = '', string $checkin = '', 
     $img = $h['image'];
     $star = (int)($h['star'] ?? 0);
     $price = isset($h['price']) && $h['price'] ? formatCurrencySpan((float)$h['price'], $h['currency'] ?? 'IDR') : '-';
-    $sourceLabel = ['oyorooms' => 'OYO', 'nusatrip' => 'NusaTrip', 'booking' => 'Booking.com'][$h['source'] ?? ''] ?? ($h['source'] ?? '');
+    $sourceLabel = ['oyorooms' => 'OYO', 'nusatrip' => t('Mitra'), 'booking' => 'Booking.com'][$h['source'] ?? ''] ?? ($h['source'] ?? '');
     $detailParams = http_build_query(array_filter([
         'live' => 1,
         'src' => $h['source'] ?? '',

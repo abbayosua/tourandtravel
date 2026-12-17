@@ -109,7 +109,7 @@ if ($doSearch && $tripType === 'multicity' && count($legs) >= 2) {
     $liveError = null;
     foreach (flightLiveOrder() as $src) {
         if ($src === 'nusatrip') {
-            if (!nusaModuleEnabled()) { $liveError = t('Modul NusaTrip nonaktif.'); continue; }
+            if (!nusaModuleEnabled()) { $liveError = t('Sumber tiket live nonaktif.'); continue; }
             $fromCode = nusaParseIata($from);
             $toCode = nusaParseIata($to);
             if (!$fromCode || !$toCode) { $liveError = t('Kode bandara tidak valid. Contoh: CGK, DPS, atau pilih dari daftar.'); break; }
@@ -131,7 +131,7 @@ if ($doSearch && $tripType === 'multicity' && count($legs) >= 2) {
                 $offerSource = 'nusatrip';
                 break;
             }
-            $liveError = (string)($nusaData['messages'][0]['message'] ?? '') ?: t('NusaTrip tidak terjangkau');
+            $liveError = (string)($nusaData['messages'][0]['message'] ?? '') ?: t('Sumber tiket live tidak terjangkau');
         } elseif ($src === 'duffel') {
             $cabin = in_array($class, ['economy', 'premium_economy', 'business', 'first'], true) ? $class : 'economy';
             $dRes = duffelSearchOffers($from, $to, $date, $cabin, $passengers);
@@ -401,7 +401,7 @@ require_once 'includes/header-shared.php';
                 <div id="flightContent" style="display: none;">
         <?php if ($doSearch): ?>
             <?php if (!empty($nusaOffers)): ?>
-            <?php $badge = 'NusaTrip'; $badgeClass = 'bg-primary'; ?>
+            <?php $badge = t('Mitra Maskapai'); $badgeClass = 'bg-primary'; ?>
             <!-- Sort bar ala Traveloka -->
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div><h5 class="fw-bold mb-0"><span id="flightResultCount"><?= count($nusaOffers) ?></span> <?= t('Penerbangan') ?> <span class="badge <?= $badgeClass ?> ms-1" style="font-size:11px"><?= $badge ?></span></h5><small class="text-muted"><?= formatDate($date) ?> · <?= e($from) ?> → <?= e($to) ?> · <?= $passengers ?> <?= t('pax') ?></small></div>

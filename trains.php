@@ -15,7 +15,7 @@ $search = isset($_GET['search']);
 $class = $_GET['class'] ?? '';
 $sort = $_GET['sort'] ?? 'price';
 
-$fromCities = db()->query("SELECT DISTINCT route_from FROM trains WHERE is_active = 1 ORDER BY route_from")->fetchAll(PDO::FETCH_COLUMN);
+$fromCities = array_values(array_unique(array_filter(db()->query("SELECT DISTINCT route_from FROM trains WHERE is_active = 1 ORDER BY route_from")->fetchAll(PDO::FETCH_COLUMN))));
 // Chip "Jakarta Kota, Jakarta" dinormalisasi ke opsi nyata yang ada (Gambir) agar selected cocok persis.
 $jkMap = ['jakarta kota' => 'Gambir', 'jakarta' => 'Gambir'];
 $normCity = function ($v) use ($fromCities, $jkMap) {
@@ -29,7 +29,7 @@ $normCity = function ($v) use ($fromCities, $jkMap) {
     return $v;
 };
 $routeFrom = $normCity($routeFrom);
-$toCities = db()->query("SELECT DISTINCT route_to FROM trains WHERE is_active = 1 ORDER BY route_to")->fetchAll(PDO::FETCH_COLUMN);
+$toCities = array_values(array_unique(array_filter(db()->query("SELECT DISTINCT route_to FROM trains WHERE is_active = 1 ORDER BY route_to")->fetchAll(PDO::FETCH_COLUMN))));
 $routeTo = $normCity($routeTo);
 $classes = db()->query("SELECT DISTINCT class FROM trains WHERE is_active = 1 AND class IS NOT NULL ORDER BY class")->fetchAll(PDO::FETCH_COLUMN);
 
@@ -231,7 +231,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 <h6 class="fw-semibold mb-1"><?= e($tr['name'] ?? $tr['train_name']) ?></h6>
                                 <p class="small text-muted flex-grow-1 mb-2">
                                     <i class="bi bi-geo-alt me-1"></i><?= e($tr['route_from']) ?> → <?= e($tr['route_to']) ?>
-                                    <br><i class="bi bi-clock me-1"></i><?= e(substr($tr['departure_time'], 0, 5)) ?> - <?= e(substr($tr['arrival_time'], 0, 5)) ?><?php if (!empty($tr['duration'])): ?> · <?= e($tr['duration']) ?><?php endif; ?>
+                                    <br><i class="bi bi-clock me-1"></i><?= e(substr($tr['departure_time'], 0, 5)) ?> - <?= e(substr($tr['arrival_time'], 0, 5)) ?><?= (substr($tr['arrival_time'], 0, 5) < substr($tr['departure_time'], 0, 5)) ? ' <span class="badge bg-warning text-dark">+1</span>' : '' ?><?php if (!empty($tr['duration'])): ?> · <?= e($tr['duration']) ?><?php endif; ?>
                                 </p>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
                                     <div>
