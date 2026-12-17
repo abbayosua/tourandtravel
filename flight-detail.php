@@ -225,7 +225,7 @@ require_once 'includes/header-shared.php';
                                 <div class="col-md-6"><input type="text" name="phone" class="form-control" placeholder="<?= t('No. Telepon') ?>" value="<?= e(getUser()['phone'] ?? '') ?>" required></div>
                                 <div class="col-md-6"><input type="email" name="email" class="form-control" placeholder="<?= t('Email') ?>" value="<?= e(getUser()['email'] ?? '') ?>" required></div>
                                 <div class="col-md-3"><select name="passengers" class="form-select"><option value="1">1 <?= t('Penumpang') ?></option></select></div>
-                                <div class="col-md-3 d-grid"><button type="submit" name="book_fl" value="1" class="btn btn-primary fw-semibold"><?= t('Pesan Sekarang') ?></button></div>
+                                <div class="col-md-3 d-grid"><button type="submit" name="book_fl" value="1" class="btn btn-primary fw-semibold"><?= t('Pesan Sekarang') ?><?= isset($schedule['price']) ? ' · ' . formatCurrencySpan((float)$schedule['price'], $schedule['price_currency'] ?? 'IDR') : '' ?></button></div>
                             </div>
                             <small class="text-muted d-block mt-2"><?= t('FlightList: klik Pesan menampilkan link Kiwi.com (affiliate).') ?></small>
                         </form>

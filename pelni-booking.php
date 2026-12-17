@@ -12,6 +12,22 @@ $routeTo      = trim($_GET['to'] ?? '');
 $departDate   = trim($_GET['date'] ?? '');
 $departTime   = trim($_GET['time'] ?? '');
 $pricePerPax  = (float)($_GET['price'] ?? 0);
+$priceSigValid = false;
+try {
+    $sigPayload = (string)($_GET['ship_code'] ?? '') . '|' . (string)($_GET['date'] ?? '') . '|' . (string)($_GET['ship_class'] ?? '') . '|' . (float)($_GET['price'] ?? 0) . '|' . (int)($_GET['passengers'] ?? 1);
+    $knownToken = (string)($_SESSION['csrf_token'] ?? '');
+    $priceSigValid = $knownToken !== '' && hash_equals(hash_hmac('sha256', $sigPayload, $knownToken), (string)($_GET['sig'] ?? ''));
+} catch (Throwable $e) {}
+if (!$priceSigValid) {
+    // Harga tidak dipercaya dari URL: coba jadwal tersimpan, selain itu tolak.
+    $pricePerPax = 0;
+    try {
+        $stp = db()->prepare("SELECT MIN(price) FROM pelni_schedules WHERE is_active=1 AND from_port LIKE ? AND to_port LIKE ? AND departure_date = ?");
+        $stp->execute(['%' . $routeFrom . '%', '%' . $routeTo . '%', $departDate]);
+        $pricePerPax = (float)$stp->fetchColumn();
+    } catch (Throwable $e) {}
+    if ($pricePerPax <= 0) $priceInvalid = true;
+}
 $passengers   = max(1, (int)($_GET['passengers'] ?? 1));
 $shipClass    = trim($_GET['ship_class'] ?? '');
 $shipNumber   = trim($_GET['ship_number'] ?? '');
@@ -212,7 +228,7 @@ require_once 'includes/header-shared.php';
                     <div class="card-body text-center py-5 px-4">
                         <div class="display-1 text-warning mb-3"><i class="bi bi-clock-fill"></i></div>
                         <h3 class="fw-bold mb-2"><?= t('Pesanan Diterima') ?></h3>
-                        <p class="text-muted mb-4"><?= t('Selesaikan pembayaran ke Virtual Account di bawah. Tiket diproses otomatis oleh penyedia.') ?></p>
+                        <?php if (!empty($supplierVa)): ?><p class="text-muted mb-4"><?= t('Selesaikan pembayaran ke Virtual Account di bawah. Tiket diproses otomatis oleh penyedia.') ?></p><?php else: ?><div class="alert alert-warning small text-start"><?= t('Instruksi pembayaran belum tersedia dari penyedia. Simpan kode booking dan lacak status di halaman Lacak Booking.') ?><div class="mt-2"><a class="btn btn-sm btn-primary" href="track.php?code=<?= e($bk['booking_code'] ?? '') ?>"><?= t('Lacak Booking') ?></a></div></div><?php endif; ?>
 
                         <?php if (!empty($supplierVa)): ?>
                         <div class="bg-primary text-white rounded-4 p-4 mb-3 text-start" data-testid="pelni-supplier-payment">
@@ -411,17 +427,17 @@ require_once 'includes/header-shared.php';
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold" for="name"><?= t('Nama Lengkap') ?> <span class="text-danger">*</span></label>
                                     <input type="text" id="name" name="name" class="form-control" 
-                                           value="<?= e($defaultName) ?>" required data-testid="input-name">
+                                           value="<?= e($_POST['name'] ?? $defaultName) ?>" required data-testid="input-name">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold" for="email"><?= t('Email') ?> <span class="text-danger">*</span></label>
                                     <input type="email" id="email" name="email" class="form-control" 
-                                           value="<?= e($defaultEmail) ?>" required data-testid="input-email">
+                                           value="<?= e($_POST['email'] ?? $defaultEmail) ?>" required data-testid="input-email">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold" for="phone"><?= t('Telepon') ?> <span class="text-danger">*</span></label>
                                     <input type="tel" id="phone" name="phone" class="form-control" 
-                                           value="<?= e($defaultPhone) ?>" placeholder="+62..." required data-testid="input-phone">
+                                           value="<?= e($_POST['phone'] ?? $defaultPhone) ?>" placeholder="+62..." required data-testid="input-phone">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold" for="passengers"><?= t('Jumlah Penumpang') ?> <span class="text-danger">*</span></label>
