@@ -97,8 +97,11 @@
         transform: translateX(-100%);
         width: 250px !important;
         padding: 1rem !important;
+        /* Off-canvas: jangan bisa di-Tab saat tersembunyi. */
+        visibility: hidden;
     }
     #adminSidebar:not(.collapsed) {
+        visibility: visible;
         box-shadow: 0 0 20px rgba(0,0,0,0.3);
     }
     #sidebarOverlay {

@@ -176,7 +176,7 @@ async function crawl(width, dark) {
   }
 }
 for (const width of WIDTHS) await crawl(width, false);
-for (const width of [1920, 390]) await crawl(width, true);
+for (const width of WIDTHS) await crawl(width, true);
 
 await browser.close();
 fs.writeFileSync(path.join(OUT, 'qa-visual.json'), JSON.stringify(report, null, 2));
