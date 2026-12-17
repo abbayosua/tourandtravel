@@ -75,6 +75,7 @@ node tests/admin/qa-kai-checkout.mjs
 ```
 
 Inventaris seluruh route + status dogfood: `tests/admin/ROUTES.md`.
+Jalankan semua suite sekaligus: `tests/admin/run-all.sh` (tambah `QA_LIVE=1` untuk checkout pesawat/KAI live).
 
 Variabel opsional: `QA_BASE_URL` (default `http://127.0.0.1:2401`),
 `QA_ADMIN_USER`/`QA_ADMIN_PASS`, `QA_MYSQL_BIN`, `QA_MYSQL_ARGS`.
