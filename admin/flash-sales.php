@@ -69,6 +69,8 @@ require_once 'includes/admin-header.php';
                 <tbody>
                 <?php foreach ($rows as $fs):
                     $live = $fs['is_active'] && strtotime($fs['starts_at']) <= time() && strtotime($fs['ends_at']) > time() && ($fs['stock_limit'] === null || (int)$fs['sold_count'] < (int)$fs['stock_limit']);
+                    $itemInactive = false;
+                    if ($fs['item_type'] === 'tour') { try { $sti = db()->prepare("SELECT is_active FROM tours WHERE id=?"); $sti->execute([(int)$fs['item_id']]); $iv = $sti->fetchColumn(); $itemInactive = ($iv !== false && (int)$iv === 0); } catch (Throwable $e) {} }
                 ?>
                     <tr>
                         <td><span class="badge bg-secondary"><?= e($fs['item_type']) ?></span> #<?= (int)$fs['item_id'] ?><?php $nmFs = ''; try { $stFs=db()->prepare("SELECT title FROM tours WHERE id=?"); $stFs->execute([(int)$fs['item_id']]); $nmFs=(string)$stFs->fetchColumn(); } catch(Throwable $e){} if ($nmFs!==''): ?> <?= e(mb_strimwidth($nmFs,0,40,'…')) ?><?php endif; ?></td>
@@ -76,7 +78,7 @@ require_once 'includes/admin-header.php';
                         <td><small><?= e(date('d M Y H:i', strtotime($fs['starts_at']))) ?></small></td>
                         <td><small><?= e(date('d M Y H:i', strtotime($fs['ends_at']))) ?></small></td>
                         <td><small><?= (int)$fs['sold_count'] ?>/<?= $fs['stock_limit'] === null ? '∞' : (int)$fs['stock_limit'] ?></small></td>
-                        <td><span class="badge bg-<?= $live ? 'success' : 'secondary' ?>" data-testid="fs-status"><?= $live ? t('Aktif') : t('Nonaktif') ?></span><?php if (strtotime($fs['ends_at']) <= time()): ?> <span class="badge bg-warning text-dark"><?= t('Kedaluwarsa') ?></span><?php endif; ?></td>
+                        <td><span class="badge bg-<?= ($live && !$itemInactive) ? 'success' : 'secondary' ?>" data-testid="fs-status"><?= ($live && !$itemInactive) ? t('Aktif') : t('Nonaktif') ?></span><?php if ($itemInactive): ?> <span class="badge bg-warning text-dark" data-testid="fs-item-inactive"><?= t('Tour nonaktif') ?></span><?php endif; ?><?php if (strtotime($fs['ends_at']) <= time()): ?> <span class="badge bg-warning text-dark"><?= t('Kedaluwarsa') ?></span><?php endif; ?></td>
                         <td class="text-nowrap">
                             <a class="btn btn-sm btn-outline-primary" href="flash-sales.php?edit=<?= $fs['id'] ?>"><?= t('Edit') ?></a>
                             <form method="POST" data-submit-once class="d-inline" data-confirm="<?= t('Hapus flash sale ini?') ?>"')">

@@ -913,7 +913,7 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 }
 
 /* R23: bookings persentase penuh (fixed layout tanpa sisa tak terkontrol) */
-@media(min-width:1100px){
+@media(min-width:768px){
 .admin-table.booking-table th:nth-child(1){width:3%!important}
 .admin-table.booking-table th:nth-child(2){width:7%!important}
 .admin-table.booking-table th:nth-child(3){width:12%!important}

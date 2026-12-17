@@ -22,7 +22,7 @@ function renderHotelCard($hotel, $maxDescription = 90) {
             <div class="position-relative overflow-hidden" style="height: 180px;">
                 <img src="<?= $img ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e($name) ?>" loading="lazy">
                 <?php if (!empty($hotel['best_seller'])): ?>
-                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow-sm"><?= t('Best Seller') ?></span>
+                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow-sm"><?= t('Terlaris') ?></span>
                 <?php endif; ?>
                 <?php if (!empty($hotel['instant_confirmation'])): ?>
                     <span class="badge bg-success position-absolute top-0 end-0 m-2 shadow-sm" style="font-size: 10px;">

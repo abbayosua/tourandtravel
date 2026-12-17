@@ -373,7 +373,7 @@ require_once 'includes/header-shared.php';
                                 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=80',
                             ];
                             $seed = (int)$hotel['id'];
-                            $sideImgs = [];
+                            $sideImgs = [$coverH];
                             for ($gi = 0; $gi < 2; $gi++) {
                                 $cand = $galleryPool[($seed + $gi) % count($galleryPool)];
                                 if ($cand !== $coverH && !in_array($cand, $sideImgs, true)) $sideImgs[] = $cand;
@@ -448,7 +448,7 @@ require_once 'includes/header-shared.php';
                                         <td class="small"><?= (int)$hr['max_guest'] ?> <?= t('Tamu') ?></td>
                                         <td class="small">
                                             <?php if ($hr['breakfast']): ?><span class="badge bg-success-subtle text-success me-1"><?= t('Sarapan') ?></span><?php endif; ?>
-                                            <?php if ($hr['refundable']): ?><span class="badge bg-primary-subtle text-primary"><?= t('Refundable') ?></span><?php else: ?><span class="badge bg-secondary-subtle text-secondary"><?= t('Non-refundable') ?></span><?php endif; ?>
+                                            <?php if ($hr['refundable']): ?><span class="badge bg-primary-subtle text-primary"><?= t('Bisa refund') ?></span><?php else: ?><span class="badge bg-secondary-subtle text-secondary"><?= t('Tidak bisa refund') ?></span><?php endif; ?>
                                         </td>
                                         <td class="text-end fw-bold text-primary"><?= formatCurrencySpan($hr['rate'], 'IDR') ?></td>
                                         <td class="text-end">
@@ -476,7 +476,7 @@ require_once 'includes/header-shared.php';
                             <?php
                             require_once 'includes/components/map-leaflet.php';
                             renderMap('hotelMap', [
-                                ['lat' => (float)$hotel['lat'], 'lng' => (float)$hotel['lng'], 'label' => tContent($hotel, 'name'), 'price' => formatCurrency($mapCheapestRate, getActiveCurrency(), 'IDR'), 'link' => null],
+                                ['lat' => (float)$hotel['lat'], 'lng' => (float)$hotel['lng'], 'label' => tContent($hotel, 'name'), 'price' => formatCurrency((float)(db()->query("SELECT rate FROM hotel_rooms WHERE hotel_id = " . (int)$hotel['id'] . " AND is_active = 1 AND stock >= 1 ORDER BY rate ASC LIMIT 1")->fetchColumn() ?: $hotel['price_per_night']), getActiveCurrency(), 'IDR'), 'link' => null],
                             ], (float)$hotel['lat'], (float)$hotel['lng'], 14);
                             ?>
                         <?php else: ?>
@@ -631,7 +631,7 @@ require_once 'includes/header-shared.php';
                         <?php else: ?>
                         <div class="mb-3">
                             <a href="login.php?redirect=<?= urlencode('hotel-detail.php?slug=' . e($hotel['slug'])) ?>" class="btn btn-outline-warning btn-sm w-100">
-                                <i class="bi bi-bell me-1"></i><?= t('Login untuk Set Price Alert') ?>
+                                <i class="bi bi-bell me-1"></i><?= t('Masuk untuk Set Price Alert') ?>
                             </a>
                         </div>
                         <?php endif; ?>
@@ -961,7 +961,7 @@ require_once 'includes/header-shared.php';
                                 hidden.value = opt.value;
                                 var tags = [];
                                 if (opt.dataset.breakfast === '1') tags.push('<?= t('Sarapan') ?>');
-                                tags.push(opt.dataset.refundable === '1' ? '<?= t('Refundable') ?>' : '<?= t('Non-refundable') ?>');
+                                tags.push(opt.dataset.refundable === '1' ? '<?= t('Bisa refund') ?>' : '<?= t('Tidak bisa refund') ?>');
                                 badges.textContent = tags.join(' · ');
                             } else {
                                 hidden.value = '';

@@ -22,7 +22,9 @@
                             <?php if ($promo['price'] > 0): ?>
 <?php $fsP = getFlashSalePrice((float)$promo['price'], 'tour', (int)$promo['id']); $fsDisc = !empty($fsP['flash']) ? (int)$fsP['flash']['discount_percent'] : 0; $origP = (float)($promo['original_price'] ?? 0); if ($origP <= (float)$promo['price']) $origP = $fsDisc ? (float)$promo['price'] : 0; ?>
                                 <?php $pctShow = $fsDisc > 0 ? $fsDisc : ($origP > 0 && $origP > (float)$promo['price'] ? (int)round((1 - (float)$promo['price'] / $origP) * 100) : 0); ?>
-                            <?php if ($pctShow > 0): ?><span class="badge bg-danger me-1">-<?= $pctShow ?>%</span><?php endif; ?>
+                            <?php if ($pctShow > 0): ?><span class="badge bg-danger me-1">-<?= $pctShow ?>%</span><?php else: ?>
+<section class="py-4 voyage-glass-sec"><div class="container"><h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> <?= t('Promo Kilat') ?></h5><p class="text-muted small mb-0"><?= t('Belum ada promo aktif saat ini.') ?></p></div></section>
+<?php endif; ?>
                                 <span class="fw-bold text-primary small"><?= formatCurrencySpan($fsP['price'], $promo['price_currency'] ?? 'IDR') ?></span>
                                 <?php if ($origP > $fsP['price']): ?><small class="text-muted text-decoration-line-through ms-1"><?= formatCurrencySpan($origP, $promo['price_currency'] ?? 'IDR') ?></small><?php endif; ?>
                             <?php else: ?>

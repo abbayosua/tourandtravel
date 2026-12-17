@@ -23,6 +23,13 @@ if (!function_exists('voyageProofLine')) {
     }
 }
 
+function promoEligibleTours(int $limit = 6): array {
+    try {
+        $st = db()->prepare("SELECT DISTINCT t.* FROM tours t WHERE t.is_active=1 AND t.price>0 AND (t.category='Promo' OR t.id IN (SELECT fs.item_id FROM flash_sales fs WHERE fs.item_type='tour' AND fs.is_active=1 AND fs.starts_at<=NOW() AND fs.ends_at>NOW()) OR (t.original_price IS NOT NULL AND t.original_price > t.price)) ORDER BY t.price ASC LIMIT " . max(1, $limit));
+        $st->execute();
+        return $st->fetchAll();
+    } catch (Throwable $e) { return []; }
+}
 function countLabel($n, $oneId, $manyId, $oneEn, $manyEn) {
     $lang = getCurrentLang();
     if ($lang === 'en') return ((int)$n === 1 ? $oneEn : $manyEn);
@@ -839,7 +846,7 @@ function siteContact(string $key): string {
 
 /** Label status booking/inventaris sesuai bahasa aktif (fallback ucfirst). */
 function bookingStatusLabel($st): string {
-    $m = ['pending' => t('Pending'), 'confirmed' => t('Dikonfirmasi'), 'cancelled' => t('Dibatalkan'), 'paid' => t('Dibayar'), 'refunded' => t('Refund'), 'approved' => t('Disetujui'), 'rejected' => t('Ditolak')];
+    $m = ['pending' => t('Menunggu'), 'confirmed' => t('Dikonfirmasi'), 'cancelled' => t('Dibatalkan'), 'paid' => t('Dibayar'), 'refunded' => t('Refund'), 'approved' => t('Disetujui'), 'rejected' => t('Ditolak')];
     return $m[$st] ?? ucfirst((string)$st);
 }
 

@@ -73,7 +73,7 @@ require_once 'includes/header-shared.php';
                                     <i class="bi bi-heart<?= in_array((int)$a['id'], $attractionWishlistIds) ? '-fill' : '' ?>"></i>
                                 </button>
                                 <?php if (!empty($a['best_seller'])): ?>
-                                    <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= t('Best Seller') ?></span>
+                                    <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= t('Terlaris') ?></span>
                                 <?php endif; ?>
                                 <?php if (!empty($a['instant_confirmation'])): ?>
                                     <span class="badge bg-success position-absolute top-0 end-0 m-2 shadow-sm" style="font-size: 10px;"><i class="bi bi-lightning-charge-fill me-1"></i><?= t('Instan') ?></span>

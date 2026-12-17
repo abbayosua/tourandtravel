@@ -159,7 +159,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                                 <div class="col-12">
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" name="best" value="1" id="fltBest" <?= $bestSeller ? 'checked' : '' ?> onchange="onHotelFilterChange()">
-                                        <label class="form-check-label small" for="fltBest"><?= t('Best Seller') ?></label>
+                                        <label class="form-check-label small" for="fltBest"><?= t('Terlaris') ?></label>
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" name="free_cancel" value="1" id="fltCancel" <?= $freeCancel ? 'checked' : '' ?> onchange="onHotelFilterChange()">
@@ -289,7 +289,7 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                                     </div>
                                 </div>
                                 <div class="d-flex flex-wrap gap-1 mt-2">
-                                    <?php if (!empty($h['best_seller'])): ?><span class="badge bg-danger" style="font-size: 10px;"><?= t('Best Seller') ?></span><?php endif; ?>
+                                    <?php if (!empty($h['best_seller'])): ?><span class="badge bg-danger" style="font-size: 10px;"><?= t('Terlaris') ?></span><?php endif; ?>
                                     <?php if (!empty($h['instant_confirmation'])): ?><span class="badge bg-success" style="font-size: 10px;"><i class="bi bi-lightning-charge-fill me-1"></i><?= t('Instan') ?></span><?php endif; ?>
                                     <?php if (!empty($h['free_cancellation'])): ?><span class="badge bg-info text-white" style="font-size: 10px;"><i class="bi bi-shield-check me-1"></i><?= t('Batal Gratis') ?></span><?php endif; ?>
                                 </div>
