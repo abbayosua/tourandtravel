@@ -128,6 +128,13 @@ if ($step === 'form') {
                     'bookingTime' => $sess['bookingTime'],
                     'methods' => $methods,
                     'validate' => $val['data'] ?? null,
+                    'baggage' => $offer['baggage'] ?? null,
+                    'baggage_type' => $offer['baggage_type'] ?? null,
+                    'tax_included' => $offer['tax_included'] ?? null,
+                    'fare_rules' => $vd['fareRules'] ?? [],
+                    'fare_price' => $vd['departureFlight']['price']['IDR'] ?? null,
+                    'segment_baggage' => $vd['departureFlight']['segments'][0]['baggage'] ?? null,
+                    'convenience_fees' => $attr['data']['convenienceFees'] ?? [],
                 ];
             }
         }
@@ -171,6 +178,11 @@ if ($step === 'submit' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $cPhone = trim((string)($_POST['c_phone'] ?? ''));
         if ($missingPax) { $err = t('Nama semua penumpang wajib diisi.'); $step = 'form'; }
         elseif ($cFirst === '' || $cEmail === '' || $cPhone === '') { $err = t('Data kontak wajib diisi.'); $step = 'form'; }
+        elseif ($payMethod === 'cc' && (strlen(preg_replace('/\D/', '', (string)($_POST['card_no'] ?? ''))) < 12
+            || !preg_match('/^\d{4,6}$/', preg_replace('/\D/', '', (string)($_POST['card_exp'] ?? '')))
+            || strlen(preg_replace('/\D/', '', (string)($_POST['card_cvv'] ?? ''))) < 3)) {
+            $err = t('Data kartu wajib diisi dengan benar.'); $step = 'form';
+        }
         else {
             $contact = nusaContact($cTitle, $cFirst, $cLast, $cEmail, $cPhone, true, $phoneCc);
             $items = nusaFlightItems($paxData, (string)$b['bookingTime'], (string)($b['flight_route'] ?? 'domestic'));
@@ -285,7 +297,35 @@ require_once 'includes/header-shared.php';
             </div>
             <span class="badge bg-primary">NusaTrip</span>
         </div>
-        <h5 class="fw-bold text-primary mt-2 mb-0">Rp<?= number_format((float)$total, 0, ',', '.') ?></h5>
+        <?php
+        $fare = (float)($b['fare_price'] ?? ($b['validate']['departureFlight']['price']['IDR'] ?? 0));
+        $platformFee = 0.0; $cardPct = 0.0; $cardFlat = 0.0;
+        foreach ((array)($b['convenience_fees'] ?? []) as $cf) {
+            $platformFee += (float)($cf['platformFee'] ?? 0);
+            $cardPct = max($cardPct, (float)($cf['cardPercentageFee'] ?? 0));
+            $cardFlat += (float)($cf['cardFlatFee'] ?? 0);
+        }
+        $bag = $b['segment_baggage'] ?? $b['baggage'] ?? null;
+        ?>
+        <h5 class="fw-bold text-primary mt-2 mb-1">Rp<?= number_format((float)$total, 0, ',', '.') ?></h5>
+        <div class="small">
+            <?php if ($fare > 0): ?><div class="d-flex justify-content-between text-muted"><span><?= t('Tarif dasar') ?></span><span>Rp<?= number_format($fare, 0, ',', '.') ?></span></div><?php endif; ?>
+            <?php if ($platformFee > 0): ?><div class="d-flex justify-content-between text-muted"><span><?= t('Biaya platform') ?></span><span>Rp<?= number_format($platformFee, 0, ',', '.') ?></span></div><?php endif; ?>
+            <?php if ($cardPct > 0 || $cardFlat > 0): ?><div class="d-flex justify-content-between text-muted" id="cardFeeRow"><span><?= t('Biaya kartu') ?> (<?= rtrim(rtrim(number_format($cardPct * 100, 2, ',', '.'), '0'), ',') ?>%)</span><span>Rp<?= number_format($total * $cardPct + $cardFlat, 0, ',', '.') ?></span></div><?php endif; ?>
+            <div class="d-flex justify-content-between fw-semibold"><span><?= t('Total tervalidasi') ?></span><span>Rp<?= number_format((float)$total, 0, ',', '.') ?></span></div>
+            <div class="mt-1 d-flex flex-wrap gap-1">
+                <?php if ($bag): ?><span class="badge bg-light text-dark border"><i class="bi bi-briefcase me-1"></i><?= t('Bagasi') ?> <?= e((string)$bag) ?> kg</span><?php endif; ?>
+                <?php if (!empty($b['tax_included'])): ?><span class="badge bg-light text-dark border"><?= t('Termasuk pajak') ?></span><?php endif; ?>
+            </div>
+        </div>
+        <?php if (!empty($b['fare_rules'])): ?>
+        <details class="mt-2 small">
+            <summary class="fw-semibold"><?= t('Aturan tiket (refund & perubahan)') ?></summary>
+            <?php foreach ((array)$b['fare_rules'] as $rule): ?>
+                <pre class="bg-light p-2 rounded small mb-2" style="white-space:pre-wrap;max-height:300px;overflow:auto"><?= e((string)$rule) ?></pre>
+            <?php endforeach; ?>
+        </details>
+        <?php endif; ?>
     </div></div>
     <div class="card border-0 shadow-sm"><div class="card-body">
     <form method="POST" action="nusatrip-flight-book.php" data-submit-once>
@@ -326,19 +366,38 @@ require_once 'includes/header-shared.php';
         <div class="mb-2">
             <div class="form-check"><input class="form-check-input" type="radio" name="pay_method" value="cc" id="pmCC" checked>
             <label class="form-check-label" for="pmCC"><?= t('Kartu Kredit / Debit') ?></label></div>
-            <div class="row g-2 mt-1 mb-2">
+            <div class="row g-2 mt-1 mb-2" id="cardFields">
                 <div class="col-6"><input name="card_no" class="form-control" placeholder="<?= e(t('Nomor kartu')) ?>" inputmode="numeric"></div>
                 <div class="col-3"><input name="card_exp" class="form-control" placeholder="MMYY" inputmode="numeric"></div>
                 <div class="col-3"><input name="card_cvv" class="form-control" placeholder="CVV" inputmode="numeric"></div>
             </div>
             <?php foreach ($methods as $m): ?>
-                <?php if ((int)($m['id'] ?? 0) === 6) continue; $v = (string)$m['id'] . '|' . (string)($m['bank_id'] ?? ''); ?>
+                <?php if ((int)($m['id'] ?? 0) === 6) continue; // kartu kredit sudah ditangani pmCC di atas ?>
+                <?php $v = (string)$m['id'] . '|' . (string)($m['bank_id'] ?? ''); $mName = (string)($m['name'] ?? ''); $isQris = stripos($mName, 'qris') !== false; ?>
                 <div class="form-check"><input class="form-check-input" type="radio" name="pay_method" value="<?= e($v) ?>" id="pm<?= (int)$m['id'] ?>">
-                <label class="form-check-label" for="pm<?= (int)$m['id'] ?>"><?= e($m['name'] ?? '') ?><?= !empty($m['bank_name']) ? ' — ' . e($m['bank_name']) : '' ?></label></div>
+                <label class="form-check-label" for="pm<?= (int)$m['id'] ?>"><?= e($mName) ?><?= !empty($m['bank_name']) ? ' — ' . e($m['bank_name']) : '' ?>
+                    <?php if ($isQris): ?><small class="d-block text-muted"><?= t('QR ditampilkan setelah menekan Bayar.') ?></small>
+                    <?php elseif (!empty($m['bank_id']) || stripos($mName, 'virtual account') !== false || stripos($mName, 'bank transfer') !== false): ?><small class="d-block text-muted"><?= t('Nomor VA tampil setelah menekan Bayar.') ?></small><?php endif; ?>
+                </label></div>
             <?php endforeach; ?>
+            <p class="text-muted small mt-2 mb-0"><?= t('Metode mengikuti penyedia NusaTrip; QRIS hanya tampil bila penyedia menyediakannya.') ?></p>
         </div>
         <button class="btn btn-primary rounded-pill w-100"><?= t('Bayar Sekarang') ?></button>
     </form>
+    <script>
+    (function () {
+        var cc = document.getElementById('pmCC');
+        var box = document.getElementById('cardFields');
+        var fee = document.getElementById('cardFeeRow');
+        function sync() {
+            var on = !!(cc && cc.checked);
+            if (box) { box.classList.toggle('d-none', !on); box.querySelectorAll('input').forEach(function (i) { i.required = on; }); }
+            if (fee) fee.classList.toggle('d-none', !on);
+        }
+        document.querySelectorAll('input[name="pay_method"]').forEach(function (r) { r.addEventListener('change', sync); });
+        sync();
+    })();
+    </script>
     </div></div>
 <?php endif; ?>
 </div></section>

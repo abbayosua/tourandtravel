@@ -64,6 +64,10 @@ node tests/admin/qa-routes.mjs
 # 10) Keamanan admin: auth semua route, RBAC, CSRF, validasi upload,
 #     error tanpa bocor stack/SQL, sesi setelah logout.
 node tests/admin/qa-security.mjs
+
+# 11) Checkout pesawat live (butuh internet): breakdown tarif/biaya, bagasi,
+#     fare rules, kartu sembunyi saat VA, validasi kartu server, mobile overflow.
+node tests/admin/qa-flight-checkout.mjs
 ```
 
 Inventaris seluruh route + status dogfood: `tests/admin/ROUTES.md`.
