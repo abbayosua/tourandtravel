@@ -1238,19 +1238,37 @@ function getDestinasiImage($city) {
             return (string)$cache[$city];
         }
     }
-    // Foto kota nyata (Unsplash terverifikasi 200) — bukan placeholder teks.
-    $pool = [
+    // Foto kota nyata per destinasi (Unsplash terverifikasi 200), unik untuk kota dikenal.
+    $known = [
         'Bali' => 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=800&q=80',
         'Jakarta' => 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80',
-        'Bandung' => 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
-        'Surabaya' => 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80',
+        'Bandung' => 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=800&q=80',
+        'Surabaya' => 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80',
         'Yogyakarta' => 'https://images.unsplash.com/photo-1596402184320-417e7178b2cd?auto=format&fit=crop&w=800&q=80',
         'Batam' => 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=80',
+        'Beijing' => 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80',
+        'Shanghai' => 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80',
+        'Chengdu' => 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80',
+        'Chongqing' => 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80',
+        'Harbin' => 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=800&q=80',
+        'Zhangjiajie' => 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+        'Guilin' => 'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=800&q=80',
+        'Hangzhou' => 'https://images.unsplash.com/photo-1568084680786-a84f91d1153c?auto=format&fit=crop&w=800&q=80',
+        "Xi'an" => 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80',
+        'China' => 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=800&q=80',
+        'Yunnan' => 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80',
+        'Tokyo' => 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
     ];
-    if (isset($pool[$city])) return $pool[$city];
-    $all = array_values($pool);
-    $idx = abs(crc32((string)$city)) % count($all);
-    return $all[$idx];
+    if (isset($known[$city])) return $known[$city];
+    $pool = array_values($known);
+    // Fallback deterministik DAN unik per request (hindari gambar sama antar destinasi).
+    if (!isset($GLOBALS['__destImgUsed'])) $GLOBALS['__destImgUsed'] = [];
+    $idx = abs(crc32((string)$city)) % count($pool);
+    for ($i = 0; $i < count($pool); $i++) {
+        $u = $pool[($idx + $i) % count($pool)];
+        if (!in_array($u, $GLOBALS['__destImgUsed'], true)) { $GLOBALS['__destImgUsed'][] = $u; return $u; }
+    }
+    return $pool[$idx];
 }
 
 
