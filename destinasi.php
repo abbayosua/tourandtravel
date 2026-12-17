@@ -9,8 +9,16 @@ $cityClean = trim($city);
 if (!$cityClean) {
     // Landing: daftar destinasi dari data nyata (link footer "Destinasi")
     $pageTitle = t('Destinasi');
+    $destRows = [];
     try {
-        $destRows = db()->query("SELECT route_cities AS city, COUNT(*) AS n FROM tours WHERE is_active = 1 AND route_cities IS NOT NULL AND route_cities <> '' GROUP BY route_cities ORDER BY n DESC LIMIT 24")->fetchAll();
+        // Satu sumber dengan kartu Destinasi Populer di home: kategori tour + kota hotel/lokasi.
+        $citySet = [];
+        foreach (db()->query("SELECT DISTINCT category FROM tours WHERE is_active=1 AND category IS NOT NULL AND category<>''")->fetchAll(PDO::FETCH_COLUMN) as $cn) $citySet[(string)$cn] = true;
+        foreach (db()->query("SELECT DISTINCT city FROM hotels WHERE is_active=1")->fetchAll(PDO::FETCH_COLUMN) as $cn) $citySet[(string)$cn] = true;
+        foreach (db()->query("SELECT DISTINCT location_city FROM tours WHERE is_active=1 AND location_city IS NOT NULL AND location_city<>''")->fetchAll(PDO::FETCH_COLUMN) as $cn) $citySet[(string)$cn] = true;
+        foreach (array_keys($citySet) as $cn) { $n = countToursByCategoryOrTitle((string)$cn); if ($n > 0) $destRows[] = ['city' => $cn, 'n' => $n]; }
+        usort($destRows, fn($a, $bb) => $bb['n'] <=> $a['n']);
+        $destRows = array_slice($destRows, 0, 24);
     } catch (Throwable $e) { $destRows = []; }
     require_once 'includes/components/breadcrumb.php';
     require_once 'includes/header-shared.php';

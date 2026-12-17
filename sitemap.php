@@ -14,7 +14,7 @@ $add = function ($loc, $priority = '0.8', $changefreq = 'weekly') use (&$urls) {
 };
 
 $add(BASE_URL . '/', '1.0', 'daily');
-foreach (['tours.php','hotels.php','flights.php','ferries.php','trains.php','transfers.php','attractions.php','esim.php','rental-cars.php','faq.php','collection.php','blog.php','about.php','terms.php','privacy.php','refund-policy.php'] as $p) {
+foreach (['tours.php','hotels.php','flights.php','ferries.php','trains.php','transfers.php','attractions.php','esim.php','rental-cars.php','faq.php','blog.php','about.php','terms.php','privacy.php','refund-policy.php'] as $p) {
     $add(BASE_URL . '/' . $p, '0.9');
 }
 
@@ -31,6 +31,10 @@ $addS('transfers', 'transfer-detail.php');
 $addS('trains', 'train-detail.php');
 $addS('rental_cars', 'rental-car-detail.php');
 $addS('connectivity_products', 'esim-detail.php');
+try {
+    $collSlugs = db()->query("SELECT slug FROM collections WHERE is_active = 1")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($collSlugs as $cs) $add(BASE_URL . '/collection.php?slug=' . urlencode($cs), '0.7');
+} catch (Throwable $e) {}
 try {
     $blogRows = db()->query("SELECT slug FROM posts WHERE status = 'published'")->fetchAll(PDO::FETCH_COLUMN);
     foreach ($blogRows as $slug) $add(BASE_URL . '/blog-detail.php?slug=' . urlencode($slug), '0.6');

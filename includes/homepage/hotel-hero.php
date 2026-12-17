@@ -27,7 +27,7 @@ require_once __DIR__ . '/../components/date-picker.php';
     </div>
 
     <div class="voyage-inner">
-        <h1 class="voyage-title"><?= t('Temukan Penginapan Sempurna') ?></h1>
+        <h1 class="voyage-title"><?= t('Temukan') ?><br><span class="serif voyage-title-accent"><?= t('Penginapan') ?></span> <?= t('Sempurna') ?></h1>
         <p class="voyage-sub"><?= t('Hotel, vila & resor pilihan — booking instan, harga terbaik.') ?></p>
 
         <form class="voyage-search" method="GET" action="hotels.php" id="voyageHotelForm">

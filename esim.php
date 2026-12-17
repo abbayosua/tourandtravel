@@ -26,6 +26,7 @@ require_once 'includes/header-shared.php';
 <section class="py-4">
     <div class="container">
         <?php renderBreadcrumb([['label' => t('eSIM & Connectivity'), 'url' => null]]); ?>
+        <h1 class="h3 fw-bold mb-3">Telusuri eSIM &amp; konektivitas</h1>
 
         <div class="row">
             <div class="col-lg-3 mb-3">
@@ -67,7 +68,7 @@ require_once 'includes/header-shared.php';
                     <div class="col-md-6 col-lg-4">
                         <div class="card tour-card-klook border-0 shadow-sm h-100">
                             <div class="position-relative overflow-hidden rounded-top" style="height: 160px;">
-                                <img src="https://placehold.co/640x400?text=<?= urlencode($p['type'])?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($p, 'name')) ?>">
+                                <img src="https://images.unsplash.com/photo-1526406915894-7bcd65f60845?auto=format&fit=crop&w=800&q=80'type'])?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($p, 'name')) ?>">
                                 <button class="btn btn-sm position-absolute top-0 end-0 m-1 like-btn wishlist-btn klook-wishlist-btn text-white <?= in_array((int)$p['id'], $esimWishlistIds) ? 'text-danger' : '' ?>" style="z-index:5;"
                                     onclick="return toggleWishlist(this, <?= (int)$p['id'] ?>, 'esim', event)" title="<?= t('Simpan ke wishlist') ?>">
                                     <i class="bi bi-heart<?= in_array((int)$p['id'], $esimWishlistIds) ? '-fill' : '' ?>"></i>

@@ -31,7 +31,7 @@ require_once 'includes/header-shared.php';
 ?>
 <section class="py-4">
     <div class="container">
-        <h4 class="fw-bold mb-1"><?= t('Blog') ?></h4>
+        <h1 class="h4 fw-bold mb-1"><?= t('Blog') ?></h1>
         <p class="text-muted small"><?= t('Tips, panduan, dan cerita perjalanan') ?></p>
 
         <div class="d-flex flex-wrap gap-2 mb-4">
@@ -47,7 +47,7 @@ require_once 'includes/header-shared.php';
             <div class="col-md-4">
                 <a href="blog-detail.php?slug=<?= e($p['slug']) ?>" class="text-decoration-none">
                     <div class="card border-0 shadow-sm h-100 klook-hover-card overflow-hidden">
-                        <img src="<?= e($p['cover_image'] ?: 'https://placehold.co/640x360?text=' . urlencode(e(tContent($p, 'title')))) ?>" class="w-100" style="height: 170px; object-fit: cover;" alt="<?= e(tContent($p, 'title')) ?>">
+                        <img src="<?= e($p['cover_image'] ?: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80' . urlencode(e(tContent($p, 'title')))) ?>" class="w-100" style="height: 170px; object-fit: cover;" alt="<?= e(tContent($p, 'title')) ?>">
                         <div class="card-body p-3">
                             <?php if ($p['category']): ?><span class="badge bg-primary mb-2"><?= e(t($p['category'])) ?></span><?php endif; ?>
                             <h6 class="fw-semibold text-dark"><?= e(tContent($p, 'title')) ?></h6>

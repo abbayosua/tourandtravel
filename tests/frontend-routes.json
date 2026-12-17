@@ -1,0 +1,447 @@
+{
+ "generated": "2026-12-17",
+ "source": "sitemap.php + halaman kunci",
+ "routes": [
+  {
+   "path": "/",
+   "status": "pass"
+  },
+  {
+   "path": "/tours.php",
+   "status": "pass"
+  },
+  {
+   "path": "/hotels.php",
+   "status": "pass"
+  },
+  {
+   "path": "/flights.php",
+   "status": "pass"
+  },
+  {
+   "path": "/ferries.php",
+   "status": "pass"
+  },
+  {
+   "path": "/trains.php",
+   "status": "pass"
+  },
+  {
+   "path": "/transfers.php",
+   "status": "pass"
+  },
+  {
+   "path": "/attractions.php",
+   "status": "pass"
+  },
+  {
+   "path": "/esim.php",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-cars.php",
+   "status": "pass"
+  },
+  {
+   "path": "/faq.php",
+   "status": "pass"
+  },
+  {
+   "path": "/collection.php",
+   "status": "pass"
+  },
+  {
+   "path": "/blog.php",
+   "status": "pass"
+  },
+  {
+   "path": "/about.php",
+   "status": "pass"
+  },
+  {
+   "path": "/terms.php",
+   "status": "pass"
+  },
+  {
+   "path": "/privacy.php",
+   "status": "pass"
+  },
+  {
+   "path": "/refund-policy.php",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=8d7n-shanghai-jiangnan-highlights-ink-wash-jiangnan-wuzhen-water-town",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=beijing-qushui-lanting-cabang-sihui",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-sehari-penuh-kelompok-kecil-memetik-teh-di-lahan-basah-xixi-hangzhou-desa-longjing-pilihan-setengah-hari-tersedia",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=pelayaran-spectrum-of-the-seas-ke-korea-selatan-dari-shanghai-oleh-royal-caribbean-international",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-malam-sungai-huangpu-shanghai-termasuk-makan-malam-kepiting-berbulu-michelin",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-grup-kecil-setengah-hari-xian-terracotta-army",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-5-hari-esensial-prajurit-terakota-xian-mausoleum-kaisar-kuning-air-terjun-hukou",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=perjamuan-istana-daming-xian",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=pilihan-klooktur-3-hari-murni-jiuzhaigou-huanglong-dengan-kereta-cepat-berkualitas-tinggi-berangkat-dari-chengdugrup-berbahasa-mandarin",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-2-hari-butik-gunung-siguniang-lembah-bipenggou-sichuan",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=perjamuan-istana-shu-pertunjukan-makan-malam-imersif-budaya-shu-jalan-chunxi-chengdu",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-berpemandu-sehari-penuh-panda-base-leshan-giant-buddha",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=pilihan-klookjiuzhaigou-premium-pangkalan-pandahuanglong-tersedia-berbagai-paket",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=perjalanan-sehari-kapal-bintang-empat-sungai-li-guilin-rakit-bambu-sungai-yulong",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-vip-5-hari-zhangjiajie-gunung-tianmen-pilihan-menginap-di-homestay-mewah-di-puncak-gunung",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=zhangjiajie-1-hari-kota-furong-avatar-tianmen-atau-jembatan-kaca",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-pribadiliburan-6-hari-di-yunnan-dali-lijiang-shangri-la",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=fantasi-es-dan-salju-a-tur-7-hari-harbin-changbai-mountain-xuexiang-yanji-di-timur-laut",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=tur-1-hari-ke-yabuli-ski-desa-salju",
+   "status": "pass"
+  },
+  {
+   "path": "/tour-detail.php?slug=century-cruiseskapal-pesiar-mewah-tiga-ngarai-yangtze-4-hari-3-malam5-hari-4-malam-berangkat-dari-chongqingyichang",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=grand-hyatt-bali",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=hotel-indonesia-kempinski",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=mulia-resort-nusa-dua",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=shangri-la-hotel-surabaya",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=four-seasons-resort-ubud",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=hotel-santika-premiere-yogyakarta",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=aston-hotel-batam",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=ibis-styles-bandung",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=hilton-garden-inn-jakarta",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=batam-view-beach-resort",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=nagoya-hill-hotel-batam",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=holiday-inn-batam",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=pacific-palace-hotel",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=best-western-premier-panbil",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=hotel-borobudur-jakarta",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=artotel-gelora-senayan",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=aryaduta-menteng",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=whitehouse-boutique-hotel",
+   "status": "pass"
+  },
+  {
+   "path": "/hotel-detail.php?slug=pullman-jakarta-central-park",
+   "status": "pass"
+  },
+  {
+   "path": "/attraction-detail.php?slug=tiket-masuk-taman-mini-indonesia-indah",
+   "status": "pass"
+  },
+  {
+   "path": "/attraction-detail.php?slug=monas-observation-deck-ticket",
+   "status": "pass"
+  },
+  {
+   "path": "/attraction-detail.php?slug=waterbom-bali-day-pass",
+   "status": "pass"
+  },
+  {
+   "path": "/attraction-detail.php?slug=candi-borobudur-sunrise-ticket",
+   "status": "pass"
+  },
+  {
+   "path": "/attraction-detail.php?slug=jakarta-aquarium-entry",
+   "status": "pass"
+  },
+  {
+   "path": "/transfer-detail.php?slug=bandara-soekarno-hatta-ke-kota-jakarta",
+   "status": "pass"
+  },
+  {
+   "path": "/transfer-detail.php?slug=bandara-ngurah-rai-ke-kuta-seminyak",
+   "status": "pass"
+  },
+  {
+   "path": "/transfer-detail.php?slug=bandara-yia-ke-malioboro",
+   "status": "pass"
+  },
+  {
+   "path": "/transfer-detail.php?slug=pelabuhan-merak-ke-bandara-soekarno-hatta",
+   "status": "pass"
+  },
+  {
+   "path": "/transfer-detail.php?slug=bandara-juanda-ke-pusat-kota-surabaya",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=argo-bromo-anggrek",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=argo-parahyangan",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=taksaka",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=sancaka",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=argo-wilis",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=argo-parahyangan-jakarta-bandung",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=argo-parahyangan-jakarta-bandung-2",
+   "status": "pass"
+  },
+  {
+   "path": "/train-detail.php?slug=serayu-bandung-jakarta",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=toyota-avanza-jakarta",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=toyota-innova-500000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=honda-brio-250000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=daihatsu-xenia-350000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=toyota-fortuner-800000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=suzuki-ertiga-300000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=mitsubishi-pajero-950000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=honda-civic-450000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=toyota-agya-200000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=daihatsu-terios-400000",
+   "status": "pass"
+  },
+  {
+   "path": "/rental-car-detail.php?slug=qa-qbmxr1it8vrental-qa-city",
+   "status": "pass"
+  },
+  {
+   "path": "/esim-detail.php?slug=esim-indonesia-5gb",
+   "status": "pass"
+  },
+  {
+   "path": "/esim-detail.php?slug=esim-bali-10gb",
+   "status": "pass"
+  },
+  {
+   "path": "/esim-detail.php?slug=sim-card-traveloka-5gb",
+   "status": "pass"
+  },
+  {
+   "path": "/esim-detail.php?slug=pocket-wifi-4g-unlimited",
+   "status": "pass"
+  },
+  {
+   "path": "/esim-detail.php?slug=esim-asia-tenggara-20gb",
+   "status": "pass"
+  },
+  {
+   "path": "/blog-detail.php?slug=panduan-beijing-zh",
+   "status": "pass"
+  },
+  {
+   "path": "/blog-detail.php?slug=tips-memilih-paket-tour-keluarga",
+   "status": "pass"
+  },
+  {
+   "path": "/blog-detail.php?slug=destinasi-favorit-asia-2026",
+   "status": "pass"
+  },
+  {
+   "path": "/blog-detail.php?slug=panduan-traveling-pertama-ke-jepang",
+   "status": "pass"
+  },
+  {
+   "path": "/blog-detail.php?slug=zh-admin-save-test-1788955518",
+   "status": "pass"
+  },
+  {
+   "path": "/blog-detail.php?slug=zh-admin-save-test-1788955541",
+   "status": "pass"
+  },
+  {
+   "path": "/blog-detail.php?slug=zh-admin-save-test-1788955574",
+   "status": "pass"
+  },
+  {
+   "path": "/track.php",
+   "status": "pass"
+  },
+  {
+   "path": "/destinasi.php",
+   "status": "pass"
+  },
+  {
+   "path": "/login.php",
+   "status": "pass"
+  },
+  {
+   "path": "/register.php",
+   "status": "pass"
+  },
+  {
+   "path": "/forgot-password.php",
+   "status": "pass"
+  },
+  {
+   "path": "/wishlist.php",
+   "status": "pass"
+  },
+  {
+   "path": "/collection.php?slug=best-seller",
+   "status": "pass"
+  },
+  {
+   "path": "/tours.php?promo=1",
+   "status": "pass"
+  },
+  {
+   "path": "/tours.php?search=Shanghai",
+   "status": "pass"
+  },
+  {
+   "path": "/tours.php?sort=termurah",
+   "status": "pass"
+  },
+  {
+   "path": "/tours.php?page=2",
+   "status": "pass"
+  },
+  {
+   "path": "/hotels.php?city=Batam",
+   "status": "pass"
+  },
+  {
+   "path": "/version.php",
+   "status": "pass",
+   "kind": "json"
+  }
+ ]
+}

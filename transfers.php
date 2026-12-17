@@ -28,6 +28,7 @@ require_once 'includes/header-shared.php';
 <section class="py-4">
     <div class="container">
         <?php renderBreadcrumb([['label' => t('Transfer Bandara'), 'url' => null]]); ?>
+        <h1 class="h3 fw-bold mb-3"><?= t('Transfer Bandara & Antar Jemput') ?></h1>
 
         <div class="row">
             <div class="col-lg-3 mb-3">
@@ -77,7 +78,7 @@ require_once 'includes/header-shared.php';
                     <div class="col-md-6 col-lg-4">
                         <div class="card tour-card-klook border-0 shadow-sm h-100">
                             <div class="position-relative overflow-hidden rounded-top" style="height: 160px;">
-                                <img src="https://placehold.co/640x400?text=Transfer" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($t, 'name')) ?>">
+                                <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($t, 'name')) ?>">
                                 <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e($t['vehicle_type'] ?? 'Transfer') ?></span>
                                 <?php if (!empty($t['instant_confirmation'])): ?>
                                     <span class="badge bg-success position-absolute top-0 end-0 m-2 shadow-sm" style="font-size: 10px;"><i class="bi bi-lightning-charge-fill me-1"></i><?= t('Instan') ?></span>

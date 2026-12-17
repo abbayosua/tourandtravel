@@ -325,7 +325,7 @@ require_once 'includes/header-shared.php';
                                 <div class="carousel-inner">
                                     <?php foreach ($galleryImages as $i => $img): ?>
                                     <div class="carousel-item <?= $i === 0 ? 'active' : '' ?>">
-                                        <img src="<?= $img ?>" class="img-fluid rounded" style="max-height: 75vh; object-fit: contain;" alt="">
+                                        <img src="<?= $img ?>" class="img-fluid rounded" style="max-height: 75vh; object-fit: contain;" alt="<?= e(tContent($tour, 'title')) ?> <?= $i + 1 ?>">
                                     </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -340,7 +340,7 @@ require_once 'includes/header-shared.php';
                         <div class="modal-footer border-0 justify-content-center">
                             <div class="d-flex gap-2">
                                 <?php foreach ($galleryImages as $i => $img): ?>
-                                <img src="<?= $img ?>" class="rounded-2 gallery-dot <?= $i === 0 ? 'active' : '' ?>" style="width: 50px; height: 40px; object-fit: cover; cursor: pointer; opacity: 0.6;" onerror="this.remove()" onclick="slideTo(<?= $i ?>)">
+                                <img src="<?= $img ?>" class="rounded-2 gallery-dot <?= $i === 0 ? 'active' : '' ?>" style="width: 50px; height: 40px; object-fit: cover; cursor: pointer; opacity: 0.6;" alt="<?= e(tContent($tour, 'title')) ?> <?= $i + 1 ?>" onerror="this.remove()" onclick="slideTo(<?= $i ?>)">
                                 <?php endforeach; ?>
                             </div>
                         </div>
@@ -350,7 +350,7 @@ require_once 'includes/header-shared.php';
 
             <!-- Info Tour -->
             <div class="d-flex align-items-start gap-2">
-                <h2 class="fw-bold flex-grow-1 mb-0"><?= e(tContent($tour, 'title')) ?></h2>
+                <h1 class="h2 fw-bold flex-grow-1 mb-0"><?= e(tContent($tour, 'title')) ?></h2>
                 <button type="button" class="voyage-wish wishlist-btn <?= $detailWishlisted ? 'on' : '' ?>" style="position:static;flex:none;width:38px;height:38px;font-size:16px;" data-tour-id="<?= (int)$tour['id'] ?>" data-testid="detail-wishlist-btn" onclick="return toggleWishlist(this, <?= (int)$tour['id'] ?>, 'tour', event)" title="<?= e(t('Simpan ke wishlist')) ?>" aria-label="<?= e(t('Wishlist')) ?>" aria-pressed="<?= $detailWishlisted ? 'true' : 'false' ?>"><i class="bi bi-heart<?= $detailWishlisted ? '-fill' : '' ?>"></i></button>
             </div>
             <div class="d-flex flex-wrap gap-3 mb-3">

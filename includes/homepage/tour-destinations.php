@@ -1,7 +1,7 @@
 <!-- Destinasi Populer -->
 <section class="py-4">
     <div class="container">
-        <h5 class="fw-bold mb-3"><?= t('Destinasi Populer') ?></h5>
+        <h2 class="h5 fw-bold mb-3"><?= t('Destinasi Populer') ?></h5>
         <?php
         require_once __DIR__ . '/../components/dest-card.php';
         $cityDests = [];

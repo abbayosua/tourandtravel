@@ -89,9 +89,9 @@ require_once 'includes/header-shared.php';
 
     <div class="row">
         <div class="col-lg-8">
-            <img src="https://placehold.co/800x450?text=Airport+Transfer" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="">
+            <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1200&q=80" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="">
 
-            <h2 class="fw-bold"><?= e(tContent($transfer, 'name')) ?></h2>
+            <h1 class="h2 fw-bold"><?= e(tContent($transfer, 'name')) ?></h1>
             <div class="d-flex flex-wrap gap-3 mb-3">
                 <span class="badge bg-primary"><?= e($transfer['vehicle_type'] ?? 'Transfer') ?></span>
                 <span class="text-muted"><i class="bi bi-arrow-left-right me-1"></i><?= e($transfer['from_city']) ?> → <?= e($transfer['to_city']) ?></span>

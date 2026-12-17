@@ -8,6 +8,15 @@ $stmt = db()->prepare("SELECT * FROM collections WHERE slug = ? AND is_active = 
 $stmt->execute([$slug]);
 $collection = $stmt->fetch();
 
+if (!$collection && $slug === '') {
+    $pageTitle = t('Koleksi');
+    require_once 'includes/header-shared.php';
+    echo '<div class="container py-5"><h1 class="h3 fw-bold mb-4">' . t('Koleksi') . '</h1><div class="row g-3">';
+    try { foreach (db()->query("SELECT name, slug FROM collections WHERE is_active=1 ORDER BY sort_order") as $cl) { echo '<div class="col-md-4"><a class="card border-0 shadow-sm h-100 text-decoration-none" href="collection.php?slug=' . urlencode($cl['slug']) . '"><div class="card-body"><h6 class="fw-bold mb-0 text-dark">' . e($cl['name']) . '</h6></div></a></div>'; } } catch (Throwable $e) {}
+    echo '</div></div>';
+    require_once 'includes/footer-shared.php';
+    exit;
+}
 if (!$collection) {
     header('HTTP/1.0 404 Not Found');
     $pageTitle = t('Collection Tidak Ditemukan');
@@ -50,7 +59,7 @@ require_once 'includes/header-shared.php';
         <div class="card border-0 shadow-sm mb-4 overflow-hidden">
             <div style="height: 180px; background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);" class="d-flex align-items-center">
                 <div class="container py-4">
-                    <h3 class="fw-bold text-white mb-1"><?= e(t($collection['name'])) ?></h3>
+                    <h1 class="h3 fw-bold text-white mb-1"><?= e(t($collection['name'])) ?></h1>
                     <?php if ($collection['description']): ?>
                         <p class="text-white mb-0"><?= e(t($collection['description'])) ?></p>
                     <?php endif; ?>

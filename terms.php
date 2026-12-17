@@ -16,7 +16,7 @@ require_once 'includes/header-shared.php';
             ['label' => t('Ketentuan Layanan'), 'url' => null],
         ]); ?>
         <div class="text-center mb-4">
-            <h2 class="fw-bold mb-1"><?= t('Ketentuan Layanan') ?></h2>
+            <h1 class="h2" class="fw-bold mb-1"><?= t('Ketentuan Layanan') ?></h1>
             <p class="text-muted small"><?= e(t('Terakhir diperbarui: September 2026')) ?></p>
         </div>
         <div class="row justify-content-center">

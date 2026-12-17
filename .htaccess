@@ -16,3 +16,9 @@ Options -Indexes
 
 # Endpoint versi publik
 RewriteRule ^version/?$ version.php [L,QSA]
+
+ErrorDocument 404 /404.php
+
+RewriteRule ^robots\.txt$ robots.php [L]
+
+RewriteRule ^sitemap\.xml$ sitemap.php [L]

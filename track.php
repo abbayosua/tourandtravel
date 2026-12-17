@@ -138,7 +138,7 @@ require_once 'includes/header-shared.php';
             <div class="col-md-8 col-lg-6">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4 text-center">
-                        <h5 class="fw-bold mb-1"><?= t('Lacak Booking') ?></h5>
+                        <h1 class="h5 fw-bold mb-1"><?= t('Lacak Booking') ?></h1>
                         <div class="fs-3 fw-bold text-primary my-2"><?= e($booking['booking_code']) ?></div>
 
                         <!-- Status Timeline -->
@@ -257,7 +257,7 @@ require_once 'includes/header-shared.php';
         <div class="row justify-content-center">
             <div class="col-md-6 text-center py-5">
                 <i class="bi bi-search fs-1 text-muted"></i>
-                <h5 class="mt-3 fw-bold"><?= t('Cari Booking') ?></h5>
+                <h1 class="h5 mt-3 fw-bold"><?= t('Cari Booking') ?></h1>
                 <?php if ($code !== ''): ?>
                 <div class="alert alert-danger py-2 small mt-3" data-testid="track-not-found"><?= t('Kode booking tidak ditemukan. Periksa kembali kode Anda.') ?></div>
                 <?php endif; ?>

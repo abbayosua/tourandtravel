@@ -20,7 +20,7 @@ $flightRoutes = db()->query("
         <div class="rounded-4 p-4 p-md-5 mb-5 text-white" data-testid="flight-promo-banner" style="background: linear-gradient(135deg, #b8300f 0%, #d1500a 100%);">
             <div class="row align-items-center g-3">
                 <div class="col-md-8">
-                    <h5 class="fw-bold mb-1"><i class="bi bi-lightning-charge-fill me-2"></i><?= t('Promo Tiket Setiap Hari') ?></h5>
+                    <h2 class="h5 fw-bold mb-1"><i class="bi bi-lightning-charge-fill me-2"></i><?= t('Promo Tiket Setiap Hari') ?></h5>
                     <p class="mb-0 text-white"><?= t('Harga spesial untuk rute favorit — kuota terbatas, pesan sekarang.') ?></p>
                 </div>
                 <div class="col-md-4 text-md-end">
@@ -31,7 +31,7 @@ $flightRoutes = db()->query("
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h5 class="fw-bold mb-1"><?= t('Rute Populer') ?></h5>
+                <h2 class="h5 fw-bold mb-1"><?= t('Rute Populer') ?></h5>
                 <p class="text-muted small mb-0"><?= t('Harga mulai dari — per penumpang, one way') ?></p>
             </div>
             <a href="flights.php" class="btn btn-outline-primary rounded-pill px-4"><?= t('Lihat Semua') ?> <i class="bi bi-arrow-right ms-1"></i></a>

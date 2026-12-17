@@ -80,9 +80,9 @@ require_once 'includes/header-shared.php';
 
     <div class="row">
         <div class="col-lg-8">
-            <img src="https://placehold.co/800x450?text=KAI" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="">
+            <img src="<?= BASE_URL ?>/assets/img/kai.jpeg" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="<?= e($train['name']) ?>">
 
-            <h2 class="fw-bold"><?= e($train['name']) ?></h2>
+            <h1 class="h2 fw-bold"><?= e($train['name']) ?></h1>
             <div class="d-flex flex-wrap gap-3 mb-3">
                 <span class="badge bg-primary"><?= e($train['class']) ?></span>
                 <span class="text-muted"><i class="bi bi-geo-alt me-1"></i><?= e($train['route_from']) ?> → <?= e($train['route_to']) ?></span>

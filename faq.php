@@ -22,7 +22,7 @@ require_once 'includes/header-shared.php';
         <?php renderBreadcrumb([['label' => t('FAQ / Bantuan'), 'url' => null]]); ?>
 
         <div class="text-center mb-4">
-            <h2 class="fw-bold mb-1"><?= t('Pusat Bantuan') ?></h2>
+            <h1 class="h2" class="fw-bold mb-1"><?= t('Pusat Bantuan') ?></h1>
             <p class="text-muted"><?= t('Temukan jawaban atas pertanyaan yang sering diajukan') ?></p>
         </div>
 

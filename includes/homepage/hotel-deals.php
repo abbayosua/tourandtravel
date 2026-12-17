@@ -11,7 +11,7 @@ $hotelDeals = db()->query("SELECT * FROM hotels WHERE is_active = 1 ORDER BY pri
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h5 class="fw-bold mb-1"><?= t('Deal Hotel Terbaik') ?></h5>
+                <h2 class="h5 fw-bold mb-1"><?= t('Deal Hotel Terbaik') ?></h5>
                 <p class="text-muted small mb-0"><?= t('Harga termurah untuk menginap di kota favoritmu') ?></p>
             </div>
             <a href="hotels.php" class="btn btn-outline-primary rounded-pill px-4"><?= t('Lihat Semua') ?> <i class="bi bi-arrow-right ms-1"></i></a>

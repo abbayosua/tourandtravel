@@ -16,7 +16,7 @@ require_once 'includes/header-shared.php';
             ['label' => t('Kebijakan Refund'), 'url' => null],
         ]); ?>
         <div class="text-center mb-4">
-            <h2 class="fw-bold mb-1"><?= t('Kebijakan Refund') ?></h2>
+            <h1 class="h2" class="fw-bold mb-1"><?= t('Kebijakan Refund') ?></h1>
             <p class="text-muted small"><?= e(t('Terakhir diperbarui: September 2026')) ?></p>
         </div>
         <div class="row justify-content-center">

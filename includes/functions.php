@@ -1187,12 +1187,8 @@ function getTourImage($tour, $size = 'medium') {
     ];
     $dim = $dimensions[$size] ?? '640/480';
 
-    // 3. Loremflickr fallback
-    $pool = ['travel', 'beach', 'mountain', 'ocean', 'city', 'nature', 'landscape', 'sea'];
-    $idx = abs(crc32($tour['id'] ?? $tour['title'])) % count($pool);
-    $keyword = $pool[$idx];
-
-    return "https://loremflickr.com/{$dim}/{$keyword}?lock=" . $idx;
+    // 3. Foto nyata deterministik (Unsplash terverifikasi 200) — loremflickr flaky/blank.
+    return getTourImageFallback($tour, $size);
 }
 
 /**
@@ -1350,11 +1346,13 @@ function getTourImages($tourId) {
 function getTourGalleryUrls($tour) {
     $imgs = getTourImages($tour['id'] ?? 0);
     if (!empty($imgs)) {
-        return array_map(function ($r) {
+        $urls = [];
+        foreach ($imgs as $r) {
             $p = (string)($r['image_path'] ?? '');
-            if (preg_match('#^https?://#i', $p)) return $p;
-            return BASE_URL . '/uploads/' . ltrim($p, '/');
-        }, $imgs);
+            if (preg_match('#^https?://#i', $p)) { $urls[] = $p; continue; }
+            if ($p !== '' && is_file(__DIR__ . '/../uploads/' . ltrim($p, '/'))) $urls[] = BASE_URL . '/uploads/' . ltrim($p, '/');
+        }
+        if ($urls) return $urls;
     }
     $kws = getGalleryKeywords($tour);
     $urls = [];

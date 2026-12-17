@@ -8,7 +8,7 @@ $hotelCityStats = db()->query("SELECT city, MIN(price_per_night) AS min_price, C
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h5 class="fw-bold mb-1"><?= t('Kota Populer') ?></h5>
+                <h2 class="h5 fw-bold mb-1"><?= t('Kota Populer') ?></h5>
                 <p class="text-muted small mb-0"><?= t('Harga mulai dari — per malam') ?></p>
             </div>
             <a href="hotels.php" class="btn btn-outline-primary rounded-pill px-4"><?= t('Lihat Semua') ?> <i class="bi bi-arrow-right ms-1"></i></a>

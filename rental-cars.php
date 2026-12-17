@@ -24,6 +24,7 @@ require_once 'includes/header-shared.php';
 <section class="py-4">
     <div class="container">
         <?php renderBreadcrumb([['label' => t('Rental Mobil'), 'url' => null]]); ?>
+        <h1 class="h3 fw-bold mb-3">Sewa mobil &amp; motor</h1>
 
         <div class="row">
             <!-- Sidebar Filter -->
@@ -63,7 +64,7 @@ require_once 'includes/header-shared.php';
                     <div class="col-md-6 col-lg-4">
                         <div class="card tour-card-klook border-0 shadow-sm h-100">
                             <div class="position-relative overflow-hidden rounded-top" style="height: 180px;">
-                                <img src="https://placehold.co/640x480?text=<?= urlencode($car['name']) ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($car, 'name')) ?>">
+                                <img src="https://images.unsplash.com/photo-1526406915894-7bcd65f60845?auto=format&fit=crop&w=800&q=80'name']) ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($car, 'name')) ?>">
                                 <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e($car['car_type']) ?></span>
                             </div>
                             <div class="card-body p-3 d-flex flex-column">

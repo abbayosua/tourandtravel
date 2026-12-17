@@ -48,7 +48,7 @@ require_once 'includes/header-shared.php';
                 <div class="card border-0 shadow-sm klook-auth-card">
                     <div class="card-body p-4 p-md-5">
                         <div class="text-center mb-4">
-                            <h5 class="fw-bold mb-1"><?= t('Lupa Password') ?></h5>
+                            <h1 class="h5 fw-bold mb-1"><?= t('Lupa Password') ?></h1>
                             <p class="text-muted small mb-0"><?= t('Masukkan email Anda untuk menerima tautan reset.') ?></p>
                         </div>
                         <?php if ($error): ?><div class="alert alert-danger py-2 small"><?= e($error) ?></div><?php endif; ?>

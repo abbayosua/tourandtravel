@@ -406,7 +406,7 @@ require_once 'includes/header-shared.php';
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <h4 class="fw-bold mb-1"><?= e(tContent($hotel, 'name')) ?></h4>
+                                <h1 class="h4 fw-bold mb-1"><?= e(tContent($hotel, 'name')) ?></h1>
                                 <div class="d-flex gap-3 align-items-center">
                                     <span class="text-warning"><?= str_repeat('★', $hotel['star_rating']) ?><?= str_repeat('☆', 5 - $hotel['star_rating']) ?></span>
                                     <small class="text-muted"><i class="bi bi-geo-alt"></i> <?= e($hotel['city']) ?></small>

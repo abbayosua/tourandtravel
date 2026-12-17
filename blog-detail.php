@@ -22,7 +22,7 @@ require_once 'includes/header-shared.php';
         <div class="row justify-content-center">
             <div class="col-lg-8">
                 <?php if ($post['cover_image']): ?>
-                    <img src="<?= e($post['cover_image']) ?>" class="w-100 rounded-4 mb-4" style="max-height: 380px; object-fit: cover;" alt="<?= e($pageTitle) ?>">
+                    <img src="<?= e($post['cover_image'] ?: getDestinasiImage('Bali')) ?>" class="w-100 rounded-4 mb-4" style="max-height: 380px; object-fit: cover;" alt="<?= e($pageTitle) ?>" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=1200&q=80'">
                 <?php endif; ?>
                 <h1 class="fw-bold mb-3"><?= e($pageTitle) ?></h1>
                 <p class="text-muted small"><?= $post['published_at'] ? date('d M Y', strtotime($post['published_at'])) : '' ?> · <?= e($post['category'] ?? '') ?></p>

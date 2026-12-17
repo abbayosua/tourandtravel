@@ -25,7 +25,7 @@ if ($crossFocus === 'hotel') {
 <section class="py-4">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0"><?= $vTitle ?></h5>
+            <h2 class="h5 fw-bold mb-0"><?= $vTitle ?></h5>
             <a href="tours.php" class="btn btn-sm btn-outline-primary rounded-pill px-3"><?= t('Lihat Semua') ?></a>
         </div>
         <div class="row g-3">
@@ -41,7 +41,7 @@ if ($crossFocus === 'hotel') {
 <section class="py-4 bg-light">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0"><?= $vTitle ?></h5>
+            <h2 class="h5 fw-bold mb-0"><?= $vTitle ?></h5>
             <a href="hotels.php" class="btn btn-sm btn-outline-primary rounded-pill px-3"><?= t('Lihat Semua') ?></a>
         </div>
         <div class="row g-3">
@@ -57,7 +57,7 @@ if ($crossFocus === 'hotel') {
 <section class="py-4">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0"><?= $vTitle ?></h5>
+            <h2 class="h5 fw-bold mb-0"><?= $vTitle ?></h5>
             <a href="attractions.php" class="btn btn-sm btn-outline-primary rounded-pill px-3"><?= t('Lihat Semua') ?></a>
         </div>
         <div class="row g-3">

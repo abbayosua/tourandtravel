@@ -3,7 +3,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h5 class="fw-bold mb-1"><?= t('Rekomendasi Paket Tour') ?></h5>
+                <h2 class="h5 fw-bold mb-1"><?= t('Rekomendasi Paket Tour') ?></h5>
                 <p class="text-muted mb-0 small"><?= t('Pilihan terbaik untuk liburan Anda') ?></p>
             </div>
             <a href="tours.php" class="btn btn-outline-primary rounded-pill px-4"><?= t('Lihat Semua') ?> <i class="bi bi-arrow-right ms-1"></i></a>

@@ -9,7 +9,7 @@ $trustFocus = isset($siteFocus) ? $siteFocus : 'tour';
 <section class="py-5">
     <div class="container">
         <div class="text-center mb-4">
-            <h5 class="fw-bold">
+            <h2 class="h5 fw-bold">
                 <?php if ($trustFocus === 'hotel'): ?>
                     <?= t('Kenapa Booking Hotel di') ?> <?= siteName() ?>?
                 <?php elseif ($trustFocus === 'flight'): ?>

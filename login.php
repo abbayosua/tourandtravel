@@ -39,7 +39,7 @@ require_once 'includes/header-shared.php';
                     <div class="card-body p-4 p-md-5">
                         <div class="text-center mb-4">
                             <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary mb-3" style="width: 64px; height: 64px;"><i class="bi bi-person-circle fs-2"></i></div>
-                            <h5 class="fw-bold mb-1"><?= t('Masuk') ?></h5>
+                            <h1 class="h5 fw-bold mb-1"><?= t('Masuk') ?></h1>
                             <p class="text-muted small mb-0"><?= t('Selamat datang kembali!') ?></p>
                         </div>
                         <?php if ($error): ?>

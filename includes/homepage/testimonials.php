@@ -2,7 +2,7 @@
 <section class="py-5 bg-light">
     <div class="container">
         <div class="text-center mb-4">
-            <h5 class="fw-bold"><?= t('Apa Kata Mereka?') ?></h5>
+            <h2 class="h5 fw-bold"><?= t('Apa Kata Mereka?') ?></h5>
             <p class="text-muted small"><?= t('Pengalaman pelanggan yang sudah traveling bersama kami') ?></p>
         </div>
         <div class="row g-3">

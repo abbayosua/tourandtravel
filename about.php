@@ -17,7 +17,7 @@ require_once 'includes/header-shared.php';
         ]); ?>
 
         <div class="text-center mb-4">
-            <h2 class="fw-bold mb-1"><?= t('Tentang Kami') ?></h2>
+            <h1 class="h2" class="fw-bold mb-1"><?= t('Tentang Kami') ?></h1>
             <p class="text-muted"><?= e(str_replace(':brand', $brand, t('Mengenal lebih dekat :brand'))) ?></p>
         </div>
 
