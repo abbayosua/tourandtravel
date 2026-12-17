@@ -14,8 +14,9 @@ $minPrice = $_GET['min_price'] ?? null;
 $maxPrice = $_GET['max_price'] ?? null;
 $departure = $_GET['departure'] ?? null;
 $page = (int)($_GET['page'] ?? 1);
+$promoOnly = isset($_GET['promo']) && $_GET['promo'] === '1';
 
-$result = getTours($category, $search, $priceRange, $duration, $rating, $sort, $page, 12, $minPrice, $maxPrice, $departure);
+$result = getTours($category, $search, $priceRange, $duration, $rating, $sort, $page, 12, $minPrice, $maxPrice, $departure, $promoOnly);
 $tours = $result['tours'];
 $total = $result['total'];
 $lastPage = $result['lastPage'];

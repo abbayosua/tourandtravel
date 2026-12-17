@@ -858,7 +858,7 @@ function enumLabel(string $group, $val): string {
 /**
  * Ambil data tours aktif dengan filter lanjutan + sort + pagination
  */
-function getTours($category = null, $search = null, $priceRange = null, $duration = null, $rating = null, $sort = null, $page = 1, $perPage = 12, $minPrice = null, $maxPrice = null, $departure = null) {
+function getTours($category = null, $search = null, $priceRange = null, $duration = null, $rating = null, $sort = null, $page = 1, $perPage = 12, $minPrice = null, $maxPrice = null, $departure = null, $promoOnly = false) {
     // Join flash sale aktif untuk sort berdasarkan harga efektif
     $fsJoin = " LEFT JOIN flash_sales fs ON fs.item_type = 'tour' AND fs.item_id = tours.id AND fs.is_active = 1 AND fs.starts_at <= NOW() AND fs.ends_at > NOW() AND (fs.stock_limit IS NULL OR fs.sold_count < fs.stock_limit)";
     $sql = "SELECT tours.* FROM tours" . $fsJoin . " WHERE tours.is_active = 1";
@@ -866,6 +866,10 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
     $params = [];
     $countParams = [];
 
+    if ($promoOnly) {
+        $promoSql = " AND (category = 'Promo' OR id IN (SELECT item_id FROM flash_sales WHERE item_type='tour' AND is_active=1 AND starts_at<=NOW() AND ends_at>NOW()))";
+        $sql .= $promoSql; $countSql .= $promoSql;
+    }
     if ($category) {
         $sql .= " AND (category = ? OR title LIKE ? OR location_city = ?)";
         $countSql .= " AND (category = ? OR title LIKE ? OR location_city = ?)";

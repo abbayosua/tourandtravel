@@ -474,7 +474,7 @@ require_once 'includes/header-shared.php';
                             <?php
                             require_once 'includes/components/map-leaflet.php';
                             renderMap('hotelMap', [
-                                ['lat' => (float)$hotel['lat'], 'lng' => (float)$hotel['lng'], 'label' => tContent($hotel, 'name'), 'price' => formatRupiah($hotel['price_per_night']), 'link' => null],
+                                ['lat' => (float)$hotel['lat'], 'lng' => (float)$hotel['lng'], 'label' => tContent($hotel, 'name'), 'price' => formatCurrency($cheapestRoomId > 0 ? $cheapestRate : (float)$hotel['price_per_night'], getActiveCurrency(), 'IDR'), 'link' => null],
                             ], (float)$hotel['lat'], (float)$hotel['lng'], 14);
                             ?>
                         <?php else: ?>
@@ -892,7 +892,8 @@ require_once 'includes/header-shared.php';
                                 return;
                             }
                             if (nd) nd.textContent = nights;
-                            if (ns) ns.textContent = nights > 1 ? fmtHotelIDR(subtotal / nights) + ' × ' + nights + ' = ' + fmtHotelIDR(subtotal) : fmtHotelIDR(subtotal);
+                            var nightLabel = document.documentElement.lang && document.documentElement.lang.indexOf('en') === 0 ? (nights === 1 ? 'night' : 'nights') : '<?= t('malam') ?>';
+                            if (ns) ns.textContent = nights > 1 ? fmtHotelIDR(subtotal / nights) + ' × ' + nights + ' ' + nightLabel + ' = ' + fmtHotelIDR(subtotal) : fmtHotelIDR(subtotal);
                             if (discount > 0) {
                                 if (prow) prow.style.display = 'flex';
                                 if (pdisp) pdisp.textContent = '- ' + fmtHotelIDR(discount);

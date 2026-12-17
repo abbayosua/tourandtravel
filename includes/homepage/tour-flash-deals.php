@@ -4,7 +4,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> <?= t('Promo Kilat') ?></h5>
-            <a href="tours.php?<?= (db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1 AND category='Promo'")->fetchColumn() > 0) ? 'category=Promo' : 'sort=termurah' ?>" class="btn btn-sm btn-outline-danger rounded-pill px-3"><?= t('Lihat Semua') ?></a>
+            <a href="tours.php?promo=1" class="btn btn-sm btn-outline-danger rounded-pill px-3"><?= t('Lihat Semua') ?></a>
         </div>
         <div class="row g-3">
             <?php foreach (array_slice($promoTours, 0, 3) as $promo): ?>
@@ -21,7 +21,8 @@
                             <h6 class="fw-semibold small mb-1 text-dark"><?= e(tContent($promo, 'title')) ?></h6>
                             <?php if ($promo['price'] > 0): ?>
 <?php $fsP = getFlashSalePrice((float)$promo['price'], 'tour', (int)$promo['id']); $fsDisc = !empty($fsP['flash']) ? (int)$fsP['flash']['discount_percent'] : 0; $origP = (float)($promo['original_price'] ?? 0); if ($origP <= (float)$promo['price']) $origP = $fsDisc ? (float)$promo['price'] : 0; ?>
-                                <?php if ($fsDisc > 0): ?><span class="badge bg-danger me-1">-<?= $fsDisc ?>%</span><?php endif; ?>
+                                <?php $pctShow = $fsDisc > 0 ? $fsDisc : ($origP > 0 && $origP > (float)$promo['price'] ? (int)round((1 - (float)$promo['price'] / $origP) * 100) : 0); ?>
+                            <?php if ($pctShow > 0): ?><span class="badge bg-danger me-1">-<?= $pctShow ?>%</span><?php endif; ?>
                                 <span class="fw-bold text-primary small"><?= formatCurrencySpan($fsP['price'], $promo['price_currency'] ?? 'IDR') ?></span>
                                 <?php if ($origP > $fsP['price']): ?><small class="text-muted text-decoration-line-through ms-1"><?= formatCurrencySpan($origP, $promo['price_currency'] ?? 'IDR') ?></small><?php endif; ?>
                             <?php else: ?>

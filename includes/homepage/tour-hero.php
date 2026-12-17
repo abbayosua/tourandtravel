@@ -81,7 +81,7 @@ require_once __DIR__ . '/../components/date-picker.php';
                 </div>
                 <?php endforeach; ?>
                 <div class="voyage-pop-foot">
-                    <span><?= t('Total peserta') ?></span>
+                    <span><?= t('Total peserta') ?>: <strong id="voyageWhoTotal">2</strong></span>
                     <button type="button" id="voyageWhoOk"><?= t('Pilih') ?></button>
                 </div>
             </div>
@@ -190,6 +190,7 @@ if(k==='adults')adults=Math.max(1,adults+d);else children=Math.max(0,children+d)
 document.getElementById('voyage-adults').textContent=adults;
 document.getElementById('voyage-children').textContent=children;
 whoVal.textContent=(adults+children)+' <?= t('Peserta') ?>';
+var wt=document.getElementById('voyageWhoTotal'); if(wt) wt.textContent=adults+children;
 })});
 whoOk.addEventListener('click',closeAll);
 })();

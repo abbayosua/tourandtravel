@@ -20,7 +20,7 @@ function renderCategoryGrid($categories, $catIcons = [], $catCounts = []) {
                     <div class="card border-0 shadow-sm text-center py-3 px-3 cat-card klook-cat-card" style="min-width: 100px;">
                         <div class="fs-2 mb-1"><?= $icon ?></div>
                         <h6 class="fw-semibold small mb-0 text-dark"><?= e($cat) ?></h6>
-                        <small class="text-muted"><?= $count ?> <?= t('paket') ?></small>
+                        <small class="text-muted"><?= $count ?> <?= countLabel((int)$count, 'paket', 'paket', 'package', 'packages') ?></small>
                     </div>
                 </a>
                 <?php endforeach; ?>
