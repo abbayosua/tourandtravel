@@ -27,5 +27,6 @@ echo json_encode([
     'commit' => $info['commit'],
     'short' => $info['short'],
     'branch' => $info['branch'],
-    'time' => gmdate('c'),
+    'deployed_at' => ($__hm = @filemtime(__DIR__ . '/.git/HEAD')) ? gmdate('c', $__hm) : null,
+    'server_time' => gmdate('c'),
 ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n";
