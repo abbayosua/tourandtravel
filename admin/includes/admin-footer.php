@@ -117,5 +117,31 @@ document.addEventListener('submit', function (e) {
     });
 })();
 </script>
+<script>
+// CSRF: token otomatis untuk semua form POST dan fetch POST (guard di admin-access.php).
+(function () {
+    var token = <?= json_encode(csrfToken(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    document.querySelectorAll('form').forEach(function (f) {
+        var m = (f.getAttribute('method') || 'GET').toUpperCase();
+        if (m !== 'POST' || f.querySelector('input[name="csrf_token"]')) return;
+        var i = document.createElement('input');
+        i.type = 'hidden'; i.name = 'csrf_token'; i.value = token;
+        f.appendChild(i);
+    });
+    var origFetch = window.fetch;
+    if (origFetch) {
+        window.fetch = function (input, init) {
+            init = init || {};
+            var method = String(init.method || (input && input.method) || 'GET').toUpperCase();
+            if (method === 'POST') {
+                var h = new Headers(init.headers || {});
+                if (!h.has('X-CSRF-Token')) h.set('X-CSRF-Token', token);
+                init.headers = h;
+            }
+            return origFetch.call(this, input, init);
+        };
+    }
+})();
+</script>
 </body>
 </html>

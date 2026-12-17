@@ -58,11 +58,11 @@ try {
 
 // ---------------------------------------------------------------- TRANSLATE AI (dry-run)
 try {
-  let r = await page.request.post(`${BASE}/admin/ajax/tour-translate-ai.php`, { data: '{bukan json' });
+  let r = await page.request.post(`${BASE}/admin/ajax/tour-translate-ai.php`, { headers: { 'X-CSRF-Token': csrf }, data: '{bukan json' });
   expectEq('translate: body invalid ditolak', r.status(), 400);
-  r = await page.request.post(`${BASE}/admin/ajax/tour-translate-ai.php`, { data: { source_lang: 'id', fields: {} } });
+  r = await page.request.post(`${BASE}/admin/ajax/tour-translate-ai.php`, { headers: { 'X-CSRF-Token': csrf }, data: { source_lang: 'id', fields: {} } });
   expectEq('translate: tanpa field ditolak', r.status(), 400);
-  r = await page.request.post(`${BASE}/admin/ajax/tour-translate-ai.php`, { data: { source_lang: 'id', fields: { title: 'QA Judul' }, dry_run: true } });
+  r = await page.request.post(`${BASE}/admin/ajax/tour-translate-ai.php`, { headers: { 'X-CSRF-Token': csrf }, data: { source_lang: 'id', fields: { title: 'QA Judul' }, dry_run: true } });
   const j = JSON.parse(await r.text());
   expectTrue('translate: dry-run tanpa panggil AI', j.ok === true && j.dry_run === true && j.fields.includes('title'), JSON.stringify(j));
 } catch (e) { fail('tour-translate-ai route', e); }
@@ -71,7 +71,7 @@ try {
 try {
   await page.goto(`${BASE}/admin/wa-settings.php`);
   const before = sql(`SELECT COUNT(*) FROM settings`);
-  const wr = await page.request.post(`${BASE}/admin/wa-test.php`, { form: { test_phone: '628123456789', dry_run: '1' }, maxRedirects: 0 });
+  const wr = await page.request.post(`${BASE}/admin/wa-test.php`, { headers: { 'X-CSRF-Token': csrf }, form: { test_phone: '628123456789', dry_run: '1' }, maxRedirects: 0 });
   const loc = wr.headers()['location'] || '';
   await page.goto(loc.startsWith('http') ? loc : `${BASE}/admin/${loc.replace(/^\//, '')}`, { waitUntil: 'domcontentloaded' });
   const body = await page.locator('body').innerText();
@@ -85,6 +85,12 @@ try {
   const j = JSON.parse(await r.text());
   expectTrue('wa-ajax: status JSON jujur', typeof j.success === 'boolean', JSON.stringify(j).slice(0, 200));
   if (j.success === false) expectTrue('wa-ajax: error punya pesan', typeof j.error === 'string' && j.error.length > 0, JSON.stringify(j));
+  await page.goto(`${BASE}/admin/wa-settings.php`);
+  const fr = await page.evaluate(async () => {
+    const res = await fetch('wa-ajax.php', { method: 'POST', body: new URLSearchParams({ action: 'status' }) });
+    return { status: res.status, text: (await res.text()).slice(0, 200) };
+  });
+  expectTrue('wa-ajax: POST dari halaman tidak 403', fr.status === 200, JSON.stringify(fr));
 } catch (e) { fail('wa-ajax route', e); }
 
 // ---------------------------------------------------------------- RESELLER TOPUP (dry-run)
@@ -96,7 +102,7 @@ try {
   await page.goto(`${BASE}/admin/reseller-topups.php`);
   const row = page.locator('div.card', { hasText: 'Rp 1.000' }).first();
   expectTrue('topup QA tampil', (await row.count()) >= 1, String(tid));
-  const tr = await page.request.post(`${BASE}/admin/reseller-topups.php`, { form: { action: 'approved', topup_id: String(tid), admin_note: 'QA dry-run', dry_run: '1' }, maxRedirects: 0 });
+  const tr = await page.request.post(`${BASE}/admin/reseller-topups.php`, { headers: { 'X-CSRF-Token': csrf }, form: { action: 'approved', topup_id: String(tid), admin_note: 'QA dry-run', dry_run: '1' }, maxRedirects: 0 });
   const loc = tr.headers()['location'] || '';
   await page.goto(loc.startsWith('http') ? loc : `${BASE}/admin/${loc.replace(/^\//, '')}`, { waitUntil: 'domcontentloaded' });
   const body = await page.locator('body').innerText();

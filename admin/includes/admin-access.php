@@ -264,3 +264,15 @@ function adminFlashHtml(): string {
     return '<div class="alert alert-' . $type . ' alert-dismissible fade show" role="alert" data-testid="admin-flash">'
         . e($f['msg'] ?? '') . '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
 }
+
+// Guard CSRF terpusat untuk semua POST admin. Token boleh dari field form
+// atau header X-CSRF-Token (fetch/AJAX). Form & fetch diberi token oleh
+// admin-footer.php, jadi handler lama yang belum memanggil csrfCheck ikut aman.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $csrfSent = (string)($_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    $csrfKnown = (string)($_SESSION['csrf_token'] ?? '');
+    if ($csrfSent === '' || $csrfKnown === '' || !hash_equals($csrfKnown, $csrfSent)) {
+        http_response_code(403);
+        exit('CSRF');
+    }
+}
