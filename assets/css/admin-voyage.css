@@ -223,3 +223,20 @@ body {
         box-shadow: none !important;
     }
 }
+
+/* Kontras teks admin (WCAG AA) */
+#adminContent .table thead th { color: #5a6268 !important; }
+#adminContent .btn-outline-secondary { color: #5a6268 !important; }
+#adminContent .btn-outline-primary { color: #0a58ca !important; }
+#adminContent .nav-link:not(.active) { color: #495a73 !important; }
+#adminContent .badge.bg-info:not(.text-dark) { color: #052c65 !important; }
+#adminContent .fs-3.text-info, #adminContent .fs-6.text-info { color: #055160 !important; }
+#adminContent .fs-3.text-warning, #adminContent .fs-6.text-warning,
+#adminContent p.text-warning { color: #664d03 !important; }
+#adminContent .btn-warning { color: #212529 !important; }
+#adminContent .btn-info { color: #052c65 !important; }
+#adminContent .btn-outline-warning { color: #664d03 !important; }
+#adminContent .btn-outline-info { color: #055160 !important; }
+@media (max-width: 991.98px) {
+    #adminContent .booking-table .action-icons { flex-wrap: wrap !important; }
+}

@@ -47,6 +47,19 @@ node tests/admin/qa-settings.mjs
 # 6) Modul sisa: koleksi, hero slide, ulasan, price alert, analytics,
 #    sales report/CSV, email log, payments, reseller pricing, corporate rates, logout.
 node tests/admin/qa-misc.mjs
+
+# 7) Route "blocked" dengan aman: dry-run WA/push/topup/AI + aksi baca-saja.
+node tests/admin/qa-blocked.mjs
+
+# 8) Aksesibilitas (nama tombol, label input, kontras), fokus keyboard,
+#    performa, empty state, dan id error.
+node tests/admin/qa-a11y.mjs
+
+# 9) Inventaris 68 route lengkap + endpoint /version cocok HEAD.
+#    Untuk domain terdeploy:
+#    QA_VERSION_URLS=https://demo.tourandtravel.web.id/version,https://tourandtravel.web.id/version \
+#      node tests/admin/qa-routes.mjs
+node tests/admin/qa-routes.mjs
 ```
 
 Inventaris seluruh route + status dogfood: `tests/admin/ROUTES.md`.

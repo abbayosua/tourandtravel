@@ -63,6 +63,9 @@ function auditInPage() {
     const hides = cs.overflowX === 'hidden' || cs.overflow === 'hidden' || cs.textOverflow === 'ellipsis';
     if (clippedX && hides && ['TD', 'TH'].includes(el.tagName)) {
       issues.push({ kind: 'cell-clip', sel: desc(el), text: clip(txt), detail: `${el.scrollWidth}>${el.clientWidth}` });
+    } else if (clippedX && ['TD', 'TH'].includes(el.tagName) && !hides) {
+      // Teks meluber keluar sel (menimpa kolom sebelah) walau tidak di-clip.
+      issues.push({ kind: 'cell-overflow', sel: desc(el), text: clip(txt), detail: `${el.scrollWidth}>${el.clientWidth}` });
     } else if (clippedX && hides && el.classList.contains('btn')) {
       issues.push({ kind: 'btn-clip', sel: desc(el), text: clip(txt), detail: `${el.scrollWidth}>${el.clientWidth}` });
     } else if (cs.textOverflow === 'ellipsis' && clippedX && txt.length > 3) {

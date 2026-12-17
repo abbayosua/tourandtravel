@@ -54,6 +54,12 @@ if (!$fields) {
     exit;
 }
 
+// Dry-run untuk QA: validasi input tanpa memanggil API AI.
+if (!empty($input['dry_run'])) {
+    echo json_encode(['ok' => true, 'dry_run' => true, 'source_lang' => $src, 'fields' => array_keys($fields)], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 require_once '../../includes/atria.php';
 
 try {

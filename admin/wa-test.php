@@ -12,6 +12,12 @@ if (!$phone) {
     exit;
 }
 
+$dryRun = !empty($_POST['dry_run']);
+if ($dryRun) {
+    header('Location: wa-settings.php?message=' . urlencode(sprintf(t('Dry-run: pesan WA ke %s tidak dikirim.'), $phone)));
+    exit;
+}
+
 $sent = sendWA($phone, "✅ *Test Notifikasi*\n\nHalo! Ini adalah pesan test dari *" . siteName() . "*.\nNotifikasi WhatsApp berfungsi dengan baik.\n\n" . date('d/m/Y H:i'));
 
 if ($sent) {

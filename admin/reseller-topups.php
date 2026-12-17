@@ -23,6 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $topup = $stmt->fetch();
 
         if ($topup) {
+            // Dry-run untuk QA: validasi target tanpa mengubah topup/saldo/kirim email.
+            if (!empty($_POST['dry_run'])) {
+                header('Location: reseller-topups.php?msg=dry-run' . ($filterUser ? '&user_id=' . $filterUser : ''));
+                exit;
+            }
             $sets = ["status = ?", "admin_note = ?", "approved_at = NOW()"];
             $vals = [$action, $adminNote];
             $vals[] = $topupId;
@@ -87,9 +92,13 @@ require_once 'includes/admin-header.php';
 <h4 class="fw-bold mb-3"><i class="bi bi-wallet2 me-2"></i><?= t('Topup Reseller') ?></h4>
 
 <?php if (isset($_GET['msg'])): ?>
+    <?php if ($_GET['msg'] === 'dry-run'): ?>
+        <div class="alert alert-info py-2"><?= t('Dry-run: topup tidak diubah dan saldo tidak berubah.') ?></div>
+    <?php else: ?>
     <div class="alert alert-<?= $_GET['msg'] === 'approved' ? 'success' : 'warning' ?> py-2">
         <?= sprintf(t('Topup berhasil di-%s.'), e($_GET['msg'])) ?>
     </div>
+    <?php endif; ?>
 <?php endif; ?>
 
 <!-- Filter -->

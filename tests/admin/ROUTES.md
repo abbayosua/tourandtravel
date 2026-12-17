@@ -94,7 +94,7 @@ Bukti otomatis (semua di `tests/admin/`):
 |---|---|---|---|---|
 | `admin/resellers.php` | — | Reseller | ✅ Pass | Render bersih (read-only). |
 | `admin/reseller-pricing.php` | `?edit=<id>` | Reseller | ✅ Pass | `qa-misc` create/toggle/delete. |
-| `admin/reseller-topups.php` | `?user_id=` | Reseller | 🟡 Blocked | Approve/reject mengubah saldo wallet + kirim email; aksi finansial nyata. |
+| `admin/reseller-topups.php` | `?user_id=` | Reseller | ✅ Pass | `qa-blocked` dry-run: approve tidak mengubah status/saldo dan tidak kirim email. Approve nyata sengaja tidak dijalankan. |
 | `admin/corporate-rates.php` | — | Korporat | ✅ Pass | `qa-misc` create/toggle. |
 | `admin/admins.php` | `?action=create|edit&id=` | Users/Admin | ✅ Pass | `qa-crud` create/edit grant/hapus + RBAC staff. |
 | `admin/nav-menus.php` | `?edit=new|`<id>` | Nav | ✅ Pass | `qa-crud` CRUD + toggle. |
@@ -102,18 +102,18 @@ Bukti otomatis (semua di `tests/admin/`):
 | `admin/currency-settings.php` | — | Setting | ✅ Pass | Simpan kurs & FX buffer; refresh kurs 🟡 eksternal. |
 | `admin/chat-settings.php`, `loyalty-settings.php` | — | Setting | ✅ Pass | `qa-settings`. |
 | `admin/wa-settings.php` | — | Setting | ✅ Pass | Simpan idempoten. Connect/disconnect & QR 🟡 butuh server WA. |
-| `admin/wa-test.php` | — | Setting | 🟡 Blocked | Butuh server WA eksternal. |
-| `admin/wa-ajax.php` | `POST action=…` | Setting | 🟡 Blocked | Butuh server WA eksternal. |
+| `admin/wa-test.php` | `POST test_phone=&dry_run=1` | Setting | ✅ Pass | `qa-blocked` dry-run: tidak kirim WA, pesan jujur tampil. |
+| `admin/wa-ajax.php` | `?action=status` | Setting | ✅ Pass | `qa-blocked` aksi baca-saja; connect/QR tidak dijalankan. |
 | `admin/push-notifications.php` | — | Setting | ✅ Pass | Render + JS bersih. Kirim push 🟡 butuh FCM. |
 | `admin/email-log.php` | `?event=` | Email | ✅ Pass | Render/filter. Resend kini POST; pengiriman nyata 🟡. |
-| `admin/appearance.php` | — | Setting | 🟡 Blocked | Disembunyikan dari sidebar; GET 302 (bukan halaman publik). |
+| `admin/appearance.php` | — | Setting | ✅ Pass | Render 200 untuk superadmin (halaman tersembunyi dari sidebar). |
 | `admin/panduan.php` | — | Panduan | ✅ Pass | Render bersih. |
-| `admin/ajax/send-push.php` | `POST` | AJAX | 🟡 Blocked | Butuh FCM server key. |
-| `admin/ajax/tour-translate-ai.php` | `POST` | AJAX | 🟡 Blocked | Butuh API AI eksternal. |
+| `admin/ajax/send-push.php` | `POST` `dry_run=1` | AJAX | ✅ Pass | `qa-blocked` validasi + dry-run; kirim FCM nyata sengaja tidak dijalankan. |
+| `admin/ajax/tour-translate-ai.php` | `POST` `dry_run=1` | AJAX | ✅ Pass | `qa-blocked` validasi + dry-run; API AI nyata sengaja tidak dipanggil. |
 
 ## Ringkasan
 
 - Cakupan: seluruh 68 file route admin (66 halaman + 2 AJAX) ada di tabel.
-- ✅ Pass: 62 file route.
-- 🟡 Blocked (eksternal/finansial/by-design, bukan bug): 6 route — `reseller-topups.php`, `wa-test.php`, `wa-ajax.php`, `appearance.php`, `ajax/send-push.php`, `ajax/tour-translate-ai.php`.
+- ✅ Pass: 68 file route.
+- 🟡 Blocked: 0 route. Aksi nyata yang tetap sengaja TIDAK dijalankan (hanya dry-run/baca-saja): kirim WA, kirim push FCM, approve/reject topup, panggil API AI, connect/QR WA.
 - ⬜ Belum: 0 route. Aksi minor yang belum diotomasi: bulk set bahasa di `tours.php`, export CSV `accounting.php`.

@@ -94,5 +94,28 @@ document.addEventListener('submit', function (e) {
     }
 });
 </script>
+<script>
+// A11y: nama aksesibel untuk kontrol ikon-only + input tanpa label eksplisit.
+(function () {
+    var labels = <?= json_encode([
+        'bi-pencil' => t('Edit'), 'bi-trash' => t('Hapus'), 'bi-eye' => t('Lihat'),
+        'bi-plus-lg' => t('Tambah'), 'bi-search' => t('Cari'), 'bi-arrow-clockwise' => t('Muat ulang'),
+        'bi-x-lg' => t('Tutup'), 'bi-chevron-left' => t('Sebelumnya'), 'bi-chevron-right' => t('Berikutnya'),
+    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    document.querySelectorAll('#adminContent a.btn, #adminContent button.btn, #adminContent button.btn-close').forEach(function (el) {
+        if ((el.getAttribute('aria-label') || '').trim() || (el.getAttribute('title') || '').trim() || (el.innerText || '').trim()) return;
+        var icon = el.querySelector('i.bi');
+        var cls = icon ? Array.prototype.find.call(icon.classList, function (c) { return c.indexOf('bi-') === 0 && c !== 'bi'; }) : '';
+        el.setAttribute('aria-label', labels[cls] || (el.classList.contains('btn-close') ? labels['bi-x-lg'] : '<?= e(t('Aksi')) ?>'));
+    });
+    document.querySelectorAll('#adminContent input, #adminContent select, #adminContent textarea').forEach(function (el) {
+        if (['hidden', 'submit', 'button'].indexOf(el.type) !== -1) return;
+        if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label')) return;
+        if (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')) return;
+        var name = (el.getAttribute('placeholder') || el.getAttribute('name') || '').replace(/[\[\]_]+/g, ' ').trim();
+        if (name) el.setAttribute('aria-label', name);
+    });
+})();
+</script>
 </body>
 </html>

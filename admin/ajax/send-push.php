@@ -56,10 +56,6 @@ if ($target === 'user' && $userId <= 0) {
 
 require_once '../../includes/fcm-push.php';
 
-if (!defined('FCM_SERVER_KEY') || FCM_SERVER_KEY === '') {
-    jsonPushError('FCM_SERVER_KEY belum dikonfigurasi', 500);
-}
-
 $msgs = ['id' => [$titleId, $bodyId]];
 if ($titleEn !== '' && $bodyEn !== '') $msgs['en'] = [$titleEn, $bodyEn];
 if ($titleZh !== '' && $bodyZh !== '') $msgs['zh'] = [$titleZh, $bodyZh];
@@ -80,6 +76,16 @@ $tokens = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if (!count($tokens)) {
     jsonPushError(t('Tidak ada device/token ditemukan untuk target ini'));
+}
+
+// Dry-run untuk QA/preview: hitung target tanpa mengirim ke FCM.
+if (!empty($input['dry_run'])) {
+    echo json_encode(['ok' => true, 'dry_run' => true, 'target' => $target, 'tokens' => count($tokens)]);
+    exit;
+}
+
+if (!defined('FCM_SERVER_KEY') || FCM_SERVER_KEY === '') {
+    jsonPushError('FCM_SERVER_KEY belum dikonfigurasi', 500);
 }
 
 $sent = 0;
