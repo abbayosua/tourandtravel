@@ -618,7 +618,12 @@ require_once 'includes/header-shared.php';
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
                     <div class="card-body p-4">
-                        <?php $headRoomId = 0; $headRoomRate = (float)$hotel['price_per_night']; foreach ($hotelRooms as $hr0) { if ($hr0['stock'] >= 1) { $headRoomId = (int)$hr0['id']; $headRoomRate = (float)$hr0['rate']; break; } } if ($prefillRoomId > 0) { foreach ($hotelRooms as $hr0) { if ((int)$hr0['id'] === $prefillRoomId) { $headRoomId = $prefillRoomId; $headRoomRate = (float)$hr0['rate']; break; } } } ?>
+                        <?php
+                        $headRoomId = 0; $headRoomRate = 0.0;
+                        foreach ($hotelRooms as $hr0) { if ((int)$hr0['stock'] >= 1 && ($headRoomRate <= 0 || (float)$hr0['rate'] < $headRoomRate)) { $headRoomRate = (float)$hr0['rate']; $headRoomId = (int)$hr0['id']; } }
+                        if ($headRoomRate <= 0) $headRoomRate = (float)$hotel['price_per_night'];
+                        if ($prefillRoomId > 0) { foreach ($hotelRooms as $hr0) { if ((int)$hr0['id'] === $prefillRoomId) { $headRoomId = $prefillRoomId; $headRoomRate = (float)$hr0['rate']; break; } } }
+                        ?>
                         <h5 class="fw-bold text-primary mb-3"><span id="roomRateHeading"><?= formatCurrencySpan($headRoomRate, 'IDR') ?></span> <small class="fw-normal text-muted fs-6"><?= t('/malam') ?></small></h5>
 
                         <!-- Price Alert -->

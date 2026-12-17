@@ -30,6 +30,31 @@ function promoEligibleTours(int $limit = 6): array {
         return $st->fetchAll();
     } catch (Throwable $e) { return []; }
 }
+function getCollectionTours(array $coll, int $min = 4, int $max = 24): array {
+    $tours = [];
+    try {
+        $st = db()->prepare("SELECT item_type, item_id FROM collection_items WHERE collection_id = ? ORDER BY sort_order ASC");
+        $st->execute([(int)$coll['id']]);
+        $ids = [];
+        foreach ($st->fetchAll() as $it) { if ($it['item_type'] === 'tour') $ids[] = (int)$it['item_id']; }
+        if ($ids) {
+            $in = implode(',', array_fill(0, count($ids), '?'));
+            $q = db()->prepare("SELECT * FROM tours WHERE id IN ($in) AND is_active = 1 AND price > 0");
+            $q->execute($ids);
+            $tours = $q->fetchAll();
+        }
+        if (count($tours) < $min) {
+            $have = array_map(fn($t) => (int)$t['id'], $tours);
+            $fill = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY best_seller DESC, rating DESC, total_reviews DESC")->fetchAll();
+            foreach ($fill as $ft) {
+                if (in_array((int)$ft['id'], $have, true)) continue;
+                $tours[] = $ft; $have[] = (int)$ft['id'];
+                if (count($tours) >= $min) break;
+            }
+        }
+    } catch (Throwable $e) {}
+    return array_slice($tours, 0, $max);
+}
 function countLabel($n, $oneId, $manyId, $oneEn, $manyEn) {
     $lang = getCurrentLang();
     if ($lang === 'en') return ((int)$n === 1 ? $oneEn : $manyEn);
@@ -874,7 +899,7 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
     $countParams = [];
 
     if ($promoOnly) {
-        $promoSql = " AND (tours.category = 'Promo' OR tours.id IN (SELECT fs2.item_id FROM flash_sales fs2 WHERE fs2.item_type='tour' AND fs2.is_active=1 AND fs2.starts_at<=NOW() AND fs2.ends_at>NOW()))";
+        $promoSql = " AND (tours.category = 'Promo' OR (tours.original_price IS NOT NULL AND tours.original_price > tours.price) OR tours.id IN (SELECT fs2.item_id FROM flash_sales fs2 WHERE fs2.item_type='tour' AND fs2.is_active=1 AND fs2.starts_at<=NOW() AND fs2.ends_at>NOW()))";
         $sql .= $promoSql; $countSql .= $promoSql;
     }
     if ($category) {

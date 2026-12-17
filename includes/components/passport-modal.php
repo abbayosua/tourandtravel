@@ -11,7 +11,7 @@
     <div class="passport-viewer__backdrop" data-passport-close></div>
     <div class="passport-viewer__panel" role="dialog" aria-modal="true" aria-label="<?= t('Foto Paspor') ?>">
         <button type="button" class="passport-viewer__close" data-passport-close aria-label="<?= t('Tutup') ?>">&times;</button>
-        <img id="passportViewerImg" src="" alt="<?= t('Foto Paspor') ?>" data-testid="passport-modal-img">
+        <img id="passportViewerImg" alt="<?= t('Foto Paspor') ?>" data-testid="passport-modal-img">
     </div>
 </div>
 <style>

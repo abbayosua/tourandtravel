@@ -941,3 +941,32 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .status-menu summary i{font-size:.8rem}
 .status-menu summary::after{content:'';}
 }
+
+.leaflet-container{overflow:hidden!important;max-width:100%!important}
+#hotelsMap,.leaflet-container{width:100%!important}
+
+.min-w-0{min-width:0}
+@media(max-width:576px){.min-w-0 .badge{white-space:normal;text-align:left}}
+
+/* Mobile frontend: tap target, stack, no clip (Batch Frontend 1) */
+@media(max-width:576px){
+  .btn,.nav-link,.voyage-icon,.voyage-btn{min-height:40px;display:inline-flex;align-items:center}
+  .voyage-title{font-size:clamp(28px,9vw,40px);line-height:1.15}
+  .form-search-row,.voyage-search{flex-direction:column!important}
+  .form-search-row .search-field,.voyage-search .voyage-field{border-right:0!important;border-bottom:1px solid #E4E7EE;width:100%!important}
+  .form-search-row .search-btn,.voyage-go{width:100%!important;margin-top:8px;min-height:48px}
+  .sticky-top{position:static!important;top:auto!important}
+  .gallery-thumb{height:64px!important}
+  .table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .voyage-chips{flex-wrap:wrap!important}
+  .hotel-sort-row,.d-flex.gap-1.flex-wrap{width:100%}
+  .hotel-sort-row .btn{flex:1 1 auto}
+  .voyage-pop,.voyage-room-pop{max-width:calc(100vw - 24px)}
+  .modal-dialog{margin:8px}
+}
+@media(max-width:768px){
+  #voyageHotelCityList{display:none}
+  .voyage-pop-right{right:auto!important;left:0!important;max-width:calc(100vw - 24px)}
+  .dest-img{height:110px}
+  .dest-overlay .fw-semibold{font-size:12px}
+}

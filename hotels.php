@@ -229,13 +229,13 @@ require __DIR__ . '/includes/homepage/hotel-hero.php';
                 <div id="hotelContent">
                 <?php if (count($displayHotels) > 0): ?>
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
+                    <div class="min-w-0 flex-grow-1">
                         <?php if (!empty($bestSellerFallback)): ?><span class="badge bg-info text-dark me-2"><?= t('Belum ada hotel berbendera Best Seller — menampilkan semua hotel') ?></span><?php endif; ?><small class="text-muted"><span id="hotelResultCount" data-total="<?= $usingLive ? count($displayHotels) : (int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1" . $whereSql)->fetchColumn() ?>"><?= $usingLive ? count($displayHotels) : (int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1" . $whereSql)->fetchColumn() ?></span> <?= countLabel(count($displayHotels), 'hotel ditemukan', 'hotel ditemukan', 'hotel found', 'hotels found') ?></small>
                         <?php if (!$usingLive): ?>
                         <span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:11px"><i class="bi bi-patch-check-fill me-1"></i><?= t('Hotel mitra langsung — pesan di sini tanpa perantara') ?></span>
                         <?php endif; ?>
                     </div>
-                    <div class="d-flex gap-1">
+                    <div class="d-flex gap-1 flex-wrap">
                         <?php if ($usingLive): ?>
                         <button type="button" data-hotel-sort="price" onclick="sortLiveHotels('price')" class="btn btn-sm <?= $sort === 'price' ? 'btn-primary' : 'btn-outline-secondary' ?> rounded-pill"><?= t('Harga Termurah') ?></button>
                         <button type="button" data-hotel-sort="price_desc" onclick="sortLiveHotels('price_desc')" class="btn btn-sm <?= $sort === 'price_desc' ? 'btn-primary' : 'btn-outline-secondary' ?> rounded-pill"><?= t('Harga Termahal') ?></button>

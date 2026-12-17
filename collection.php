@@ -17,7 +17,7 @@ if (!$collection) {
     exit;
 }
 
-$pageTitle = $collection['name'];
+$pageTitle = $collection['name'] === 'Best Seller' ? t('Terlaris') : $collection['name'];
 
 // Ambil item collection (tours dulu, fallback attraction)
 $items = db()->prepare("SELECT item_type, item_id FROM collection_items WHERE collection_id = ? ORDER BY sort_order ASC");
@@ -27,18 +27,8 @@ foreach ($items->fetchAll() as $it) {
     if ($it['item_type'] === 'tour') $tourIds[] = (int)$it['item_id'];
 }
 
-$tours = [];
-if (count($tourIds)) {
-    $in = implode(',', array_fill(0, count($tourIds), '?'));
-    $st = db()->prepare("SELECT * FROM tours WHERE id IN ($in) AND is_active = 1");
-    $st->execute($tourIds);
-    $tours = $st->fetchAll();
-}
-
-// Fallback: best seller jika collection kosong
-if (empty($tours)) {
-    $tours = db()->query("SELECT * FROM tours WHERE is_active = 1 AND best_seller = 1 LIMIT 8")->fetchAll();
-}
+// Sumber list SAMA dengan section home: isi koleksi + lengkapi ke minimal 4.
+$tours = getCollectionTours($collection, 4, 24);
 
 $wishlistIds = [];
 if (isLoggedIn()) {
@@ -53,7 +43,7 @@ require_once 'includes/header-shared.php';
     <div class="container">
         <?php renderBreadcrumb([
             ['label' => t('Beranda'), 'url' => 'index.php'],
-            ['label' => $collection['name'], 'url' => null],
+            ['label' => $collection['name'] === 'Best Seller' ? t('Terlaris') : $collection['name'], 'url' => null],
         ]); ?>
 
         <!-- Header Collection -->

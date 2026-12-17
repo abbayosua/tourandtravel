@@ -43,29 +43,9 @@ $heroSub = t('Temukan paket tour impian Anda dari ratusan destinasi');
 $collections = db()->query("SELECT * FROM collections WHERE is_active = 1 ORDER BY sort_order ASC LIMIT 3")->fetchAll();
 $collectionTours = [];
 foreach ($collections as $coll) {
-    $items = db()->prepare("SELECT item_type, item_id FROM collection_items WHERE collection_id = ? ORDER BY sort_order ASC LIMIT 8");
-    $items->execute([$coll['id']]);
-    $ids = [];
-    foreach ($items->fetchAll() as $it) {
-        if ($it['item_type'] === 'tour') $ids[] = (int)$it['item_id'];
-    }
-    if (count($ids)) {
-        $in = implode(',', array_fill(0, count($ids), '?'));
-        $st = db()->prepare("SELECT * FROM tours WHERE id IN ($in) AND is_active = 1 AND price > 0");
-        $st->execute($ids);
-        $collectionTours[$coll['id']] = $st->fetchAll();
-    }
-    if (count($collectionTours[$coll['id']] ?? []) < 4) {
-        // Lengkapi: best_seller aktif dulu, lalu rating tertinggi (section tak pernah 1 kartu + area kosong)
-        $existing = array_map(fn($t) => (int)$t['id'], $collectionTours[$coll['id']] ?? []);
-        $fill = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY best_seller DESC, rating DESC, total_reviews DESC")->fetchAll();
-        foreach ($fill as $ft) {
-            if (in_array((int)$ft['id'], $existing, true)) continue;
-            $collectionTours[$coll['id']][] = $ft; $existing[] = (int)$ft['id'];
-            if (count($collectionTours[$coll['id']]) >= 4) break;
-        }
-    }
+    $collectionTours[$coll['id']] = getCollectionTours($coll, 4, 8);
 }
+
 
 require_once 'includes/header-shared.php';
 ?>
