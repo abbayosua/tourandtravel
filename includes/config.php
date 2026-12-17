@@ -43,7 +43,8 @@ if ($cfgEnvBase && !$cfgIsLocal) {
         if (preg_match('#^(.*)/admin(/|$)#', $scriptDir, $m)) {
             $scriptDir = $m[1];
         }
-        define('BASE_URL', 'http://localhost' . $scriptDir);
+        // Pakai HTTP_HOST apa adanya agar port dev (mis. :2401) ikut; sebelumnya port hilang.
+        define('BASE_URL', 'http://' . $host . $scriptDir);
     } elseif ($host !== '') {
         define('BASE_URL', $scheme . '://' . $host);
     } else {

@@ -213,7 +213,7 @@ require_once 'includes/admin-header.php';
                         <input type="number" name="max_participants" class="form-control" min="1" value="20">
                     </div>
                     <div class="mb-3 form-check">
-                        <input type="checkbox" name="is_active" class="form-check-input" id="isActive">
+                        <input type="checkbox" name="is_active" class="form-check-input" id="isActive" <?= ($_SERVER['REQUEST_METHOD'] === 'POST' ? isset($_POST['is_active']) : true) ? 'checked' : '' ?>>
                         <label class="form-check-label" for="isActive"><?= t('Aktif (tampilkan di halaman publik)') ?></label>
                     </div>
                 </div>

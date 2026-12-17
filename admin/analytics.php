@@ -20,7 +20,7 @@ $verticalLabels = ['tour' => t('Tour'), 'hotel' => t('Hotel'), 'flight' => t('Pe
 // Top produk lintas vertikal (Top 10)
 $topProducts = [];
 foreach (analyticsSalesUnion($from, $to, $vertFilter ?: null) as $r) {
-    if (in_array($r['status'], ['cancelled'], true)) continue;
+    if (!in_array($r['status'], ['confirmed', 'paid'], true)) continue;
     $key = $r['btype'] . '|' . $r['item_title'];
     if (!isset($topProducts[$key])) $topProducts[$key] = ['title' => $r['item_title'], 'type' => $r['btype'], 'n' => 0, 'total' => 0.0];
     $topProducts[$key]['n']++;

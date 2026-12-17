@@ -13,8 +13,10 @@ $error = '';
 
 // Resend manual: kirim ulang subject + template terakhir berdasarkan event & email
 // (body tidak disimpan penuh — resend memakai generic dengan subject sama).
-if (isset($_GET['resend'])) {
-    $id = (int)$_GET['resend'];
+// POST + CSRF: aksi kirim email tidak boleh bisa dipicu GET/prefetch.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $id = (int)$_POST['resend'];
     $st = db()->prepare("SELECT * FROM email_log WHERE id = ?");
     $st->execute([$id]);
     $row = $st->fetch();
@@ -115,7 +117,11 @@ require_once __DIR__ . '/includes/admin-header.php';
                         </td>
                         <td><small class="text-muted"><?= date('d/m H:i', strtotime($r['created_at'])) ?></small></td>
                         <td class="text-end">
-                            <a href="email-log.php?resend=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Resend') ?></a>
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                <input type="hidden" name="resend" value="<?= (int)$r['id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-primary"><?= t('Resend') ?></button>
+                            </form>
                         </td>
                     </tr>
                 <?php endforeach; ?>

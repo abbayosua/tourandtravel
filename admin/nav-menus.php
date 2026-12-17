@@ -127,7 +127,7 @@ require_once 'includes/admin-header.php';
 <td><?= $i['show_in_menu'] ? '✅' : '—' ?></td>
 <td><form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm border-0 text-white text-decoration-none bg-<?= $i['is_active'] ? 'success' : 'secondary' ?>"><?= $i['is_active'] ? t('Aktif') : t('Nonaktif') ?></button></form></td>
 <td><a href="nav-menus.php?edit=<?=$i['id']?>" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
-<form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
+<form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></td>
 </tr><?php endforeach; ?></tbody></table></div></div>
 <?php require_once 'includes/confirm-modal.php'; ?>
 <?php require_once 'includes/admin-footer.php'; ?>

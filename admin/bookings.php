@@ -20,6 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['refund_action'], $_PO
 }
 
 // Update status (with table/type mapping)
+// Kunci unik modal per baris. Vertikal tour memakai id polos demi kompatibilitas
+// selector e2e lama; vertikal lain wajib berprefiks karena id antar tabel bisa sama.
+function bookingModalKey(string $btype, int $id): string {
+    return $btype === 'tour' ? (string)$id : $btype . '-' . $id;
+}
+
 $tableMap = [
     'tour' => 'bookings',
     'attraction' => 'attraction_bookings',
@@ -66,7 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['update_status']) || 
         $sets = ["status = ?"];
         $vals = [$status];
         foreach ($extraSets as $es) $sets[] = $es;
-        if ($hasAdminNote && $note !== '') { $sets[] = "admin_note = ?"; $vals[] = $note; }
+        // Hanya sentuh catatan bila form memang mengirim field admin_note,
+        // supaya catatan bisa dikosongkan dan form status/COGS tidak menghapusnya.
+        if ($hasAdminNote && array_key_exists('admin_note', $_POST)) { $sets[] = "admin_note = ?"; $vals[] = $note; }
         if ($hasCogs && $cogs !== null) { $sets[] = "cogs = ?"; $vals[] = $cogs; }
         $vals[] = $id;
         db()->prepare("UPDATE `$table` SET " . implode(", ", $sets) . " WHERE id = ?")->execute($vals);
@@ -325,6 +333,14 @@ if (!function_exists('bookingStatusLabel')) { function bookingStatusLabel($st) {
 require_once 'includes/admin-header.php';
 ?>
 
+<style>
+/* Panel status hanya tampil saat <details> terbuka; JS memindahkan panel ke body saat open. */
+.status-menu:not([open]) > .status-menu-panel{display:none!important}
+/* Hanya kolom AKSI yang sticky. Kolom STATUS yang ikut dipin membuat pill
+   menutupi sebagian kolom Kontak/Qty saat lebar 1280-1440. */
+#adminContent .admin-table th.col-status,#adminContent .admin-table td.col-status{position:static!important;right:auto!important;left:auto!important;box-shadow:none!important}
+</style>
+
 <?php if (isset($_GET['refund_msg'])): ?>
     <div class="alert alert-<?= $_GET['refund_msg'] === 'ok' ? 'success' : 'danger' ?> py-2 small" data-testid="refund-admin-msg">
         <?= e($_GET['rmsg'] ?? '') ?>
@@ -381,7 +397,7 @@ require_once 'includes/admin-header.php';
                 </thead>
                 <tbody>
                     <?php foreach ($paged as $b): ?>
-                    <?php $btype = $b['btype']; ?>
+                    <?php $btype = $b['btype']; $modalKey = bookingModalKey($btype, (int)$b['id']); ?>
                     <tr>
                         <td><?= $b['id'] ?></td>
                         <td><strong class="small" style="font-size: 11px;"><?= e($b['booking_code'] ?? '-') ?></strong></td>
@@ -410,7 +426,7 @@ require_once 'includes/admin-header.php';
                             <?php endif; ?>
                             <a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $b['phone']) ?>" target="_blank" class="text-success small"><?= e($b['phone']) ?></a>
                             <?php if ($btype === 'tour' && !empty($participantMap[$b['id']])): ?>
-                            <button type="button" class="btn btn-sm btn-outline-secondary d-block mt-1" data-bs-toggle="modal" data-bs-target="#paxModal<?= $b['id'] ?>" data-testid="pax-view-<?= $b['id'] ?>"><i class="bi bi-people"></i> <?= t('Peserta') ?> (<?= count($participantMap[$b['id']]) ?>)</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary d-block mt-1" data-bs-toggle="modal" data-bs-target="#paxModal<?= $modalKey ?>" data-testid="pax-view-<?= $modalKey ?>"><i class="bi bi-people"></i> <?= t('Peserta') ?> (<?= count($participantMap[$b['id']]) ?>)</button>
                             <?php endif; ?>
                         </td>
                         <td class="col-status">
@@ -439,10 +455,10 @@ require_once 'includes/admin-header.php';
                                     <?php endif; ?>
                                 </div>
                             </details>
-                            <button class="btn btn-sm btn-outline-secondary mt-1" data-bs-toggle="modal" data-bs-target="#noteModal<?= $b['id'] ?>" title="<?= t('Catatan internal') ?>"><i class="bi bi-sticky"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary mt-1" data-bs-toggle="modal" data-bs-target="#noteModal<?= $modalKey ?>" title="<?= t('Catatan internal') ?>"><i class="bi bi-sticky"></i></button>
                             <form method="POST" class="d-inline" data-confirm="<?= t('Hapus booking ini?') ?>" data-confirm-title="<?= t('Hapus Booking') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_booking" value="<?= $b['id'] ?>"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></div>
                             <!-- Modal catatan internal -->
-                            <div class="modal fade" id="noteModal<?= $b['id'] ?>" tabindex="-1">
+                            <div class="modal fade" id="noteModal<?= $modalKey ?>" tabindex="-1">
                               <div class="modal-dialog modal-sm">
                                 <div class="modal-content">
                                   <form method="POST" data-submit-once action="bookings.php?update_status=<?= $b['id'] ?>&status=<?= e($b['status']) ?>&type=<?= $btype ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="update_status" value="<?= $b['id'] ?>"><input type="hidden" name="status" value="<?= e($b['status']) ?>"><input type="hidden" name="type" value="<?= $btype ?>">
@@ -476,9 +492,9 @@ require_once 'includes/admin-header.php';
 
 
 <?php // Modal pax di luar <table> agar position:fixed bekerja benar ?>
-<?php foreach ($paged as $b): $btype = $b['btype']; ?>
+<?php foreach ($paged as $b): $btype = $b['btype']; $modalKey = bookingModalKey($btype, (int)$b['id']); ?>
 <?php if ($btype === 'tour' && !empty($participantMap[$b['id']])): ?>
-                            <div class="modal fade" id="paxModal<?= $b['id'] ?>" tabindex="-1">
+                            <div class="modal fade" id="paxModal<?= $modalKey ?>" tabindex="-1">
                               <div class="modal-dialog modal-lg modal-dialog-scrollable">
                                 <div class="modal-content">
                                   <div class="modal-header py-2"><h6 class="modal-title"><?= t('Data Peserta') ?> — <?= e($b['booking_code'] ?? '') ?></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
@@ -502,7 +518,7 @@ require_once 'includes/admin-header.php';
                                       </div>
                                     </div>
                                     <div class="modal-footer py-2 justify-content-end">
-                                      <button type="submit" class="btn btn-primary btn-sm" data-testid="pax-save-<?= (int)$b['id'] ?>"><?= t('Simpan Nama') ?></button>
+                                      <button type="submit" class="btn btn-primary btn-sm" data-testid="pax-save-<?= $modalKey ?>"><?= t('Simpan Nama') ?></button>
                                     </div>
                                   </form>
                                   <form method="POST" data-submit-once enctype="multipart/form-data" class="border-top p-2">
@@ -511,12 +527,12 @@ require_once 'includes/admin-header.php';
                                     <div class="d-flex gap-2 align-items-end flex-wrap">
                                       <div class="flex-grow-1">
                                         <label class="form-label small mb-1"><?= t('Tambah peserta') ?></label>
-                                        <input type="text" name="new_pax_name" class="form-control form-control-sm" placeholder="<?= t('Nama lengkap sesuai paspor') ?>" data-testid="pax-new-name-<?= (int)$b['id'] ?>">
+                                        <input type="text" name="new_pax_name" class="form-control form-control-sm" placeholder="<?= t('Nama lengkap sesuai paspor') ?>" data-testid="pax-new-name-<?= $modalKey ?>">
                                       </div>
                                       <div class="flex-grow-1">
                                         <input type="file" name="new_pax_file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
                                       </div>
-                                      <button type="submit" class="btn btn-outline-primary btn-sm" data-testid="pax-add-<?= (int)$b['id'] ?>"><i class="bi bi-plus-lg"></i></button>
+                                      <button type="submit" class="btn btn-outline-primary btn-sm" data-testid="pax-add-<?= $modalKey ?>"><i class="bi bi-plus-lg"></i></button>
                                     </div>
                                   </form>
                                 </div>

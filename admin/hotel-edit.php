@@ -20,14 +20,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $price = (float)($_POST['price'] ?? 0);
     $desc = trim($_POST['description'] ?? '');
     if (!$name || !$city) $error = t('Nama & kota wajib diisi');
+    $coverImage = $item['cover_image'];
+    if (!$error && isset($_FILES['cover_image']) && $_FILES['cover_image']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $upload = uploadGambar($_FILES['cover_image'], __DIR__ . '/../uploads');
+        if ($upload['success']) {
+            if ($coverImage && str_starts_with($coverImage, BASE_URL . '/uploads/')) {
+                $oldFile = __DIR__ . '/../uploads/' . basename($coverImage);
+                if (is_file($oldFile)) @unlink($oldFile);
+            }
+            $coverImage = BASE_URL . '/uploads/' . $upload['filename'];
+        } else {
+            $error = $upload['message'];
+        }
+    }
     if (!$error) {
         $slug = buatSlug($name);
         $nameEn = trim($_POST['name_en'] ?? '');
         $descEn = trim($_POST['description_en'] ?? '');
         $nameZh = trim($_POST['name_zh'] ?? '');
         $descZh = trim($_POST['description_zh'] ?? '');
-        $st = db()->prepare("UPDATE hotels SET name=?, slug=?, city=?, star_rating=?, price_per_night=?, description=?, name_en=?, description_en=?, name_zh=?, description_zh=? WHERE id=?");
-        $st->execute([$name, $slug, $city, $stars, $price, $desc, $nameEn ?: null, $descEn ?: null, $nameZh ?: null, $descZh ?: null, $id]);
+        $st = db()->prepare("UPDATE hotels SET name=?, slug=?, city=?, star_rating=?, price_per_night=?, description=?, cover_image=?, name_en=?, description_en=?, name_zh=?, description_zh=? WHERE id=?");
+        $st->execute([$name, $slug, $city, $stars, $price, $desc, $coverImage, $nameEn ?: null, $descEn ?: null, $nameZh ?: null, $descZh ?: null, $id]);
         header('Location: hotels.php?msg=updated'); exit;
     }
 }
@@ -37,7 +50,7 @@ require_once 'includes/admin-header.php';
 ?>
 <h4 class="fw-bold mb-3"><?= t('Edit Hotel') ?></h4>
 <?php if ($error): ?><div class="alert alert-danger py-2"><?=$error?></div><?php endif; ?>
-<form method="POST" data-submit-once>
+<form method="POST" data-submit-once enctype="multipart/form-data">
 <div class="row">
 <div class="col-md-8">
 <div class="card border-0 shadow-sm mb-3"><div class="card-body">
@@ -47,6 +60,9 @@ require_once 'includes/admin-header.php';
 <div class="mb-3"><label class="form-label"><?= t('Deskripsi') ?> (ID)</label><textarea name="description" class="form-control" rows="5"><?=e($item['description'])?></textarea></div>
 <div class="mb-3"><label class="form-label"><?= t('Deskripsi') ?> (EN)</label><textarea name="description_en" class="form-control" rows="3" placeholder="<?= t('Kosongkan untuk memakai versi ID') ?>"><?=e($item['description_en'] ?? '')?></textarea></div>
 <div class="mb-3"><label class="form-label"><?= t('Deskripsi') ?> (中文)</label><textarea name="description_zh" class="form-control" rows="3" placeholder="<?= t('Kosongkan untuk memakai versi ID') ?>"><?=e($item['description_zh'] ?? '')?></textarea></div>
+<div class="mb-3"><label class="form-label"><?= t('Gambar Cover') ?></label>
+<?php if (!empty($item['cover_image'])): ?><div class="mb-1"><img src="<?= e($item['cover_image']) ?>" alt="" style="max-height:100px;border-radius:8px;" onerror="this.style.display='none'"></div><?php endif; ?>
+<input type="file" name="cover_image" class="form-control" accept="image/jpeg,image/png,image/webp"><div class="form-text"><?= t('Kosongkan untuk mempertahankan cover saat ini.') ?></div></div>
 </div></div></div>
 <div class="col-md-4">
 <div class="card border-0 shadow-sm mb-3"><div class="card-body">

@@ -51,9 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
     exit;
 }
 
-// Tandai expired manual
-if (isset($_GET['expire'])) {
-    db()->prepare("UPDATE payments SET status='expired' WHERE id=? AND status='pending'")->execute([(int)$_GET['expire']]);
+// Tandai expired manual (POST + CSRF; bukan GET agar tidak terpicu prefetch)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['expire'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    db()->prepare("UPDATE payments SET status='expired' WHERE id=? AND status='pending'")->execute([(int)$_POST['expire']]);
     header('Location: payments.php?msg=updated');
     exit;
 }
@@ -306,7 +307,11 @@ require_once __DIR__ . '/includes/admin-header.php';
                         <td><small class="text-muted"><?= formatDate($r['created_at']) ?></small></td>
                         <td class="text-end">
                             <?php if ($r['status'] === 'pending'): ?>
-                                <a href="payments.php?expire=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-secondary" onclick="return confirm('<?= t('Tandai pembayaran ini kedaluwarsa?') ?>')"><?= t('Tandai Kedaluwarsa') ?></a>
+                                <form method="POST" class="d-inline" data-confirm="<?= t('Tandai pembayaran ini kedaluwarsa?') ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                    <input type="hidden" name="expire" value="<?= (int)$r['id'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"><?= t('Tandai Kedaluwarsa') ?></button>
+                                </form>
                             <?php else: ?>
                                 -
                             <?php endif; ?>

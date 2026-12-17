@@ -97,7 +97,7 @@ require_once 'includes/admin-header.php';
                         <td><?= (int)$r['stock'] ?></td>
                         <td class="text-nowrap">
                             <a class="btn btn-sm btn-outline-primary" href="hotel-rooms.php?hotel_id=<?= $hotelId ?>&edit=<?= $r['id'] ?>"><?= t('Edit') ?></a>
-                            <form method="POST" data-submit-once class="d-inline" data-confirm="<?= t('Hapus kamar ini?') ?>"')">
+                            <form method="POST" data-submit-once class="d-inline" data-confirm="<?= t('Hapus kamar ini?') ?>">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= $r['id'] ?>">
                                 <button class="btn btn-sm btn-outline-danger"><?= t('Hapus') ?></button>

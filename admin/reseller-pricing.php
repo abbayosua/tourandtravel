@@ -150,7 +150,7 @@ require_once 'includes/admin-header.php';
                         <td class="text-end">
                             <a href="?edit=<?= $p['id'] ?>" class="btn btn-sm btn-outline-primary" title="<?= t('Edit') ?>"><i class="bi bi-pencil"></i></a>
                             <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $p['id'] ?>"><button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button></form>
-                            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"')"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
+                            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                         </td>
                     </tr>
                     <?php endforeach; ?>

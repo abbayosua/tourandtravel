@@ -230,7 +230,16 @@ require_once 'includes/admin-header.php';
 </div>
 
 <script>
-var I18N_WA = {connect: <?= t('Hubungkan Nomor Baru') ?>, qrNew: <?= t('QR Baru') ?>, leaving: <?= t('Memutuskan...') ?>, disconnect: <?= t('Putuskan Koneksi') ?>, connected: <?= t('Terhubung') ?>, off: <?= t('Putus') ?>, disconnected: <?= t('Koneksi WhatsApp berhasil diputuskan.') ?>, disconnectFail: <?= t('Gagal memutuskan koneksi.') ?>};
+var I18N_WA = <?= json_encode([
+    'connect' => t('Hubungkan Nomor Baru'),
+    'qrNew' => t('QR Baru'),
+    'leaving' => t('Memutuskan...'),
+    'disconnect' => t('Putuskan Koneksi'),
+    'connected' => t('Terhubung'),
+    'off' => t('Putus'),
+    'disconnected' => t('Koneksi WhatsApp berhasil diputuskan.'),
+    'disconnectFail' => t('Gagal memutuskan koneksi.'),
+], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 const WA_AJAX = 'wa-ajax.php';
 let qrPollInterval = null;
 

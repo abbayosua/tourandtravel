@@ -1,0 +1,40 @@
+# QA Admin (Session ADMIN)
+
+Cek otomatis panel admin. Tidak menyentuh file milik Session Frontend.
+
+## Prasyarat
+
+- Server lokal dari worktree admin, mis. `php -S 127.0.0.1:2401`
+- MySQL lokal (default `mysql -uroot tourandtravel`; tanpa password di mesin ini)
+- `node_modules` utama tersedia (symlink boleh): `ln -s ../tourandtravel/node_modules node_modules`
+- Akun admin QA di DB lokal:
+
+```sql
+INSERT INTO admins (username, password_hash, role)
+VALUES ('qa-admin', '<hash password qa-pass-123>', 'superadmin')
+ON DUPLICATE KEY UPDATE role='superadmin';
+```
+
+Buat hash: `php -r 'echo password_hash("qa-pass-123", PASSWORD_DEFAULT);'`
+
+## Jalankan
+
+```bash
+# 1) Jelajah semua halaman admin + deteksi PHP/JS error, link mati,
+#    gambar rusak, ID ganda, dan overlap tabel Booking di berbagai lebar.
+node tests/admin/qa-admin.mjs
+
+# Versi bahasa lain (opsional):
+QA_LANG=en node tests/admin/qa-admin.mjs
+QA_LANG=zh node tests/admin/qa-admin.mjs
+
+# 2) CRUD nyata: hotel (+cover), promo, FAQ kategori/item, nav menu,
+#    akun staff + RBAC, tour (+cover/galeri), booking (catatan/status/hapus),
+#    dan alur frontend -> admin -> track -> hapus.
+node tests/admin/qa-crud.mjs
+```
+
+Variabel opsional: `QA_BASE_URL` (default `http://127.0.0.1:2401`),
+`QA_ADMIN_USER`/`QA_ADMIN_PASS`, `QA_MYSQL_BIN`, `QA_MYSQL_ARGS`.
+
+Hasil JSON + screenshot: `tests/admin/out/` (diabaikan git).

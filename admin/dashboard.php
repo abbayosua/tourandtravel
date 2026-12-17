@@ -94,18 +94,18 @@ require_once 'includes/admin-header.php';
 <!-- 8 KPI Cards -->
 <div class="row g-3 mb-4">
     <?php
+    $verticalCount = count(analyticsBookingTables());
     $kpiCards = [
-        [t('Tour Aktif'), number_format($totalTours), 'bi-map', 'primary', t('Aktif')],
-        [t('Total Booking'), number_format($totalBookings), 'bi-ticket-perforated', 'info', t('Semua status, semua vertikal')],
-        [t('Pending'), number_format($totalPending), 'bi-hourglass-split', 'warning', t('Menunggu')],
-        [t('Confirmed'), number_format($totalConfirmed), 'bi-check-circle', 'success', t('Confirmed+Paid, 8 vertikal')],
-        [t('Revenue (semua periode, Confirmed+Paid)'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', t('Confirmed+Paid, 8 vertikal')],
-        [t('Net Profit'), formatRupiah($netProfit), 'bi-graph-up-arrow', $netProfit >= 0 ? 'success' : 'danger', t('Laba bersih')],
-        [t('Avg Order Value'), formatRupiah($aov), 'bi-receipt', 'info', t('Revenue / transaksi Confirmed+Paid')],
-        [t('Conversion Rate'), $conversionRate . '%', 'bi-percent', 'warning', t('Confirmed+Paid / total booking')],
+        [t('Tour Aktif'), number_format($totalTours), 'bi-map', 'primary', t('Aktif'), false],
+        [t('Total Booking'), number_format($totalBookings), 'bi-ticket-perforated', 'info', t('Semua status, semua vertikal'), false],
+        [t('Pending'), number_format($totalPending), 'bi-hourglass-split', 'warning', t('Menunggu'), false],
+        [t('Confirmed'), number_format($totalConfirmed), 'bi-check-circle', 'success', sprintf(t('Confirmed+Paid, %d vertikal'), $verticalCount), false],
+        [t('Revenue (semua periode, Confirmed+Paid)'), formatRupiah($totalRevenue), 'bi-currency-dollar', 'primary', sprintf(t('Confirmed+Paid, %d vertikal'), $verticalCount), true],
+        [t('Net Profit'), formatRupiah($netProfit), 'bi-graph-up-arrow', $netProfit >= 0 ? 'success' : 'danger', t('Laba bersih'), true],
+        [t('Avg Order Value'), formatRupiah($aov), 'bi-receipt', 'info', t('Revenue / transaksi Confirmed+Paid'), true],
+        [t('Conversion Rate'), $conversionRate . '%', 'bi-percent', 'warning', t('Confirmed+Paid / total booking'), false],
     ];
-    $valueClass = ['Revenue', 'Net Profit', 'Avg Order Value'];
-    foreach ($kpiCards as [$label, $val, $icon, $color, $foot]):
+    foreach ($kpiCards as [$label, $val, $icon, $color, $foot, $compact]):
     ?>
     <div class="col-6 col-md-3">
         <div class="card border-0 shadow-sm stat-card h-100" data-testid="kpi-<?= preg_replace('/[^a-z]/', '', strtolower($label)) ?>">
@@ -113,7 +113,7 @@ require_once 'includes/admin-header.php';
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <div class="text-muted small mb-1"><?= $label ?></div>
-                        <div class="<?= in_array($label, $valueClass, true) ? 'fs-6 fw-bold' : 'fs-3 fw-bold' ?> text-<?= $color === 'primary' ? 'dark' : $color ?>"><?= $val ?></div>
+                        <div class="<?= $compact ? 'fs-6 fw-bold' : 'fs-3 fw-bold' ?> text-<?= $color === 'primary' ? 'dark' : $color ?>"><?= $val ?></div>
                     </div>
                     <div class="rounded-circle bg-<?= $color ?> bg-opacity-10 text-<?= $color ?> d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                         <i class="bi <?= $icon ?> fs-4"></i>
