@@ -18,19 +18,38 @@ $sort = $_GET['sort'] ?? 'price';
 $fromCities = array_values(array_unique(array_filter(db()->query("SELECT DISTINCT route_from FROM trains WHERE is_active = 1 ORDER BY route_from")->fetchAll(PDO::FETCH_COLUMN))));
 // Chip "Jakarta Kota, Jakarta" dinormalisasi ke opsi nyata yang ada (Gambir) agar selected cocok persis.
 $jkMap = ['jakarta kota' => 'Gambir', 'jakarta' => 'Gambir'];
-$normCity = function ($v) use ($fromCities, $jkMap) {
+$normCity = function ($v, array $cities) use ($jkMap) {
     $v = trim((string)$v);
     if ($v === '') return $v;
-    if (in_array($v, $fromCities, true)) return $v;
+    if (in_array($v, $cities, true)) return $v;
     $key = strtolower(explode(',', $v)[0]);
-    if (isset($jkMap[$key]) && in_array($jkMap[$key], $fromCities, true)) return $jkMap[$key];
-    foreach ($fromCities as $c) { if (strtolower($c) === $key || stripos($c, $key) !== false || $key === 'jakarta' && stripos($c, 'gambir') !== false) return $c; }
-    if ($key === 'jakarta') { foreach ($fromCities as $c) { if (stripos($c, 'jakarta') !== false) return $c; } }
+    if (isset($jkMap[$key]) && in_array($jkMap[$key], $cities, true)) return $jkMap[$key];
+    foreach ($cities as $c) { if (strtolower($c) === $key || stripos($c, $key) !== false) return $c; }
     return $v;
 };
-$routeFrom = $normCity($routeFrom);
+$routeFrom = $normCity($routeFrom, $fromCities);
 $toCities = array_values(array_unique(array_filter(db()->query("SELECT DISTINCT route_to FROM trains WHERE is_active = 1 ORDER BY route_to")->fetchAll(PDO::FETCH_COLUMN))));
-$routeTo = $normCity($routeTo);
+$routeTo = $normCity($routeTo, $toCities);
+// Pilih stasiun yang paling tepat untuk nama kota: nama stasiun persis > kota persis > mengandung.
+$findStationLabel = function (string $key) {
+    global $KERETA_STATION_MAP;
+    $key = strtolower(trim($key));
+    if ($key === '') return '';
+    $best = ''; $bestScore = -1;
+    foreach ($KERETA_STATION_MAP as $lbl) {
+        $parts = explode(' - ', $lbl, 2);
+        $seg = explode(',', $parts[1] ?? '');
+        $name = strtolower(trim($seg[0] ?? ''));
+        $city = strtolower(trim($seg[1] ?? ''));
+        $score = -1;
+        if ($name === $key) $score = 3;
+        elseif ($city === $key) $score = 2;
+        elseif (str_contains($city, $key)) $score = 1;
+        elseif (str_contains($name, $key)) $score = 0;
+        if ($score > $bestScore) { $bestScore = $score; $best = $lbl; }
+    }
+    return $bestScore >= 0 ? $best : '';
+};
 $classes = db()->query("SELECT DISTINCT class FROM trains WHERE is_active = 1 AND class IS NOT NULL ORDER BY class")->fetchAll(PDO::FETCH_COLUMN);
 
 $trains = [];
@@ -44,12 +63,12 @@ if ($search && $routeFrom && $routeTo) {
     $toCode = $KERETA_STATION_CODE_MAP[$routeTo] ?? '';
     // Normalisasi kata kunci chip ("Jakarta Kota, Jakarta" → label stasiun penuh)
     if (!$fromCode) {
-        $key = strtolower(explode(',', $routeFrom)[0]);
-        foreach ($KERETA_STATION_MAP as $c => $lbl) { if (stripos($lbl, $key) !== false) { $fromCode = $c; break; } }
+        $lbl = $findStationLabel(explode(',', $routeFrom)[0] ?? $routeFrom);
+        if ($lbl) $fromCode = $KERETA_STATION_CODE_MAP[$lbl] ?? '';
     }
     if (!$toCode) {
-        $key = strtolower(explode(',', $routeTo)[0]);
-        foreach ($KERETA_STATION_MAP as $c => $lbl) { if (stripos($lbl, $key) !== false) { $toCode = $c; break; } }
+        $lbl = $findStationLabel(explode(',', $routeTo)[0] ?? $routeTo);
+        if ($lbl) $toCode = $KERETA_STATION_CODE_MAP[$lbl] ?? '';
     }
 
     if ($fromCode && $toCode) {
@@ -72,6 +91,7 @@ if ($search && $routeFrom && $routeTo) {
                     'datetime' => $dt,
                     'name' => $t['train_name'] ?? '',
                     'fare' => $t['train_fare'] ?? '',
+                    'seat' => (string)($t['train_seat'] ?? ''),
                 ];
                 $trains[] = [
                     'id' => 'kereta_' . md5($t['train_code'] . $dt),
@@ -88,6 +108,7 @@ if ($search && $routeFrom && $routeTo) {
                     'is_kereta_api' => true,
                     'train_code' => $t['train_code'],
                     'book_token' => $token,
+                    'seat' => (string)($t['train_seat'] ?? ''),
                 ];
             }
         } else {
@@ -220,12 +241,13 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                             <?php if (!empty($tr['is_kereta_api'])): ?>
                             <div class="position-relative overflow-hidden rounded-top d-flex align-items-center justify-content-center bg-light" style="height: 160px;">
                                 <i class="bi bi-train-front fs-1 text-primary"></i>
-                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e($tr['class']) ?></span>
+                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e(($tr['class'] ?? '') !== '' ? $tr['class'] : t('Kelas tidak disebutkan')) ?></span>
+                                <?php if (!empty($tr['seat'])): ?><span class="badge bg-success position-absolute top-0 end-0 m-2 shadow-sm"><?= t('Sisa') ?> <?= (int)$tr['seat'] ?></span><?php endif; ?>
                             </div>
                             <?php else: ?>
                             <div class="position-relative overflow-hidden rounded-top" style="height: 160px;">
                                 <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=640&q=80" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($tr, 'name')) ?>">
-                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e($tr['class']) ?></span>
+                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e(($tr['class'] ?? '') !== '' ? $tr['class'] : t('Kelas tidak disebutkan')) ?></span>
                             </div>
                             <?php endif; ?>
                             <div class="card-body p-3 d-flex flex-column">

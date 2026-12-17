@@ -68,6 +68,10 @@ node tests/admin/qa-security.mjs
 # 11) Checkout pesawat live (butuh internet): breakdown tarif/biaya, bagasi,
 #     fare rules, kartu sembunyi saat VA, validasi kartu server, mobile overflow.
 node tests/admin/qa-flight-checkout.mjs
+
+# 12) Booking KAI live (butuh internet): total 2 penumpang, kursi/sisa jujur,
+#     validasi nama/NIK/email, label kelas penyedia, mobile overflow.
+node tests/admin/qa-kai-checkout.mjs
 ```
 
 Inventaris seluruh route + status dogfood: `tests/admin/ROUTES.md`.

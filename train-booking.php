@@ -43,9 +43,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_submitted'] ?? '') ==
     for ($i = 0; $i < $paxCount; $i++) {
         $title = trim($_POST['title'][$i] ?? 'Mr');
         $nm = trim($_POST['pname'][$i] ?? '');
-        $idn = preg_replace('/\D/', '', (string)($_POST['pid'][$i] ?? ''));
+        $idn = strtoupper(preg_replace('/[^0-9A-Za-z]/', '', (string)($_POST['pid'][$i] ?? '')));
         if ($nm === '') $errors[] = sprintf(t('Nama penumpang %d harus diisi'), $i + 1);
-        if (strlen($idn) < 8) $errors[] = sprintf(t('Nomor identitas penumpang %d tidak valid'), $i + 1);
+        elseif (mb_strlen($nm) < 3 || !preg_match('/^[\p{L} .\x27-]+$/u', $nm)) $errors[] = sprintf(t('Nama penumpang %d minimal 3 huruf (huruf/spasi).'), $i + 1);
+        if ($idn === '') $errors[] = sprintf(t('Nomor identitas penumpang %d wajib diisi'), $i + 1);
+        elseif (ctype_digit($idn) && strlen($idn) !== 16) $errors[] = sprintf(t('NIK penumpang %d harus 16 digit'), $i + 1);
+        elseif (!ctype_digit($idn) && (strlen($idn) < 6 || strlen($idn) > 12)) $errors[] = sprintf(t('Nomor paspor penumpang %d harus 6-12 karakter'), $i + 1);
         $pax[] = [
             'title' => in_array($title, ['Mr', 'Mrs', 'Ms'], true) ? $title : 'Mr',
             'name' => $nm,
@@ -55,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_submitted'] ?? '') ==
 
     if (!$sel) $errors[] = t('Sesi pemesanan kedaluwarsa. Silakan cari jadwal ulang.');
     if ($phone === '') $errors[] = t('No. WhatsApp harus diisi');
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = t('Format email tidak valid');
 
     $t = null;
     $d = null;
@@ -323,14 +327,18 @@ require_once 'includes/header-shared.php';
                 <div class="card border-0 shadow-sm">
                     <div class="card-body p-4">
                         <h5 class="fw-bold mb-3"><?= t('Ringkasan') ?></h5>
+                        <?php $unitPrice = (float)preg_replace('/\D/', '', (string)$sel['fare']); ?>
                         <table class="table table-borderless small mb-0">
                             <tr><td class="text-muted ps-0"><?= t('Kereta') ?></td><td class="fw-semibold text-end"><?= e($sel['name']) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Kode') ?></td><td class="fw-semibold text-end"><?= e($sel['code']) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Kelas') ?></td><td class="fw-semibold text-end"><?= e($sel['class']) ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Kelas') ?></td><td class="fw-semibold text-end"><?= e(($sel['class'] ?? '') !== '' ? $sel['class'] : t('Kelas tidak disebutkan')) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Rute') ?></td><td class="fw-semibold text-end"><?= e($sel['from']) ?> → <?= e($sel['to']) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Tanggal') ?></td><td class="fw-semibold text-end"><?= formatDate($sel['date']) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Jam') ?></td><td class="fw-semibold text-end"><?= e($sel['datetime']) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Harga/orang') ?></td><td class="fw-semibold text-primary text-end"><?= formatRupiah((float)str_replace('.', '', (string)$sel['fare'])) ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Harga/orang') ?></td><td class="fw-semibold text-primary text-end"><?= formatRupiah($unitPrice) ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Total') ?> (<span id="paxTotalLabel">1</span> <?= t('penumpang') ?>)</td><td class="fw-bold text-primary text-end" id="totalPrice"><?= formatRupiah($unitPrice) ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Sisa kursi') ?></td><td class="fw-semibold text-end"><?= isset($sel['seat']) && $sel['seat'] !== '' ? (int)$sel['seat'] : t('Dicek saat booking') ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Nomor kursi') ?></td><td class="fw-semibold text-end"><?= t('Ditetapkan penyedia KAI') ?></td></tr>
                         </table>
                     </div>
                 </div>
@@ -341,8 +349,13 @@ require_once 'includes/header-shared.php';
         (function () {
             var sel = document.getElementById('paxCount');
             if (!sel) return;
+            var unit = <?= json_encode($unitPrice) ?>;
             function sync() {
                 var n = parseInt(sel.value, 10) || 1;
+                var lbl = document.getElementById('paxTotalLabel');
+                if (lbl) lbl.textContent = n;
+                var tp = document.getElementById('totalPrice');
+                if (tp) tp.textContent = 'Rp ' + (unit * n).toLocaleString('id-ID');
                 document.querySelectorAll('.pax-block').forEach(function (b) {
                     b.classList.toggle('d-none', parseInt(b.dataset.index, 10) >= n);
                 });
