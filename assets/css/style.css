@@ -732,9 +732,9 @@ footer a:hover {
 
 
 /* Section konten home: solid di atas hero (tidak tertutup background fixed) */
-main section.py-4, main section.py-5{background:#fff}
-body:has(.voyage-hero) main>section:not(.voyage-hero){background:#fff;position:relative;z-index:2}
-body:has(.voyage-hero) .voyage-glass-sec{background:#fff!important}
+main section.py-4, main section.py-5{background:var(--page-surface,#fff)}
+body:has(.voyage-hero) main>section:not(.voyage-hero){background:var(--page-surface,#fff);position:relative;z-index:2}
+body:has(.voyage-hero) .voyage-glass-sec{background:var(--page-surface,#fff)!important}
 
 
 /* Menu status booking: panel fixed (JS menempatkan), tak terclip overflow tabel */
@@ -980,3 +980,57 @@ footer.voyage-footer .form-control{background:rgba(255,255,255,.12);border-color
 footer.voyage-footer .form-control::placeholder{color:rgba(255,255,255,.72)}
 
 .sticky-top.z-sidebar{top:88px!important;z-index:1}
+
+/* ===== Dark mode menyeluruh (P0 audit) ===== */
+:root{--page-surface:#fff;--card-surface:#fff;--text-main:#0d1b33;--text-muted:#5b6b86;--line-soft:#e4e7ee}
+[data-theme="dark"]{--page-surface:#0f1218;--card-surface:#171c24;--text-main:#e8ebf2;--text-muted:#a9b3c2;--line-soft:#2a3240}
+[data-theme="dark"], [data-theme="dark"] body{background:#0b0d11!important;color:var(--text-main)!important}
+[data-theme="dark"] main section,[data-theme="dark"] main section.py-4,[data-theme="dark"] main section.py-5,[data-theme="dark"] body:has(.voyage-hero) main>section:not(.voyage-hero){background:var(--page-surface)!important;color:var(--text-main)}
+[data-theme="dark"] .voyage-glass-sec,[data-theme="dark"] body:has(.voyage-hero) .voyage-glass-sec{background:#141922!important;border-color:var(--line-soft)!important}
+[data-theme="dark"] .card,[data-theme="dark"] .cat-card,[data-theme="dark"] .tour-card-klook,[data-theme="dark"] .klook-card,[data-theme="dark"] .promo-card{background:var(--card-surface)!important;color:var(--text-main)!important;border-color:var(--line-soft)!important}
+[data-theme="dark"] h1,[data-theme="dark"] h2,[data-theme="dark"] h3,[data-theme="dark"] h4,[data-theme="dark"] h5,[data-theme="dark"] h6,[data-theme="dark"] .fw-bold,[data-theme="dark"] .fw-semibold{color:#f2f4f8}
+[data-theme="dark"] .text-muted,[data-theme="dark"] .text-secondary,[data-theme="dark"] small.text-muted{color:var(--text-muted)!important}
+[data-theme="dark"] .text-dark{color:#f2f4f8!important}
+[data-theme="dark"] .bg-light,[data-theme="dark"] .bg-white{background:#171c24!important;color:var(--text-main)!important}
+[data-theme="dark"] .table{color:var(--text-main);--bs-table-bg:transparent;--bs-table-color:var(--text-main)}
+[data-theme="dark"] .table thead,[data-theme="dark"] .table-light{background:#1b222c!important;color:#e8ebf2!important}
+[data-theme="dark"] .form-control,[data-theme="dark"] .form-select{background:#12161d;border-color:#2a3240;color:#e8ebf2}
+[data-theme="dark"] .form-control::placeholder{color:#9aa5b5}
+[data-theme="dark"] .input-group-text{background:#1b222c;border-color:#2a3240;color:#cdd4df}
+[data-theme="dark"] .voyage-nav{background:rgba(15,17,21,.82)!important;border-color:rgba(255,255,255,.14)!important}
+[data-theme="dark"] .voyage-nav a,[data-theme="dark"] .voyage-nav button,[data-theme="dark"] .voyage-tabs a{color:#dfe4ec!important}
+[data-theme="dark"] .voyage-tabs a.on{background:#fff!important;color:#000!important}
+[data-theme="dark"] .voyage-btn-ghost{border-color:rgba(255,255,255,.35)!important;color:#fff!important}
+[data-theme="dark"] .voyage-btn-solid{background:#fff!important;color:#000!important}
+[data-theme="dark"] .voyage-proof-sub,[data-theme="dark"] .voyage-count,[data-theme="dark"] .text-muted.small{color:#a9b3c2!important}
+[data-theme="dark"] .cs-list{background:#171c24;border-color:#2a3240;color:#e8ebf2}
+[data-theme="dark"] .cs-list li:hover{background:#22304a}
+[data-theme="dark"] .voyage-pop,[data-theme="dark"] .voyage-room-pop,[data-theme="dark"] .dropdown-menu{background:#171c24!important;border-color:#2a3240!important;color:#e8ebf2}
+[data-theme="dark"] .dropdown-item{color:#dfe4ec}
+[data-theme="dark"] .dropdown-item:hover{background:#22304a;color:#fff}
+[data-theme="dark"] .dest-overlay .fw-semibold{color:#fff!important}
+[data-theme="dark"] .status-menu-panel{background:#171c24}
+[data-theme="dark"] .alert-light{background:#141922;border-color:#2a3240;color:#dfe4ec}
+
+[data-theme="dark"] .badge.bg-white,[data-theme="dark"] .badge.text-dark{color:#111!important;background:#fff!important}
+[data-theme="dark"] .badge.bg-warning{color:#111!important}
+[data-theme="dark"] .text-primary{color:#8ab4ff!important}
+
+/* Dark: tombol solid tetap hitam-di-putih, breadcrumb & badge subtle terbaca */
+[data-theme="dark"] .voyage-btn-solid{background:#fff!important;color:#000!important}
+[data-theme="dark"] .voyage-btn-ghost{color:#fff!important}
+[data-theme="dark"] .breadcrumb,[data-theme="dark"] .breadcrumb-item,[data-theme="dark"] .breadcrumb-item a{color:#b7c0cd!important}
+[data-theme="dark"] .breadcrumb-item.active{color:#e8ebf2!important}
+[data-theme="dark"] .badge.bg-primary-subtle{background:#1d335c!important;color:#a9c8ff!important}
+[data-theme="dark"] .badge.bg-secondary-subtle{background:#232a35!important;color:#c3cbd7!important}
+[data-theme="dark"] .badge.bg-success-subtle{background:#16351f!important;color:#8fe3a6!important}
+[data-theme="dark"] .badge.bg-warning-subtle{background:#3a2f12!important;color:#ffd97a!important}
+
+[data-theme="dark"] .voyage-nav a.voyage-btn-solid{color:#000!important}
+[data-theme="dark"] .voyage-nav a.voyage-btn-ghost{color:#fff!important}
+
+/* Dark: peta tidak jadi blok putih */
+[data-theme="dark"] .leaflet-container{background:#1b222c!important}
+[data-theme="dark"] .leaflet-tile{filter:brightness(.82) contrast(1.05) saturate(.8)}
+[data-theme="dark"] .leaflet-popup-content-wrapper,[data-theme="dark"] .leaflet-tooltip{background:#171c24;color:#e8ebf2;border-color:#2a3240}
+[data-theme="dark"] .leaflet-popup-tip{background:#171c24}
