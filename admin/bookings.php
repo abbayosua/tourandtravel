@@ -398,7 +398,7 @@ require_once 'includes/admin-header.php';
                                 <button type="submit" class="btn btn-sm btn-outline-secondary" title="<?= t('Simpan COGS') ?>"><i class="bi bi-check"></i></button>
                             </form>
                         </td>
-                        <td>
+                        <td class="col-contact">
                             <?php if ($btype === 'hotel'): ?>
                                 <small class="d-block" data-testid="hotel-room-detail"><?= t('Kamar') ?>: <strong><?= e($b['room_name'] ?? '-') ?></strong></small>
                                 <small class="d-block text-muted"><?= t('Kasur') ?>: <?= e($b['bed_type'] ?? '-') ?> · <?= (int)($b['max_guest'] ?? 0) ?> <?= t('Tamu') ?>/<?= t('Kamar') ?></small>
@@ -427,7 +427,7 @@ require_once 'includes/admin-header.php';
                             <?php if (!empty($b['admin_note'])): ?><small class="d-block text-muted" style="max-width:140px;" title="<?= e($b['admin_note']) ?>"><i class="bi bi-sticky"></i> <?= e(mb_strimwidth($b['admin_note'], 0, 24, '…')) ?></small><?php endif; ?>
                         </td>
                         <td class="table-action col-action">
-                            <details class="status-menu position-relative d-inline-block">
+                            <div class="d-flex gap-1 align-items-start flex-nowrap action-icons"><details class="status-menu position-relative d-inline-block">
                                 <summary class="btn btn-sm btn-outline-secondary"><?= t('Ubah Status') ?> <i class="bi bi-caret-down-fill"></i></summary>
                                 <div class="status-menu-panel dropdown-menu dropdown-menu-end show">
                                     <h6 class="dropdown-header"><?= t('Status booking') ?></h6>
@@ -440,7 +440,7 @@ require_once 'includes/admin-header.php';
                                 </div>
                             </details>
                             <button class="btn btn-sm btn-outline-secondary mt-1" data-bs-toggle="modal" data-bs-target="#noteModal<?= $b['id'] ?>" title="<?= t('Catatan internal') ?>"><i class="bi bi-sticky"></i></button>
-                            <form method="POST" class="d-inline" data-confirm="<?= t('Hapus booking ini?') ?>" data-confirm-title="<?= t('Hapus Booking') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_booking" value="<?= $b['id'] ?>"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="btn btn-sm btn-danger mt-1"><i class="bi bi-trash"></i></button></form>
+                            <form method="POST" class="d-inline" data-confirm="<?= t('Hapus booking ini?') ?>" data-confirm-title="<?= t('Hapus Booking') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_booking" value="<?= $b['id'] ?>"><input type="hidden" name="type" value="<?= $btype ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form></div>
                             <!-- Modal catatan internal -->
                             <div class="modal fade" id="noteModal<?= $b['id'] ?>" tabindex="-1">
                               <div class="modal-dialog modal-sm">

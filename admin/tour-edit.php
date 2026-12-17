@@ -226,7 +226,7 @@ $pageTitle = t('Edit Tour');
 require_once 'includes/admin-header.php';
 ?>
 
-<h4 class="fw-bold mb-3"><?= t('Edit Tour:') ?><?= e($tour['title']) ?></h4>
+<h4 class="fw-bold mb-3"><?= t('Edit Tour') ?>: <?= e($tour['title']) ?></h4>
 
 <?php if ($msg): ?>
     <div class="alert alert-success alert-dismissible py-2"><?= $msg ?><button class="btn-close" data-bs-dismiss="alert"></button></div>
