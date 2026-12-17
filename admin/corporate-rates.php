@@ -85,6 +85,7 @@ require_once 'includes/admin-header.php';
                     <?php if (empty($companies)): ?>
                     <p class="text-muted small mb-0"><?= t('Belum ada perusahaan.') ?></p>
                     <?php else: ?>
+                    <div class="table-responsive">
                     <table class="table table-sm align-middle">
                         <thead><tr><th><?= t('Nama') ?></th><th style="width:130px;"><?= t('Diskon %') ?></th><th><?= t('Status') ?></th><th></th></tr></thead>
                         <tbody>
@@ -111,6 +112,7 @@ require_once 'includes/admin-header.php';
                         <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
                     <?php endif; ?>
                 </div>
             </div>

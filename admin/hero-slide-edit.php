@@ -85,7 +85,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                     <input type="file" name="image" class="form-control" <?= $isAdd ? 'required' : '' ?>>
                     <div class="form-text"><?= t('JPG/PNG/WebP, maks 2MB. Rekomendasi 1920px lebar.') ?></div>
                     <?php if (!$isAdd): ?>
-                        <img src="<?= e($item['image_url']) ?>" alt="" class="mt-2 rounded" style="max-height: 120px;">
+                        <img src="<?= e(preg_match('#^https?://#', (string)$item['image_url']) ? $item['image_url'] : '../' . ltrim((string)$item['image_url'], '/')) ?>" alt="" class="mt-2 rounded" style="max-height: 120px;">
                     <?php endif; ?>
                 </div>
                 <div class="mb-3">

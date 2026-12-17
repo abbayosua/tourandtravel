@@ -27,11 +27,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db()->prepare("UPDATE flash_sales SET item_type=?, item_id=?, discount_percent=?, starts_at=?, ends_at=?, stock_limit=?, is_active=? WHERE id=?")
                     ->execute([$itemType, $itemId, $discount, $startsAt, $endsAt, $stockLimit, $isActive, $id]);
             } else {
-                db()->prepare("INSERT IGNORE INTO flash_sales (item_type, item_id, discount_percent, starts_at, ends_at, stock_limit, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)")
-                    ->execute([$itemType, $itemId, $discount, $startsAt, $endsAt, $stockLimit, $isActive]);
+                $dup = db()->prepare("SELECT id FROM flash_sales WHERE item_type=? AND item_id=?");
+                $dup->execute([$itemType, $itemId]);
+                if ($dup->fetchColumn()) {
+                    $error = t('Item ini sudah punya flash sale. Edit yang ada.');
+                } else {
+                    db()->prepare("INSERT INTO flash_sales (item_type, item_id, discount_percent, starts_at, ends_at, stock_limit, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)")
+                        ->execute([$itemType, $itemId, $discount, $startsAt, $endsAt, $stockLimit, $isActive]);
+                }
             }
-            header('Location: flash-sales.php?msg=saved');
-            exit;
+            if (!$error) {
+                header('Location: flash-sales.php?msg=saved');
+                exit;
+            }
         }
     } elseif ($action === 'delete') {
         db()->prepare("DELETE FROM flash_sales WHERE id = ?")->execute([(int)($_POST['id'] ?? 0)]);

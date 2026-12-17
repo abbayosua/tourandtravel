@@ -36,7 +36,20 @@ node tests/admin/qa-crud.mjs
 # 3) CRUD semua vertikal inventori: flight, ferry, train, transfer,
 #    rental, attraction, eSIM (tambah -> edit harga -> hapus).
 node tests/admin/qa-verticals.mjs
+
+# 4) Dogfood layout desktop+mobile: overlap, clip/ellipsis, tombol keluar
+#    viewport, sel tertutup kolom sticky, di semua halaman.
+node tests/admin/qa-visual.mjs
+
+# 5) Settings/konfigurasi (simpan idempoten) + CRUD pengeluaran Accounting.
+node tests/admin/qa-settings.mjs
+
+# 6) Modul sisa: koleksi, hero slide, ulasan, price alert, analytics,
+#    sales report/CSV, email log, payments, reseller pricing, corporate rates, logout.
+node tests/admin/qa-misc.mjs
 ```
+
+Inventaris seluruh route + status dogfood: `tests/admin/ROUTES.md`.
 
 Variabel opsional: `QA_BASE_URL` (default `http://127.0.0.1:2401`),
 `QA_ADMIN_USER`/`QA_ADMIN_PASS`, `QA_MYSQL_BIN`, `QA_MYSQL_ARGS`.

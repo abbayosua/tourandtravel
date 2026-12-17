@@ -16,10 +16,10 @@ $defaults = [
     'loyalty_silver_threshold' => 2,
     'loyalty_gold_threshold' => 5,
     'loyalty_joyplus_threshold' => 10,
-    'loyalty_earning_rate' => 5, // persen TravelPoints dari total booking
-    'loyalty_silver_rate' => 6,
-    'loyalty_gold_rate' => 7,
-    'loyalty_joyplus_rate' => 10,
+    'loyalty_earning_rate' => 1, // pengali poin tier (x), BUKAN persen
+    'loyalty_silver_rate' => 1.2,
+    'loyalty_gold_rate' => 1.5,
+    'loyalty_joyplus_rate' => 2,
 ];
 
 // Load saved settings
@@ -103,21 +103,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_loyalty'])) {
                 <h6 class="fw-bold mb-0"><i class="bi bi-percent me-2"></i><?= t('Earning Rate TravelPoints') ?></h6>
             </div>
             <div class="card-body">
-                <p class="text-muted small mb-3"><?= t('Persentase dari total booking yang menjadi TravelPoints reward.') ?></p>
+                <p class="text-muted small mb-3"><?= t('Pengali poin per tier (mis. 1.2 = 20% lebih banyak poin). Nilai ini dipakai mesin poin.') ?></p>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold"><?= t('Explorer (%)') ?></label>
+                    <label class="form-label small fw-semibold"><?= t('Explorer (x)') ?></label>
                     <input type="number" name="loyalty_earning_rate" class="form-control" value="<?= (float)$values['loyalty_earning_rate'] ?>" min="0" step="0.5">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold"><?= t('Silver (%)') ?></label>
+                    <label class="form-label small fw-semibold"><?= t('Silver (x)') ?></label>
                     <input type="number" name="loyalty_silver_rate" class="form-control" value="<?= (float)$values['loyalty_silver_rate'] ?>" min="0" step="0.5">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold"><?= t('Gold (%)') ?></label>
+                    <label class="form-label small fw-semibold"><?= t('Gold (x)') ?></label>
                     <input type="number" name="loyalty_gold_rate" class="form-control" value="<?= (float)$values['loyalty_gold_rate'] ?>" min="0" step="0.5">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold"><?= t('Joy+ (%)') ?></label>
+                    <label class="form-label small fw-semibold"><?= t('Joy+ (x)') ?></label>
                     <input type="number" name="loyalty_joyplus_rate" class="form-control" value="<?= (float)$values['loyalty_joyplus_rate'] ?>" min="0" step="0.5">
                 </div>
             </div>

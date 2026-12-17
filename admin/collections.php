@@ -108,7 +108,7 @@ require_once 'includes/admin-header.php';
                     <label class="form-label small"><?= t('Aktif') ?></label>
                     <select name="is_active" class="form-select form-select-sm">
                         <option value="1" <?= ($editItem['is_active'] ?? 1) ? 'selected' : '' ?>><?= t('Ya') ?></option>
-                        <option value="0" <?= empty($editItem['is_active']) ? 'selected' : '' ?>><?= t('Tidak') ?></option>
+                        <option value="0" <?= isset($editItem['is_active']) && !$editItem['is_active'] ? 'selected' : '' ?>><?= t('Tidak') ?></option>
                     </select>
                 </div>
                 <div class="col-md-4 d-flex align-items-end gap-1">

@@ -70,7 +70,7 @@ require_once 'includes/admin-header.php';
     </div>
     <div class="mb-3">
         <label class="form-label"><?= t('Status') ?></label>
-        <select name="is_active" class="form-select"><option value="1" <?=($item['is_active']??1)?'selected':''?>><?= t('Aktif') ?></option><option value="0" <?=empty($item['is_active'])?'selected':''?>><?= t('Nonaktif') ?></option></select>
+        <select name="is_active" class="form-select"><option value="1" <?=($item['is_active']??1)?'selected':''?>><?= t('Aktif') ?></option><option value="0" <?=(int)($item['is_active']??1)===0?'selected':''?>><?= t('Nonaktif') ?></option></select>
     </div>
 </div></div>
 <button type="submit" class="btn btn-primary w-100"><?= $isAdd ? t('Tambah') : t('Simpan') ?></button>

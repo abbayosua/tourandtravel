@@ -30,6 +30,7 @@ require_once __DIR__ . '/includes/admin-header.php';
 
 <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
+        <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr><th><?= t('Judul') ?></th><th><?= t('Kategori') ?></th><th><?= t('Status') ?></th><th><?= t('Tanggal') ?></th><th class="text-end"><?= t('Aksi') ?></th></tr>
@@ -53,6 +54,7 @@ require_once __DIR__ . '/includes/admin-header.php';
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 <?php require_once __DIR__ . '/includes/confirm-modal.php'; ?>

@@ -54,7 +54,7 @@ require_once __DIR__ . '/includes/admin-header.php';
                 <?php foreach ($slides as $s): ?>
                     <tr class="<?= !$s['is_active'] ? 'table-light text-muted' : '' ?>">
                         <td style="width: 120px;">
-                            <img src="<?= e($s['image_url']) ?>" alt="" style="width: 110px; height: 60px; object-fit: cover;" class="rounded">
+                            <img src="<?= e(preg_match('#^https?://#', (string)$s['image_url']) ? $s['image_url'] : '../' . ltrim((string)$s['image_url'], '/')) ?>" alt="" style="width: 110px; height: 60px; object-fit: cover;" class="rounded">
                         </td>
                         <td>
                             <div class="fw-semibold small"><?= e($s['title'] ?? '-') ?></div>
@@ -63,12 +63,12 @@ require_once __DIR__ . '/includes/admin-header.php';
                         <td><span class="badge bg-secondary"><?= $focusLabels[$s['focus']] ?? e($s['focus']) ?></span></td>
                         <td><?= (int)$s['sort_order'] ?></td>
                         <td>
-                            <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $s['id'] ?>"><button type="submit" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>>
+                            <form method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="toggle_id" value="<?= $s['id'] ?>"><button type="submit" class="badge text-decoration-none <?= $s['is_active'] ? 'bg-success' : 'bg-secondary' ?>">
                                 <?= $s['is_active'] ? t('Aktif') : t('Nonaktif') ?></button></form>
                         </td>
                         <td class="text-end">
                             <a href="hero-slide-edit.php?id=<?= (int)$s['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
-                            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $i['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
+                            <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_id" value="<?= $s['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                         </td>
                     </tr>
                 <?php endforeach; ?>

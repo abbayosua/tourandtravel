@@ -35,7 +35,7 @@ function testSocialProofEndpointReturnsJsonStructure() {
     $tmp = dirname(__DIR__, 2) . '/scripts/out/social-proof-cache.json';
     @unlink($tmp);
     $ctx = stream_context_create(['http' => ['timeout' => 5]]);
-    $base = defined('TEST_BASE_URL') ? TEST_BASE_URL : 'http://localhost/tourandtravel';
+    $base = defined('TEST_BASE_URL') ? TEST_BASE_URL : (getenv('TEST_BASE_URL') ?: 'http://localhost/tourandtravel');
     $json = @file_get_contents($base . '/social-proof-ajax.php?limit=5', false, $ctx);
     if ($json === false) {
         throw new UnitTestFailure('endpoint tidak terjangkau dari CLI test');
@@ -58,7 +58,7 @@ function testSocialProofEndpointReturnsJsonStructure() {
 function testSocialProofCacheWarm() {
     $tmp = dirname(__DIR__, 2) . '/scripts/out/social-proof-cache.json';
     @unlink($tmp);
-    $base = defined('TEST_BASE_URL') ? TEST_BASE_URL : 'http://localhost/tourandtravel';
+    $base = defined('TEST_BASE_URL') ? TEST_BASE_URL : (getenv('TEST_BASE_URL') ?: 'http://localhost/tourandtravel');
     $ctx = stream_context_create(['http' => ['timeout' => 5]]);
     @file_get_contents($base . '/social-proof-ajax.php', false, $ctx);
     $mtime1 = @filemtime($tmp);

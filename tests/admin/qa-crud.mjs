@@ -78,6 +78,23 @@ try {
   await submit(page, 'button[type="submit"]');
   expectEq('hotel edit tersimpan', sql(`SELECT price_per_night FROM hotels WHERE id=${row.id}`), '654321.00');
 
+  const roomName = 'QA Room ' + TAG;
+  await page.goto(`${BASE}/admin/hotel-rooms.php?hotel_id=${row.id}`);
+  await page.fill('input[name="name"]', roomName);
+  await page.fill('input[name="rate"]', '111111');
+  await page.locator('form', { has: page.locator('input[name="rate"]') }).locator('button[type="submit"]').click();
+  await page.waitForLoadState('domcontentloaded');
+  const roomId = sql(`SELECT id FROM hotel_rooms WHERE hotel_id=${row.id} AND name='${sqlEs(roomName)}'`);
+  expectTrue('kamar hotel dibuat', !!roomId, roomName);
+  await page.goto(`${BASE}/admin/hotel-rooms.php?hotel_id=${row.id}&edit=${roomId}`);
+  await page.fill('input[name="rate"]', '222222');
+  await page.locator('form', { has: page.locator('input[name="rate"]') }).locator('button[type="submit"]').click();
+  await page.waitForLoadState('domcontentloaded');
+  expectEq('kamar hotel edit tersimpan', sql(`SELECT rate FROM hotel_rooms WHERE id=${roomId}`), '222222.00');
+  await page.goto(`${BASE}/admin/hotel-rooms.php?hotel_id=${row.id}`);
+  await confirmDelete(page, page.locator('tr', { hasText: roomName }).first().locator('button.btn-outline-danger').first());
+  expectEq('kamar hotel terhapus', sql(`SELECT COUNT(*) FROM hotel_rooms WHERE id=${roomId}`), '0');
+
   await page.goto(`${BASE}/admin/hotels.php`);
   const tr = page.locator('tr', { hasText: name + ' EDIT' }).first();
   await confirmDelete(page, tr.locator('button.btn-danger').first());
@@ -93,14 +110,21 @@ try {
   await submit(page, 'button[name="save"]');
   const id = sql(`SELECT id FROM promo_codes WHERE code='${sqlEs(code)}'`);
   expectTrue('promo dibuat', !!id, code);
+  const applyPromo = async () => JSON.parse(await (await page.request.post(`${BASE}/apply-promo-ajax.php`, { form: { code, subtotal: '100000' } })).text());
+  let ap = await applyPromo();
+  expectTrue('promo berlaku di frontend', ap.success === true && ap.discount > 0, JSON.stringify(ap));
   await page.goto(`${BASE}/admin/promo-codes.php?edit=${id}`);
   await page.fill('input[name="discount_value"]', '15');
   await submit(page, 'button[name="save"]');
   expectEq('promo edit tersimpan', sql(`SELECT discount_value FROM promo_codes WHERE id=${id}`), '15.00');
+  ap = await applyPromo();
+  expectEq('diskon frontend ikut edit', ap.discount, 15000);
   await page.goto(`${BASE}/admin/promo-codes.php`);
   const tr = page.locator('tr', { hasText: code }).first();
   await confirmDelete(page, tr.locator('button.btn-danger').first());
   expectEq('promo terhapus', sql(`SELECT COUNT(*) FROM promo_codes WHERE id=${id}`), '0');
+  ap = await applyPromo();
+  expectTrue('promo terhapus tidak berlaku', ap.success === false, JSON.stringify(ap));
 } catch (e) { fail('promo flow', e); }
 
 // ---------------------------------------------------------------- FAQ
@@ -120,6 +144,8 @@ try {
   await submit(page, 'button[type="submit"]');
   const itemId = sql(`SELECT id FROM faq_items WHERE question='${sqlEs(q)}'`);
   expectTrue('faq item dibuat', !!itemId, q);
+  const faqFront = await (await page.request.get(`${BASE}/faq.php`)).text();
+  expectTrue('faq tampil di frontend', faqFront.includes(q), 'pertanyaan tidak ada di faq.php');
 
   await page.goto(`${BASE}/admin/faq-edit.php?id=${itemId}`);
   await page.fill('input[name="question"]', q + ' EDIT');
@@ -168,13 +194,17 @@ try {
   const id = sql(`SELECT id FROM admins WHERE username='${sqlEs(uname)}'`);
   expectTrue('admin staff dibuat', !!id, uname);
   expectEq('grant bookings tersimpan', sql(`SELECT COUNT(*) FROM admin_permissions WHERE admin_id=${id} AND page_key='bookings'`), '1');
+  await page.goto(`${BASE}/admin/admins.php?action=edit&id=${id}`);
+  await page.check('#g-tours');
+  await submit(page, '#adminForm button[type="submit"]');
+  expectEq('grant tours ditambahkan', sql(`SELECT COUNT(*) FROM admin_permissions WHERE admin_id=${id} AND page_key='tours'`), '1');
 
   const ctx2 = await browser.newContext();
   const p2 = await ctx2.newPage();
   await login(p2, uname, 'qa-staff-123');
   const r1 = await p2.goto(`${BASE}/admin/bookings.php`);
   expectEq('staff bisa buka halaman granted', r1.status(), 200);
-  await p2.goto(`${BASE}/admin/tours.php`);
+  await p2.goto(`${BASE}/admin/hotels.php`, { waitUntil: 'domcontentloaded' });
   expectTrue('staff dipantulkan dari halaman tak granted', p2.url().includes('dashboard.php'), p2.url());
   await ctx2.close();
 
@@ -219,11 +249,99 @@ try {
   await page.waitForLoadState('domcontentloaded');
   expectEq('tour galeri dihapus', sql(`SELECT COUNT(*) FROM tour_images WHERE tour_id=${row.id}`), '0');
 
+  await page.goto(`${BASE}/admin/tour-edit.php?id=${row.id}`);
+  await page.click('button[data-bs-target="#addItineraryForm"]');
+  await page.fill('input[name="day"]', '1');
+  await page.fill('input[name="it_title"]', 'QA Itinerary');
+  await submit(page, 'button[name="add_itinerary"]');
+  expectEq('itinerary ditambah', sql(`SELECT COUNT(*) FROM itineraries WHERE tour_id=${row.id} AND title='QA Itinerary'`), '1');
+  await page.goto(`${BASE}/admin/tour-edit.php?id=${row.id}`);
+  await page.click('button[data-bs-target="#addDateForm"]');
+  const dep = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const ret = new Date(Date.now() + 32 * 864e5).toISOString().slice(0, 10);
+  await page.fill('input[name="departure_date"]', dep);
+  await page.fill('input[name="return_date"]', ret);
+  await page.fill('input[name="price_adult"]', '150000');
+  await page.fill('input[name="slots"]', '5');
+  await submit(page, 'button[name="add_date"]');
+  expectEq('tanggal tour ditambah', sql(`SELECT COUNT(*) FROM tour_dates WHERE tour_id=${row.id} AND price_adult=150000`), '1');
+  await page.goto(`${BASE}/admin/tour-edit.php?id=${row.id}`);
+  page.once('dialog', (d) => d.accept());
+  await page.click('a[href*="delete_itinerary="]');
+  await page.waitForLoadState('domcontentloaded');
+  expectEq('itinerary dihapus', sql(`SELECT COUNT(*) FROM itineraries WHERE tour_id=${row.id}`), '0');
+  page.once('dialog', (d) => d.accept());
+  await page.click('a[href*="delete_date="]');
+  await page.waitForLoadState('domcontentloaded');
+  expectEq('tanggal tour dihapus', sql(`SELECT COUNT(*) FROM tour_dates WHERE tour_id=${row.id} AND price_adult=150000`), '0');
+
   await page.goto(`${BASE}/admin/tours.php`, { waitUntil: 'domcontentloaded' });
   const tr = page.locator('tr', { hasText: title }).first();
   await confirmDelete(page, tr.locator('[data-testid="tour-trash"]').first());
   expectEq('tour terhapus', sql(`SELECT COUNT(*) FROM tours WHERE id=${row.id}`), '0');
 } catch (e) { fail('tour flow', e); }
+
+// ---------------------------------------------------------------- BLOG POST
+let postTitle = '';
+try {
+  postTitle = `${TAG} Post`;
+  await page.goto(`${BASE}/admin/post-edit.php`);
+  await page.fill('input[name="title"]', postTitle);
+  await page.fill('textarea[name="excerpt"]', 'Ringkasan QA batch 2');
+  await page.fill('textarea[name="body"]', 'Isi QA batch 2');
+  await page.fill('input[name="category"]', 'QA');
+  await page.selectOption('select[name="status"]', 'published');
+  await page.fill('input[name="published_at"]', new Date().toISOString().slice(0, 16));
+  await page.setInputFiles('input[name="cover"]', COVER);
+  await submit(page, 'form button[type="submit"]');
+  const row = JSON.parse(sql(`SELECT JSON_OBJECT('id',id,'status',status,'cover',cover_image) FROM posts WHERE title='${sqlEs(postTitle)}' LIMIT 1`));
+  expectTrue('post dibuat', !!row.id, JSON.stringify(row));
+  expectEq('post published', row.status, 'published');
+  expectTrue('post cover terupload', !!row.cover, row.cover);
+  const front = await (await page.request.get(`${BASE}/blog.php`)).text();
+  expectTrue('post tampil di frontend', front.includes(postTitle), 'judul tidak ada di blog.php');
+
+  await page.goto(`${BASE}/admin/posts.php`);
+  const tr = page.locator('tr', { hasText: postTitle }).first();
+  await tr.locator('button[title*="Draft"]').first().click();
+  await page.waitForLoadState('domcontentloaded');
+  expectEq('post toggle ke draft', sql(`SELECT status FROM posts WHERE id=${row.id}`), 'draft');
+  const frontDraft = await (await page.request.get(`${BASE}/blog.php`)).text();
+  expectTrue('post draft hilang dari frontend', !frontDraft.includes(postTitle), 'masih tampil');
+  await page.locator('tr', { hasText: postTitle }).first().locator('button[title*="Draft"]').first().click();
+  await page.waitForLoadState('domcontentloaded');
+  expectEq('post restore ke published', sql(`SELECT status FROM posts WHERE id=${row.id}`), 'published');
+
+  await page.goto(`${BASE}/admin/post-edit.php?id=${row.id}`);
+  await page.fill('input[name="title"]', postTitle + ' EDIT');
+  await submit(page, 'form button[type="submit"]');
+  expectEq('post edit tersimpan', sql(`SELECT title FROM posts WHERE id=${row.id}`), postTitle + ' EDIT');
+  await page.goto(`${BASE}/admin/posts.php`);
+  await confirmDelete(page, page.locator('tr', { hasText: postTitle + ' EDIT' }).first().locator('button.btn-danger').first());
+  expectEq('post terhapus', sql(`SELECT COUNT(*) FROM posts WHERE id=${row.id}`), '0');
+} catch (e) { fail('post flow', e); }
+
+// ---------------------------------------------------------------- FLASH SALE
+let flashId = 0;
+try {
+  const tourId = Number(sql(`SELECT id FROM tours WHERE id NOT IN (SELECT item_id FROM flash_sales WHERE item_type='tour') ORDER BY id LIMIT 1`));
+  await page.goto(`${BASE}/admin/flash-sales.php`);
+  await page.selectOption('select[name="item_type"]', 'tour');
+  await page.fill('input[name="item_id"]', String(tourId));
+  await page.fill('input[name="discount_percent"]', '12');
+  await page.fill('input[name="ends_at"]', new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 16));
+  await submit(page, 'form button[type="submit"]');
+  flashId = Number(sql(`SELECT MAX(id) FROM flash_sales WHERE item_id=${tourId} AND discount_percent=12`));
+  expectTrue('flash sale dibuat', !!flashId, String(flashId));
+  await page.goto(`${BASE}/admin/flash-sales.php?edit=${flashId}`);
+  await page.fill('input[name="discount_percent"]', '20');
+  await submit(page, 'form button[type="submit"]');
+  expectEq('flash sale edit tersimpan', sql(`SELECT discount_percent FROM flash_sales WHERE id=${flashId}`), '20');
+  await page.goto(`${BASE}/admin/flash-sales.php`);
+  const tr = page.locator('tr', { hasText: '-20%' }).first();
+  await confirmDelete(page, tr.locator('button.btn-outline-danger').first());
+  expectEq('flash sale terhapus', sql(`SELECT COUNT(*) FROM flash_sales WHERE id=${flashId}`), '0');
+} catch (e) { fail('flash sale flow', e); }
 
 // ---------------------------------------------------------------- BOOKING (catatan, cari, filter, hapus)
 try {
@@ -256,6 +374,14 @@ try {
   await noteModal2.locator('textarea[name="admin_note"]').fill('');
   await Promise.all([page.waitForLoadState('domcontentloaded'), noteModal2.locator('button[type="submit"]').click()]);
   expectEq('catatan bisa dikosongkan', sql(`SELECT COALESCE(admin_note,'') FROM bookings WHERE id=${bid}`), '');
+
+  await page.goto(`${BASE}/admin/bookings.php?type=tour&page=1`, { waitUntil: 'domcontentloaded' });
+  const first1 = (await page.locator('.booking-table tbody tr').first().innerText()).trim().split(/\s+/)[0];
+  const pageInfo = await page.locator('.pagination').first().innerText();
+  expectTrue('pagination tampil', /1 \//.test(pageInfo), pageInfo);
+  await page.goto(`${BASE}/admin/bookings.php?type=tour&page=2`, { waitUntil: 'domcontentloaded' });
+  const first2 = (await page.locator('.booking-table tbody tr').first().innerText()).trim().split(/\s+/)[0];
+  expectTrue('halaman 2 beda isi', first1 !== first2, `${first1} vs ${first2}`);
 
   await page.goto(`${BASE}/admin/bookings.php?type=tour&q=${encodeURIComponent(code)}`);
   const statusRow = page.locator('.booking-table tbody tr').first();
@@ -296,6 +422,21 @@ try {
   await confirmDelete(page, page.locator('.booking-table tbody tr').first().locator('form button.btn-danger').first());
   expectEq('booking frontend terhapus dari admin', sql(`SELECT COUNT(*) FROM bookings WHERE id=${inserted.id}`), '0');
 } catch (e) { fail('frontend → admin flow', e); }
+
+// ---------------------------------------------------------------- DASHBOARD = LIST
+try {
+  const union = '(SELECT COUNT(*) FROM bookings)+(SELECT COUNT(*) FROM attraction_bookings)+(SELECT COUNT(*) FROM transfer_bookings)+(SELECT COUNT(*) FROM train_bookings)+(SELECT COUNT(*) FROM connectivity_bookings)+(SELECT COUNT(*) FROM hotel_bookings)+(SELECT COUNT(*) FROM flight_bookings)+(SELECT COUNT(*) FROM ferry_bookings)+(SELECT COUNT(*) FROM rental_bookings)';
+  const totalDb = Number(sql(`SELECT ${union}`));
+  await page.goto(`${BASE}/admin/dashboard.php`);
+  const dash = await page.locator('body').innerText();
+  const m = dash.match(/Total Booking\s+([\d.]+)/);
+  const dashTotal = Number((m ? m[1] : '0').replace(/\./g, ''));
+  expectEq('dashboard Total Booking = DB', dashTotal, totalDb);
+  await page.goto(`${BASE}/admin/bookings.php`);
+  const listTxt = await page.locator('body').innerText();
+  const lm = listTxt.match(/([\d.]+) booking/);
+  expectEq('dashboard Total Booking = list', dashTotal, Number((lm ? lm[1] : '0').replace(/\./g, '')));
+} catch (e) { fail('dashboard konsistensi', e); }
 
 await browser.close();
 

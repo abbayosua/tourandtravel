@@ -3,41 +3,61 @@
  * PriceCalendarTest — helper getPriceForDate().
  * Happy: harga dari price_calendar; fallback ke default/base.
  * Sad: tanggal invalid, item tak dikenal → default/null.
+ *
+ * Fixture memakai item_id khusus (bukan tour nyata) supaya tidak bergantung
+ * seed 90 hari yang bisa kedaluwarsa dan tidak menimpa data asli.
  */
 
-function testPriceForDateFromCalendar() {
-    // tour 61 ada di seed 90 hari (hari ini tercakup)
+const PRICE_CAL_TEST_ID = 987654321;
+
+function priceCalendarFixtureSetUp(): array {
     $today = date('Y-m-d');
-    $price = getPriceForDate('tour', 61, $today, 1.0);
-    assertTrue($price > 0, 'harga dari kalender harus > 0');
-    assertTrue($price > 0 && $price !== 1.0, 'harus ambil dari kalender, bukan default');
+    $weekend = null;
+    for ($i = 0; $i < 7; $i++) {
+        $d = date('Y-m-d', strtotime("+{$i} day"));
+        if (in_array((int)date('N', strtotime($d)), [6, 7], true)) { $weekend = $d; break; }
+    }
+    $base = (float)db()->query("SELECT COALESCE(MAX(price), 1000) FROM tours")->fetchColumn();
+    if ($base <= 0) $base = 1000.0;
+
+    db()->prepare("DELETE FROM price_calendar WHERE item_type='tour' AND item_id=?")->execute([PRICE_CAL_TEST_ID]);
+    $ins = db()->prepare("INSERT INTO price_calendar (item_type,item_id,date,price) VALUES ('tour',?,?,?)");
+    $ins->execute([PRICE_CAL_TEST_ID, $today, 1234.0]);
+    if ($weekend) $ins->execute([PRICE_CAL_TEST_ID, $weekend, $base * 1.2]);
+    return [$today, $weekend, $base];
+}
+
+function priceCalendarFixtureTearDown(): void {
+    db()->prepare("DELETE FROM price_calendar WHERE item_type='tour' AND item_id=?")->execute([PRICE_CAL_TEST_ID]);
+}
+
+function testPriceForDateFromCalendar() {
+    [$today] = priceCalendarFixtureSetUp();
+    try {
+        $price = getPriceForDate('tour', PRICE_CAL_TEST_ID, $today, 1.0);
+        assertEquals(1234.0, $price, 'harga dari kalender');
+    } finally { priceCalendarFixtureTearDown(); }
 }
 
 function testPriceForDateFallbackToDefault() {
-    // tanggal jauh di luar seed → fallback default
-    assertEquals(777.0, getPriceForDate('tour', 61, '2030-01-01', 777.0));
+    priceCalendarFixtureTearDown();
+    assertEquals(777.0, getPriceForDate('tour', PRICE_CAL_TEST_ID, '2030-01-01', 777.0));
 }
 
 function testPriceForDateInvalidDateReturnsDefault() {
-    assertEquals(55.0, getPriceForDate('tour', 61, 'bukan-tanggal', 55.0));
-    assertEquals(66.0, getPriceForDate('tour', 61, '2026-13-99', 66.0));
+    assertEquals(55.0, getPriceForDate('tour', PRICE_CAL_TEST_ID, 'bukan-tanggal', 55.0));
+    assertEquals(66.0, getPriceForDate('tour', PRICE_CAL_TEST_ID, '2026-13-99', 66.0));
 }
 
 function testPriceForDateUnknownItemReturnsNull() {
-    assertEquals(null, getPriceForDate('tour', 99999999, '2026-01-01', null));
+    assertEquals(null, getPriceForDate('tour', 99999998, '2026-01-01', null));
 }
 
 function testPriceForDateWeekendHigherThanBase() {
-    // weekend seeded +15%: cari satu tanggal weekend dalam 7 hari & bandingkan dgn base
-    $base = (float)db()->query("SELECT price FROM tours WHERE id = 61")->fetchColumn();
-    $foundWeekend = false;
-    for ($i = 0; $i < 7; $i++) {
-        $d = date('Y-m-d', strtotime("+{$i} day"));
-        if (in_array((int)date('N', strtotime($d)), [6, 7], true)) {
-            $p = getPriceForDate('tour', 61, $d, 0.0);
-            assertTrue($p > $base, "weekend $d ($p) harus > base ($base)");
-            $foundWeekend = true;
-        }
-    }
-    assertTrue($foundWeekend, 'minimal ada 1 weekend dalam 7 hari');
+    [, $weekend, $base] = priceCalendarFixtureSetUp();
+    try {
+        assertTrue($weekend !== null, 'minimal ada 1 weekend dalam 7 hari');
+        $p = getPriceForDate('tour', PRICE_CAL_TEST_ID, $weekend, 0.0);
+        assertTrue($p > $base, "weekend $weekend ($p) harus > base ($base)");
+    } finally { priceCalendarFixtureTearDown(); }
 }

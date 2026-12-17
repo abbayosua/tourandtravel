@@ -339,6 +339,17 @@ require_once 'includes/admin-header.php';
 /* Hanya kolom AKSI yang sticky. Kolom STATUS yang ikut dipin membuat pill
    menutupi sebagian kolom Kontak/Qty saat lebar 1280-1440. */
 #adminContent .admin-table th.col-status,#adminContent .admin-table td.col-status{position:static!important;right:auto!important;left:auto!important;box-shadow:none!important}
+/* Kolom # muat 5 digit id dan badge status tidak boleh di-ellipsis. */
+#adminContent .admin-table.booking-table th:nth-child(1){width:64px!important}
+#adminContent .admin-table.booking-table th:nth-child(11),
+#adminContent .admin-table.booking-table td.col-status{width:96px!important;min-width:96px!important;max-width:96px!important}
+#adminContent .admin-table.booking-table td.col-status .badge{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+/* Jangan mampatkan kolom di bawah 1600px: lebih baik tabel digeser daripada
+   kode/rupiah/item ter-ellipsis. Aksi juga tidak sticky agar tak menutupi isi. */
+#adminContent .admin-table.booking-table{min-width:1600px}
+#adminContent .admin-table.booking-table th.col-action,
+#adminContent .admin-table.booking-table td.col-action{position:static!important;right:auto!important;left:auto!important;box-shadow:none!important}
+@media (max-width:767.98px){#adminContent .booking-table td.col-item{white-space:normal!important}}
 </style>
 
 <?php if (isset($_GET['refund_msg'])): ?>

@@ -270,7 +270,7 @@ require_once __DIR__ . '/includes/admin-header.php';
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
         <h6 class="fw-bold mb-0"><?= t('Daftar Pembayaran') ?></h6>
-        <div class="d-flex gap-1">
+        <div class="d-flex gap-1 flex-wrap">
             <a href="payments.php" class="btn btn-sm <?= $filterStatus === '' ? 'btn-primary' : 'btn-outline-secondary' ?>"><?= t('Semua') ?></a>
             <?php foreach ($validStatus as $vs): ?>
                 <a href="payments.php?status=<?= $vs ?>" class="btn btn-sm <?= $filterStatus === $vs ? 'btn-primary' : 'btn-outline-secondary' ?>"><?= e(bookingStatusLabel($vs)) ?></a>
