@@ -142,7 +142,7 @@ $tsShowCal = false;
 $tsTitleB = 'KAI';
 $tsSub = t('Pesan tiket KAI — booking instan, harga terbaik.');
 $tsProof = t('trains');
-$tsError = $keretaError;
+$tsError = empty($trains) ? $keretaError : null;
 $tsChips = [
     ['l' => 'Jakarta → Bandung', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Bandung, Bandung') . ''],
     ['l' => 'Jakarta → Yogyakarta', 'u' => 'trains.php?from=' . urlencode('Jakarta Kota, Jakarta') . '&to=' . urlencode('Yogyakarta, Yogyakarta') . ''],
@@ -166,6 +166,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                         </button>
                         <div class="collapse d-lg-block <?= $search ? 'show' : '' ?>" id="filterCollapse">
                             <form method="GET">
+                                <?php foreach (['from'=>$routeFrom,'to'=>$routeTo,'date'=>$date,'passengers'=>($_GET['passengers'] ?? 1),'search'=>'1'] as $hk=>$hv): if ($hv !== '' && $hv !== null): ?><input type="hidden" name="<?= e($hk) ?>" value="<?= e($hv) ?>"><?php endif; endforeach; ?>
                                 <h6 class="fw-semibold mb-2"><?= t('Dari') ?></h6>
                                 <select name="from" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kota') ?></option>

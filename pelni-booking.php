@@ -61,7 +61,7 @@ $payMethodOptions = [
     'TRANSFER:BRI'     => t('Transfer Bank') . ' — BRI',
     'TRANSFER:BNI'     => t('Transfer Bank') . ' — BNI',
 ];
-$defaultPayMethod = 'VA:Permata';
+$defaultPayMethod = '';
 
 $defaultName  = $_SESSION['user_name'] ?? '';
 $defaultEmail = $_SESSION['user_email'] ?? '';
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Booking langsung ke penyedia (klikmbc.biz) — pembeli bayar via VA/transfer dari penyedia.
         $payMethod = trim($_POST['pay_method'] ?? $defaultPayMethod);
-        if (!isset($payMethodOptions[$payMethod])) $payMethod = $defaultPayMethod;
+        if ($payMethod === '' || !isset($payMethodOptions[$payMethod])) { $errors[] = t('Pilih metode pembayaran.'); }
         $supplier = pelniSupplierBook($routeFrom, $routeTo, $fromCode, $toCode, $departDate, $shipCode, $paxForSupplier, $phone, $email, $passengers, $payMethod);
         if (!empty($supplier['ok'])) {
             $supplierTotal = null;

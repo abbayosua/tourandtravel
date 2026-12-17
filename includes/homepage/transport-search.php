@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 box.setAttribute('role', 'alert');
                 f.parentNode.insertBefore(box, f);
             }
-            box.textContent = '<?= t('Stasiun/kota asal dan tujuan wajib diisi. Pilih terlebih dahulu.') ?>';
+            box.textContent = '<?= $isTrain ? t('Stasiun asal dan tujuan wajib diisi. Pilih stasiun terlebih dahulu.') : ($isPelni || $isFerry ? t('Pelabuhan asal dan tujuan wajib diisi.') : t('Kota asal dan tujuan wajib diisi.')) ?>';
             box.scrollIntoView({ block: 'center' });
         }
     });

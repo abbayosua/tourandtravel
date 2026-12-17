@@ -232,7 +232,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $roomStmt->execute([$roomId, $hotel['id']]);
         $room = $roomStmt->fetch();
     }
-    if (mb_strlen($name) < 3 || preg_match('/[0-9]/', $name)) {
+    if ($ci && $co && strtotime($co) <= strtotime($ci)) {
+        $bookingError = t('Tanggal checkout harus setelah check-in.');
+    } elseif (mb_strlen($name) < 3 || preg_match('/[0-9]/', $name)) {
         $bookingError = t('Nama minimal 3 huruf dan hanya boleh huruf/spasi.');
     } elseif (!preg_match('/^(\+?62|0)8[0-9]{7,12}$/', preg_replace('/[^0-9+]/', '', $phone))) {
         $bookingError = t('No. telepon tidak valid (contoh 0812xxxx atau +62812xxxx).');
@@ -240,8 +242,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $bookingError = t('Email wajib diisi dengan format valid.');
     } elseif (empty($_POST['agree_terms'])) {
         $bookingError = t('Centang persetujuan syarat & kebijakan sebelum memesan.');
-    } elseif ($ci && $co && strtotime($co) <= strtotime($ci)) {
-        $bookingError = t('Tanggal checkout harus setelah check-in.');
     } elseif ($ci && $co && $name && $phone && $roomId <= 0) {
         $bookingError = t('Pilih tipe kamar terlebih dahulu.');
     } elseif ($ci && $co && $name && $phone && $room && $g > (int)$room['max_guest'] * max(1, $rooms)) {
