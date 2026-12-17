@@ -49,7 +49,7 @@ function renderTourCard($tour, $wishlistIds = [], $options = []) {
 
                 <!-- Badge Free Cancellation -->
                 <?php if (!empty($tour['free_cancellation'])): ?>
-                    <span class="badge bg-info text-white position-absolute top-0 start-0 m-2 shadow-sm" style="font-size: 10px; margin-top: 64px !important;">
+                    <span class="badge bg-info text-dark position-absolute top-0 start-0 m-2 shadow-sm" style="font-size: 10px; margin-top: 64px !important;">
                         <i class="bi bi-shield-check me-1"></i><?= t('Batal Gratis') ?>
                     </span>
                 <?php endif; ?>

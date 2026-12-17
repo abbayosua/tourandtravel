@@ -104,7 +104,6 @@ footer.voyage-footer{margin-top:0!important;position:relative;z-index:1;backgrou
 [data-theme="dark"] .voyage-crumbs a{color:#fff}
 [data-theme="dark"] .voyage-crumbs .on{color:rgba(255,255,255,.85)}
 
-/* =====
 
 .flatpickr-calendar{z-index:1090!important}
 
@@ -118,3 +117,11 @@ main h1,main h2{scroll-margin-top:120px}
 .voyage-actions{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .voyage-btn{flex:none;white-space:nowrap}
 @media(max-width:1280px){.voyage-tabs a:nth-child(n+5){display:none}}
+
+@media(max-width:1500px){.voyage-actions .search-wrapper{display:none!important}}
+.voyage-actions{padding-right:10px;flex-shrink:0}
+.voyage-tabs{min-width:0;overflow:hidden}
+.voyage-tabs a{overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:1500px){.voyage-actions .search-wrapper{width:120px!important}}
+@media(max-width:1200px){.voyage-actions .search-wrapper{width:96px!important}}

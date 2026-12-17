@@ -232,7 +232,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $roomStmt->execute([$roomId, $hotel['id']]);
         $room = $roomStmt->fetch();
     }
-    if ($ci && $co && $name && $phone) {
+    if ($ci && $co && strtotime($co) <= strtotime($ci)) {
+        $bookingError = t('Tanggal checkout harus setelah check-in.');
+    } elseif ($ci && $co && $name && $phone && $roomId <= 0) {
+        $bookingError = t('Pilih tipe kamar terlebih dahulu.');
+    } elseif ($ci && $co && $name && $phone && $room && $g > (int)$room['max_guest'] * max(1, $rooms)) {
+        $bookingError = t('Jumlah tamu melebihi kapasitas kamar.');
+    } elseif ($ci && $co && $name && $phone) {
         $overlapStmt = db()->prepare("SELECT COUNT(*) FROM hotel_bookings WHERE hotel_id = ? AND ? < checkout AND checkin < ?");
         $overlapStmt->execute([$hotel['id'], $ci, $co]);
         if ($overlapStmt->fetchColumn() > 0) {

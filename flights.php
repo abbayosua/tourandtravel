@@ -101,6 +101,8 @@ if ($doSearch && $tripType === 'multicity' && count($legs) >= 2) {
     [$localSchedules, $localTotal] = $loadLocalFlights($from, $to, $date, $class, $localPage);
 } elseif ($doSearch && $tripType === 'multicity') {
     $nusaError = t('Minimal 2 leg untuk perjalanan multi-kota.');
+} elseif ($doSearch && (!$from || !$to)) {
+    $nusaError = t('Kota asal dan tujuan wajib diisi.');
 } elseif ($doSearch && $from && $to) {
     // Bertingkat sesuai flight_source_order: coba tiap sumber hingga ada hasil.
     $offerSource = '';

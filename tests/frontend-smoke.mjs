@@ -33,10 +33,15 @@ await pg.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await pg.waitForTi
 const stats = await pg.evaluate(() => [...document.querySelectorAll('.voyage-glass-sec .fs-5')].map(v => ({
   n: v.textContent.trim(), label: v.parentElement.querySelector('small')?.textContent.trim() || ''
 })));
-const canon = { '20': 'Paket Tour', '101': 'Pelanggan', '11': 'Destinasi', '7': 'Tahun' };
-for (const [n, label] of Object.entries(canon)) {
-  const row = stats.find(s => s.n === n);
-  ok(`stat ${n} = ${label}`, row && row.label === label, row ? row.label : 'missing');
+// Urutan label canonical (DOM) selalu; angka exact 20/101/11/7 dikunci di domain asli.
+const canonOrder = ['Paket Tour', 'Pelanggan', 'Destinasi', 'Tahun'];
+ok('urutan stat canonical', stats.slice(0, 4).map(s => s.label).join('|') === canonOrder.join('|'), stats.slice(0, 4).map(s => s.n + ':' + s.label).join(', '));
+if (!/localhost|127\.0\.0\.1/.test(BASE)) {
+  const canon = { '20': 'Paket Tour', '101': 'Pelanggan', '11': 'Destinasi', '7': 'Tahun' };
+  for (const [n, label] of Object.entries(canon)) {
+    const row = stats.find(s => s.n === n);
+    ok(`stat ${n} = ${label}`, row && row.label === label, row ? row.label : 'missing');
+  }
 }
 ok('tanpa klaim 2M+', !(await pg.content()).includes('2M+'));
 
@@ -86,11 +91,53 @@ ok('nav KAI', await pg.locator('.voyage-tabs a[href*="trains.php"]').count() > 0
 
 // 7) Mobile: tidak ada overflow horizontal di halaman kunci
 const mob = await br.newPage({ viewport: { width: 390, height: 800 } });
-for (const p of ['/', '/hotels.php', '/tours.php', '/track.php']) {
+for (const p of ['/', '/hotels.php', '/tours.php', '/track.php', '/hotel-detail.php?slug=ibis-styles-bandung', '/tour-detail.php?slug=beijing-qushui-lanting-cabang-sihui', '/ferries.php', '/pelni.php', '/trains.php', '/flights.php', '/destinasi.php']) {
   await mob.goto(BASE + p, { waitUntil: 'domcontentloaded' }); await mob.waitForTimeout(400);
   const r = await mob.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
   ok('mobile no overflow ' + p, r.sw <= r.iw + 2, `${r.sw}/${r.iw}`);
 }
+
+// 8) Header: tombol Masuk tidak menonjol keluar pill (1024 & 1440)
+for (const vw of [1024, 1440]) {
+  const hp = await br.newPage({ viewport: { width: vw, height: 860 } });
+  await hp.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await hp.waitForTimeout(400);
+  const r = await hp.evaluate(() => {
+    const nav = document.querySelector('.voyage-nav');
+    const masuk = [...document.querySelectorAll('.voyage-btn')].find(b => /Masuk/.test(b.textContent));
+    return { nav: nav ? Math.round(nav.getBoundingClientRect().right) : 0, btn: masuk ? Math.round(masuk.getBoundingClientRect().right) : 0 };
+  });
+  ok('Masuk di dalam pill @' + vw, r.btn <= r.nav, `${r.btn} <= ${r.nav}`);
+  await hp.close();
+}
+
+// 9) Filter select numerik tetap terpilih (durasi/harga)
+await pg.goto(BASE + '/tours.php?durasi=0', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+ok('durasi=0 label 1-2 Hari', /1-2 Hari|1-2 Days/.test(await pg.locator('.cs-wrap:has(> select[name="durasi"]) .cs-btn').textContent()));
+await pg.goto(BASE + '/tours.php?harga=2', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+ok('harga=2 tidak reset', (await pg.locator('select[name="harga"]').inputValue()) === '2');
+
+// 10) Hotel: validasi tanggal server + asuransi termasuk
+try {
+  const r = await pg.request.post(BASE + '/hotel-detail.php?slug=ibis-styles-bandung', { form: { name: 'Smoke Test', phone: '081200000000', checkin: '2026-12-20', checkout: '2026-12-18', room_id_select: '1', rooms: '1', guests: '1' } });
+  const body = await r.text();
+  ok('hotel tolak checkout <= checkin', /Tanggal checkout harus setelah check-in|Checkout must be after check-in/.test(body));
+} catch (e) { ok('hotel validasi tanggal', false, e.message.slice(0, 100)); }
+await pg.goto(BASE + '/tour-detail.php?slug=beijing-qushui-lanting-cabang-sihui', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700);
+if (await pg.locator('[data-testid="insurance-included"]').count()) {
+  ok('asuransi termasuk -> tanpa add-on', (await pg.locator('[data-testid="insurance-option"]').count()) === 0);
+}
+
+// 11) Newsletter endpoint: email invalid ditolak JSON
+try {
+  const r = await pg.request.post(BASE + '/newsletter-ajax.php', { form: { email: 'bukan-email' } });
+  const j = await r.json();
+  ok('newsletter invalid ditolak', j.success === false);
+} catch (e) { ok('newsletter', false, e.message.slice(0, 100)); }
+
+// 12) Koleksi: list page = section home (>=4)
+await pg.goto(BASE + '/collection.php?slug=best-seller', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+ok('collection Best Seller >= 4', (await pg.locator('.tour-card-klook').count()) >= 4);
+
 await br.close();
 
 const failed = results.filter(r => !r.pass);

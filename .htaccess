@@ -13,3 +13,6 @@
 </IfModule>
 
 Options -Indexes
+
+# Endpoint versi publik
+RewriteRule ^version/?$ version.php [L,QSA]
