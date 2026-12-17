@@ -32,6 +32,10 @@ QA_LANG=zh node tests/admin/qa-admin.mjs
 #    akun staff + RBAC, tour (+cover/galeri), booking (catatan/status/hapus),
 #    dan alur frontend -> admin -> track -> hapus.
 node tests/admin/qa-crud.mjs
+
+# 3) CRUD semua vertikal inventori: flight, ferry, train, transfer,
+#    rental, attraction, eSIM (tambah -> edit harga -> hapus).
+node tests/admin/qa-verticals.mjs
 ```
 
 Variabel opsional: `QA_BASE_URL` (default `http://127.0.0.1:2401`),

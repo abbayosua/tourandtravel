@@ -324,4 +324,5 @@ require_once __DIR__ . '/includes/admin-header.php';
     </div>
 </div>
 
+<?php require_once __DIR__ . '/includes/confirm-modal.php'; ?>
 <?php require_once __DIR__ . '/includes/admin-footer.php'; ?>
