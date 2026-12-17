@@ -27,6 +27,6 @@ echo json_encode([
     'commit' => $info['commit'],
     'short' => $info['short'],
     'branch' => $info['branch'],
-    'deployed_at' => ($__hm = @filemtime(__DIR__ . '/.git/HEAD')) ? gmdate('c', $__hm) : null,
+    'deployed_at' => ($__hm = ((int)@filemtime(__DIR__ . '/.deploy-stamp') ?: max((int)@filemtime(__DIR__ . '/.git/HEAD'), (int)@filemtime(__DIR__ . '/.git/FETCH_HEAD'), (int)@filemtime(__DIR__ . '/.git/refs/heads/main'), (int)@filemtime(__DIR__ . '/.git/logs/HEAD')))) ? gmdate('c', $__hm) : null,
     'server_time' => gmdate('c'),
 ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n";
