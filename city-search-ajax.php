@@ -22,8 +22,10 @@ function cityAjaxAirportLabel(array $a): ?array {
     if (preg_match('/<strong>(.*?)<\/strong>/s', $raw, $m)) $city = trim(html_entity_decode(strip_tags($m[1])));
     $airport = '';
     if (preg_match('/\([A-Z]{3}\s*:\s*([^)]+)\)/s', $raw, $m)) $airport = trim($m[1]);
-    $label = $city !== '' ? $city . ' (' . $code . ')' : $code;
-    if ($airport !== '') $label .= ' · ' . $airport;
+    $airport = trim($airport);
+    $cityLabel = $city !== '' ? $city : ($airport !== '' && strtoupper($airport) !== $code ? $airport : '');
+    $label = $cityLabel !== '' ? $cityLabel . ' (' . $code . ')' : $code;
+    if ($airport !== '' && strtoupper($airport) !== $code && strcasecmp($airport, $cityLabel) !== 0) $label .= ' · ' . $airport;
     return ['label' => $label, 'code' => $code];
 }
 
