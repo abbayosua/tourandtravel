@@ -72,7 +72,7 @@ function testAnalyticsBookingsPerVerticalCountsTour(): void {
     $fx = analyticsFinanceFixtureSetup();
     try {
         $pv = analyticsBookingsPerVertical(date('Y-m-d', strtotime('-1 day')), date('Y-m-d'));
-        assertEquals(8, count($pv), '8 vertikal selalu ada');
+        assertEquals(count(analyticsBookingTables()), count($pv), 'semua vertikal selalu ada');
         $map = array_column($pv, 'n', 'type');
         assertTrue($map['tour'] >= 3, 'tour >= 3 fixture');
         assertTrue(isset($map['ferry']) && isset($map['esim']), 'ferry & esim termasuk');

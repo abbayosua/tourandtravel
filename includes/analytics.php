@@ -360,7 +360,9 @@ function accountingMonthlyComparison(string $to, int $months = 6): array {
     $parts = [];
     $params = [];
     foreach (analyticsBookingTables() as $typeKey => $table) {
-        $parts[] = "SELECT DATE_FORMAT(created_at,'%Y-%m') m, COALESCE(SUM(total_price),0) revenue, COALESCE(SUM(cogs),0) cogs
+        // rental_bookings tidak punya kolom cogs (sama seperti accountingPnL).
+        $cogsSql = ($typeKey === 'rental') ? '0' : 'COALESCE(SUM(cogs),0)';
+        $parts[] = "SELECT DATE_FORMAT(created_at,'%Y-%m') m, COALESCE(SUM(total_price),0) revenue, $cogsSql cogs
                     FROM `$table` WHERE created_at BETWEEN ? AND ? AND status IN ('confirmed','paid') GROUP BY m";
         $params[] = $start;
         $params[] = $end;
