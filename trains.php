@@ -211,7 +211,8 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                 </div>
                 <?php if ($keretaError && $keretaError !== ($tsError ?? null)): ?>
                 <div class="alert alert-warning py-2 small mb-3"><?= e($keretaError) ?></div>
-                <?php else: ?><div class="alert alert-light border text-center py-4 empty-state-honest" data-testid="empty-state"><i class="bi bi-inbox fs-4 d-block mb-1"></i>Tidak ada jadwal kereta ditemukan untuk rute/tanggal ini.</div><?php endif; ?>
+                <?php endif; ?>
+                <?php if (empty($trains)): ?><div class="alert alert-light border text-center py-4 empty-state-honest" data-testid="empty-state"><i class="bi bi-inbox fs-4 d-block mb-1"></i><?= t('Tidak ada jadwal kereta ditemukan untuk rute/tanggal ini.') ?></div><?php endif; ?>
                 <div class="row g-3">
                     <?php foreach ($trains as $tr): ?>
                     <div class="col-md-6 col-lg-4">

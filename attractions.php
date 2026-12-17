@@ -26,7 +26,7 @@ require_once 'includes/header-shared.php';
 <section class="py-4">
     <div class="container">
         <?php renderBreadcrumb([['label' => t('Tiket Tempat Wisata'), 'url' => null]]); ?>
-        <h1 class="h3 fw-bold mb-3">Tiket atraksi</h1>
+        <h1 class="h3 fw-bold mb-3"><?= t('Tiket Tempat Wisata') ?></h1>
 
         <div class="row">
             <div class="col-lg-3 mb-3">

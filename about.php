@@ -17,7 +17,7 @@ require_once 'includes/header-shared.php';
         ]); ?>
 
         <div class="text-center mb-4">
-            <h1 class="h2" class="fw-bold mb-1"><?= t('Tentang Kami') ?></h1>
+            <h1 class="h2 fw-bold mb-1"><?= t('Tentang Kami') ?></h1>
             <p class="text-muted"><?= e(str_replace(':brand', $brand, t('Mengenal lebih dekat :brand'))) ?></p>
         </div>
 
@@ -27,6 +27,18 @@ require_once 'includes/header-shared.php';
                     <h5 class="fw-bold mb-2"><i class="bi bi-airplane-engines-fill text-primary me-2"></i><?= t('Siapa Kami') ?></h5>
                     <p class="text-muted small mb-2"><?= e(str_replace(':brand', $brand, t(':brand adalah platform pemesanan perjalanan online yang menyediakan paket tour domestik & internasional, hotel, tiket pesawat, ferry, kereta, transfer, atraksi, eSIM, dan rental mobil dalam satu tempat.'))) ?></p>
                     <p class="text-muted small mb-0"><?= e(t('Kami bekerja sama dengan penyedia layanan terpercaya untuk memberikan harga transparan, proses booking yang mudah, dan pembayaran yang aman.')) ?></p>
+                </div>
+
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                    <h2 class="h5 fw-bold mb-2"><i class="bi bi-people-fill text-primary me-2"></i><?= t('Tim & Dukungan') ?></h2>
+                    <p class="text-muted small mb-2"><?= t('Tim dukungan pelanggan melayani pemesanan, perubahan, dan refund melalui WhatsApp, telepon, dan email pada jam operasional yang tertera di footer.') ?></p>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li><?= t('Jam layanan:') ?> <?= e(siteContact('hours_weekday')) ?> · <?= e(siteContact('hours_sunday')) ?></li>
+                        <li><?= t('Alamat kantor:') ?> <?= e(siteContact('address')) ?></li>
+                        <li><?= t('Metode pembayaran yang diterima: Transfer Bank, Virtual Account, QRIS, dan Bayar di Tempat (produk terpilih).') ?></li>
+                        <li><?= t('Kebijakan refund mengikuti halaman Kebijakan Refund: refund ke TravelPoints atau metode pembayaran asal setelah disetujui.') ?></li>
+                    </ul>
                 </div>
 
                 <div class="row g-3 mb-3">
