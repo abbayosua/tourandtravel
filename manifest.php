@@ -11,7 +11,7 @@ if (count($words) > 1) {
 } elseif (mb_strlen($name) > 12) {
     // Kata tunggal panjang (TourAndTravel): inisial bagian CamelCase.
     preg_match_all('/[A-Z][a-z]*/', $name, $mm);
-    $short = $mm[1] ? implode('', array_map(fn($w) => $w[0], array_slice($mm[1], 0, 4))) : mb_substr($name, 0, 8);
+    $short = !empty($mm[0]) ? implode('', array_map(fn($w) => $w[0], array_slice($mm[0], 0, 4))) : mb_substr($name, 0, 8);
 } else {
     $short = $name;
 }
