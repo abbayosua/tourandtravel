@@ -250,7 +250,7 @@ function toggleWishlist(btn, tourId, itemType, ev) {
         document.querySelectorAll('.flash-countdown[data-deadline]').forEach(function(el) {
             var end = new Date(el.dataset.deadline).getTime();
             var diff = Math.floor((end - Date.now()) / 1000);
-            if (diff <= 0) { el.textContent = ''; return; }
+            if (diff <= 0) { el.textContent = ''; el.style.display = 'none'; return; }
             var d = Math.floor(diff / 86400), h = Math.floor(diff % 86400 / 3600), m = Math.floor(diff % 3600 / 60), s = diff % 60;
             el.textContent = (d > 0 ? d + 'h ' : '') + h + 'j ' + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 'd';
         });
@@ -271,6 +271,7 @@ document.addEventListener('click', function (e) {
     var ic = b.querySelector('i'); if (ic) ic.className = inp.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
 });
 </script>
+<style>html[data-theme="dark"] body .badge.bg-white.text-dark,html[data-theme="dark"] body .badge.bg-white{color:#111!important;background:#fff!important}</style>
 </body>
 </html><script>
 (function () {

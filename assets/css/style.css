@@ -1034,3 +1034,9 @@ footer.voyage-footer .form-control::placeholder{color:rgba(255,255,255,.72)}
 [data-theme="dark"] .leaflet-tile{filter:brightness(.82) contrast(1.05) saturate(.8)}
 [data-theme="dark"] .leaflet-popup-content-wrapper,[data-theme="dark"] .leaflet-tooltip{background:#171c24;color:#e8ebf2;border-color:#2a3240}
 [data-theme="dark"] .leaflet-popup-tip{background:#171c24}
+
+[data-theme="dark"] .voyage-glass-sec .badge.bg-white.text-dark,[data-theme="dark"] .voyage-glass-sec .card .badge.bg-white{color:#111!important;background:#fff!important}
+
+html[data-theme="dark"] body .voyage-glass-sec .card .badge.bg-white.text-dark,html[data-theme="dark"] body .voyage-glass-sec .card .badge.bg-white{color:#111!important;background:#fff!important}
+
+html[data-theme="dark"] body .badge.bg-white.text-dark,html[data-theme="dark"] body .badge.bg-white{color:#111!important;background:#fff!important}
