@@ -232,7 +232,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $roomStmt->execute([$roomId, $hotel['id']]);
         $room = $roomStmt->fetch();
     }
-    if ($ci && $co && strtotime($co) <= strtotime($ci)) {
+    if (mb_strlen($name) < 3 || preg_match('/[0-9]/', $name)) {
+        $bookingError = t('Nama minimal 3 huruf dan hanya boleh huruf/spasi.');
+    } elseif (!preg_match('/^(\+?62|0)8[0-9]{7,12}$/', preg_replace('/[^0-9+]/', '', $phone))) {
+        $bookingError = t('No. telepon tidak valid (contoh 0812xxxx atau +62812xxxx).');
+    } elseif ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $bookingError = t('Email wajib diisi dengan format valid.');
+    } elseif (empty($_POST['agree_terms'])) {
+        $bookingError = t('Centang persetujuan syarat & kebijakan sebelum memesan.');
+    } elseif ($ci && $co && strtotime($co) <= strtotime($ci)) {
         $bookingError = t('Tanggal checkout harus setelah check-in.');
     } elseif ($ci && $co && $name && $phone && $roomId <= 0) {
         $bookingError = t('Pilih tipe kamar terlebih dahulu.');
@@ -290,7 +298,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 spendWallet($_SESSION['user_id'], $walletDeduct, 'hotel_booking', $bookingId);
             }
             // PRG: hindari re-submit saat refresh — simpan pesan lalu redirect ke GET.
-            $_SESSION['hotel_booking_flash'] = t('Booking berhasil! Kode:') . ' HTB-' . $bookingId . ' — ' . t('Total:') . ' ' . formatRupiah($total) . ($discount > 0 ? ' (' . t('Diskon:') . ' ' . formatRupiah($discount) . ')' : '');
+            $_SESSION['hotel_booking_flash'] = t('Booking diterima (menunggu pembayaran). Kode:') . ' HTB-' . $bookingId . ' — ' . t('Total:') . ' ' . formatRupiah($total) . ($discount > 0 ? ' (' . t('Diskon:') . ' ' . formatRupiah($discount) . ')' : '') . '. ' . t('Selesaikan pembayaran untuk mengonfirmasi.');
 
             // Save passenger profile if checkbox checked
             if (!empty($_SESSION['user_id']) && !empty($_POST['save_passenger'])) {
@@ -651,7 +659,9 @@ require_once 'includes/header-shared.php';
                         <?php endif; ?>
 
                         <?php if ($bookingSuccess): ?>
-                            <div class="alert alert-success py-2 small"><?= $bookingSuccess ?></div>
+                            <div class="alert alert-success py-2 small" data-testid="hotel-booking-success"><?= $bookingSuccess ?>
+                                <div class="mt-1 d-flex gap-2 flex-wrap"><a class="btn btn-sm btn-primary rounded-pill" href="<?= BASE_URL ?>/track.php?code=<?= e(preg_match('/HTB-[0-9]+/', $bookingSuccess, $__m) ? $__m[0] : '') ?>"><?= t('Lacak Booking') ?></a><a class="btn btn-sm btn-outline-secondary rounded-pill" href="<?= BASE_URL ?>/hotels.php"><?= t('Pesan Hotel Lain') ?></a></div>
+                            </div>
                         <?php endif; ?>
                         <?php if ($bookingError): ?>
                             <div class="alert alert-danger py-2 small"><?= $bookingError ?></div>
@@ -696,7 +706,8 @@ require_once 'includes/header-shared.php';
                             });
                         })();
                         </script>
-                        <form method="POST" id="hotelBookingForm" data-submit-once>
+                        <?php if (!$bookingSuccess): ?>
+                        <form method="POST" id="hotelBookingForm" data-submit-once novalidate>
                             <input type="hidden" name="room_id" id="roomIdInput" value="<?= $prefillRoomId ?>">
                             <input type="hidden" name="promo_code_rate" id="promoRateInput" value="0">
                             <div class="mb-2">
@@ -774,15 +785,15 @@ require_once 'includes/header-shared.php';
                             <?php endif; ?>
                             <div class="mb-2">
                                 <label class="form-label small"><?= t('Nama Lengkap') ?></label>
-                                <input type="text" name="name" class="form-control" id="hotelBookingName" value="<?= e($prefillName) ?>" required>
+                                <input type="text" name="name" class="form-control" id="hotelBookingName" placeholder="<?= e(t('Nama lengkap')) ?>" value="<?= e($prefillName) ?>" required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small"><?= t('No. Telepon') ?></label>
-                                <input type="text" name="phone" class="form-control" id="hotelBookingPhone" value="<?= e($prefillPhone) ?>" required>
+                                <input type="text" name="phone" class="form-control" id="hotelBookingPhone" placeholder="0812xxxx atau +62812xxxx" value="<?= e($prefillPhone) ?>" required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small"><?= t('Email') ?></label>
-                                <input type="email" name="email" class="form-control" value="<?= e($prefillEmail) ?>" placeholder="<?= e(t('email@contoh.com')) ?>">
+                                <input type="email" name="email" class="form-control" value="<?= e($prefillEmail) ?>" placeholder="<?= e(t('email@contoh.com')) ?>" required>
                             </div>
                             <?php if (!empty($_SESSION['user_id'])): require_once 'includes/wallet.php'; $walletBal = getWalletBalance($_SESSION['user_id']); ?>
                                 <?php if ($walletBal > 0): ?>
@@ -805,9 +816,10 @@ require_once 'includes/header-shared.php';
                             <button type="button" class="btn btn-danger w-100 fw-semibold py-2" disabled data-testid="hotel-full-btn"><i class="bi bi-x-circle me-1"></i><?= t('Penuh') ?></button>
                             <div class="alert alert-warning py-2 small mt-2 mb-0"><i class="bi bi-info-circle me-1"></i><?= t('Semua tipe kamar sudah habis. Silakan pilih tanggal lain.') ?></div>
                             <?php else: ?>
-                            <button type="submit" class="btn btn-primary w-100 fw-semibold py-2" id="bookingSubmitBtn"><?= t('Pesan Sekarang') ?></button>
+                            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="agree_terms" id="hotelAgreeTerms" required><label class="form-check-label small" for="hotelAgreeTerms"><?= t('Saya menyetujui') ?> <a href="terms.php" target="_blank"><?= t('Syarat') ?></a> <?= t('dan') ?> <a href="privacy.php" target="_blank"><?= t('Kebijakan Privasi') ?></a>.</label></div><button type="submit" class="btn btn-primary w-100 fw-semibold py-2" id="bookingSubmitBtn"><?= t('Pesan Sekarang') ?></button>
                             <?php endif; ?>
                         </form>
+                        <?php endif; ?>
 
                         <script>
                         var pricePerNight = <?= $hotel['price_per_night'] ?>;
