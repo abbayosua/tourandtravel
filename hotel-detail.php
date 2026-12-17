@@ -354,14 +354,16 @@ require_once 'includes/header-shared.php';
             <div class="col-12 mb-3">
                 <div class="row g-2">
                     <div class="col-md-8">
-                        <a href="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
+                        <a href="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="glightbox" data-glightbox="type: image" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
                             <img src="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="w-100 rounded-4 shadow-sm lazy-image" style="height: 350px; object-fit: cover;" alt="<?= e(tContent($hotel, 'name')) ?>" loading="lazy">
                         </a>
                     </div>
                     <div class="col-md-4">
                         <div class="row g-2">
                             <?php
-                            $galleryExtra = array_values(array_filter([$hotel['cover_image'] ?? ''], fn($v) => $v !== ''));
+                            $coverH = (string)($hotel['cover_image'] ?? '');
+                            if ($coverH === '') $coverH = getDestinasiImage((string)$hotel['city']);
+                            $galleryExtra = [$coverH];
                             $galleryPool = [
                                 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80',
                                 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80',
@@ -373,13 +375,13 @@ require_once 'includes/header-shared.php';
                             $seed = (int)$hotel['id'];
                             $sideImgs = [];
                             for ($gi = 0; $gi < 2; $gi++) {
-                                $cand = $galleryPool[($seed + $gi * 2) % count($galleryPool)];
-                                if ($cand !== ($hotel['cover_image'] ?? '') && !in_array($cand, $sideImgs, true)) $sideImgs[] = $cand;
+                                $cand = $galleryPool[($seed + $gi) % count($galleryPool)];
+                                if ($cand !== $coverH && !in_array($cand, $sideImgs, true)) $sideImgs[] = $cand;
                             }
                             foreach ($sideImgs as $gImg):
                             ?>
                             <div class="col-6 col-md-12">
-                                <a href="<?= e($gImg) ?>" class="glightbox" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
+                                <a href="<?= e($gImg) ?>" class="glightbox" data-glightbox="type: image" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
                                     <img src="<?= e($gImg) ?>" class="w-100 rounded-3 shadow-sm lazy-image" style="height: 170px; object-fit: cover;" alt="<?= e(tContent($hotel, 'name')) ?>" loading="lazy">
                                 </a>
                             </div>
@@ -474,7 +476,7 @@ require_once 'includes/header-shared.php';
                             <?php
                             require_once 'includes/components/map-leaflet.php';
                             renderMap('hotelMap', [
-                                ['lat' => (float)$hotel['lat'], 'lng' => (float)$hotel['lng'], 'label' => tContent($hotel, 'name'), 'price' => formatCurrency($cheapestRoomId > 0 ? $cheapestRate : (float)$hotel['price_per_night'], getActiveCurrency(), 'IDR'), 'link' => null],
+                                ['lat' => (float)$hotel['lat'], 'lng' => (float)$hotel['lng'], 'label' => tContent($hotel, 'name'), 'price' => formatCurrency($mapCheapestRate, getActiveCurrency(), 'IDR'), 'link' => null],
                             ], (float)$hotel['lat'], (float)$hotel['lng'], 14);
                             ?>
                         <?php else: ?>
@@ -735,7 +737,7 @@ require_once 'includes/header-shared.php';
                             <!-- Price Breakdown: Subtotal → Diskon → Total -->
                             <div class="bg-light rounded-3 p-3 mb-3">
                                 <div class="d-flex justify-content-between small mb-1">
-                                    <span class="text-muted"><?= t('Subtotal') ?> — <?= t('Harga') ?> × <span id="nightsDisplay"><?= $nights ?></span> <?= t('malam') ?></span>
+                                    <span class="text-muted d-inline-block text-nowrap"><?= t('Subtotal') ?> — <?= t('Harga') ?> × <span id="nightsDisplay"><?= $nights ?></span> <?= getCurrentLang() === 'en' ? ((int)$nights === 1 ? 'night' : 'nights') : t('malam') ?></span>
                                     <span id="nightlySummary"><?= formatCurrencySpan(array_sum($nightlyPrices), 'IDR') ?><?= count($nightlyPrices) > 1 && count(array_unique($nightlyPrices)) > 1 ? ' (' . t('harga bervariasi per tanggal') . ')' : '' ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between small mt-1 text-success" id="promoDiscountRow" style="display:none">

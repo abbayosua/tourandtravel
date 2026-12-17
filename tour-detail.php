@@ -291,7 +291,7 @@ require_once 'includes/header-shared.php';
             <div class="row g-2 mb-4">
                 <?php if (count($galleryImages) > 0): ?>
                 <div class="col-12">
-                    <a href="<?= e($galleryImages[0]) ?>" class="glightbox" data-gallery="tour-gallery" data-title="<?= e(tContent($tour, 'title')) ?>">
+                    <a href="<?= e($galleryImages[0]) ?>" class="glightbox" data-glightbox="type: image" data-gallery="tour-gallery" data-title="<?= e(tContent($tour, 'title')) ?>">
                         <img src="<?= e($galleryImages[0]) ?>" onerror="this.src='<?= getTourImageFallback($tour, 'large') ?>'" class="w-100 rounded-4 lazy-image" style="max-height: 450px; object-fit: cover; cursor: pointer;" alt="<?= e(tContent($tour, 'title')) ?>" loading="lazy">
                     </a>
                 </div>
@@ -302,7 +302,7 @@ require_once 'includes/header-shared.php';
                             $thumbUrl = str_contains($galleryUrl, 'loremflickr.com') ? str_replace('800/600', '320/240', $galleryUrl) : $galleryUrl;
                         ?>
                         <div class="col-3">
-                            <a href="<?= e($galleryUrl) ?>" class="glightbox" data-gallery="tour-gallery" data-title="<?= e(tContent($tour, 'title')) ?> - <?= $i + 1 ?>">
+                            <a href="<?= e($galleryUrl) ?>" class="glightbox" data-glightbox="type: image" data-gallery="tour-gallery" data-title="<?= e(tContent($tour, 'title')) ?> - <?= $i + 1 ?>">
                                 <img src="<?= e($thumbUrl) ?>" class="w-100 rounded-3 gallery-thumb lazy-image" style="height: 100px; object-fit: cover; cursor: pointer;" alt="<?= e(tContent($tour, 'title')) ?>" loading="lazy" onerror="this.remove()">
                             </a>
                         </div>

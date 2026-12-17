@@ -911,3 +911,33 @@ form .input-group .btn{padding:.35rem .8rem!important;border-radius:.5rem!import
 .admin-table.booking-table td.col-status{width:110px!important;max-width:110px!important;overflow:hidden;white-space:normal}
 .admin-table.booking-table td.col-status .badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:top}
 }
+
+/* R23: bookings persentase penuh (fixed layout tanpa sisa tak terkontrol) */
+@media(min-width:1100px){
+.admin-table.booking-table th:nth-child(1){width:3%!important}
+.admin-table.booking-table th:nth-child(2){width:7%!important}
+.admin-table.booking-table th:nth-child(3){width:12%!important}
+.admin-table.booking-table th:nth-child(4){width:23%!important}
+.admin-table.booking-table th:nth-child(5){width:6.5%!important}
+.admin-table.booking-table th:nth-child(6){width:7.5%!important;min-width:0}
+.admin-table.booking-table th:nth-child(7){width:5.5%!important;min-width:0}
+.admin-table.booking-table th:nth-child(8){width:8%!important}
+.admin-table.booking-table th:nth-child(10){width:9%!important}
+.admin-table.booking-table th:nth-child(11){width:7.5%!important;min-width:0!important;max-width:none!important}
+.admin-table.booking-table th:nth-child(12){width:11%!important;min-width:0!important;max-width:none!important}
+.admin-table.booking-table td.col-contact{width:auto!important;max-width:none!important}
+.admin-table.booking-table td.col-status{width:auto!important;max-width:none!important}
+}
+
+/* R23b: <=1400 sembunyikan kolom Kode (info ada di detail) agar tabel muat & sticky tak menimpa KONTAK */
+@media(min-width:1100px) and (max-width:1400px){
+.admin-table.booking-table th:nth-child(2),.admin-table.booking-table td:nth-child(2){display:none}
+.admin-table.booking-table summary.btn{font-size:.72rem;padding:.15rem .35rem}
+}
+
+/* R23c: <=1400 ringkas tombol status jadi ikon (teks disembunyikan, tooltip tetap) */
+@media(min-width:1100px) and (max-width:1400px){
+.status-menu summary{font-size:0!important;padding:.25rem .45rem!important}
+.status-menu summary i{font-size:.8rem}
+.status-menu summary::after{content:'';}
+}

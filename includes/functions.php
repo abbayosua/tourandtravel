@@ -867,7 +867,7 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
     $countParams = [];
 
     if ($promoOnly) {
-        $promoSql = " AND (category = 'Promo' OR id IN (SELECT item_id FROM flash_sales WHERE item_type='tour' AND is_active=1 AND starts_at<=NOW() AND ends_at>NOW()))";
+        $promoSql = " AND (tours.category = 'Promo' OR tours.id IN (SELECT fs2.item_id FROM flash_sales fs2 WHERE fs2.item_type='tour' AND fs2.is_active=1 AND fs2.starts_at<=NOW() AND fs2.ends_at>NOW()))";
         $sql .= $promoSql; $countSql .= $promoSql;
     }
     if ($category) {

@@ -250,7 +250,7 @@ if (!$typeFilter || $typeFilter === 'esim') {
 // Hotels
 if (!$typeFilter || $typeFilter === 'hotel') {
     $sql = "SELECT hb.*, h.name as item_title, hr.name as room_name, hr.bed_type, hr.max_guest, 'hotel' AS btype,
-                   CONCAT(hb.rooms, ' kamar / ', hb.guests, ' tamu') AS qty_label,
+                   CONCAT(hb.rooms, ' kamar') AS qty_label, hb.rooms AS qty_num, 'kamar' AS qty_unit,
                    CONCAT(hb.checkin, ' → ', hb.checkout) AS date_label
             FROM hotel_bookings hb JOIN hotels h ON hb.hotel_id = h.id LEFT JOIN hotel_rooms hr ON hb.room_id = hr.id";
     $params = [];
