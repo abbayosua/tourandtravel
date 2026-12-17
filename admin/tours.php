@@ -11,8 +11,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_tour'])) {
     if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
     $id = (int)($_POST['delete_tour'] ?? 0);
     if ($id > 0) {
+        $cover = db()->prepare("SELECT cover_image FROM tours WHERE id = ?");
+        $cover->execute([$id]);
+        $coverFile = $cover->fetchColumn();
+        $gal = db()->prepare("SELECT image_path FROM tour_images WHERE tour_id = ?");
+        $gal->execute([$id]);
+        $galFiles = $gal->fetchAll(PDO::FETCH_COLUMN);
         $stmt = db()->prepare("DELETE FROM tours WHERE id = ?");
         $stmt->execute([$id]);
+        deleteUploadedFile($coverFile);
+        foreach ($galFiles as $g) deleteUploadedFile($g);
     }
     header('Location: tours.php?msg=deleted');
     exit;

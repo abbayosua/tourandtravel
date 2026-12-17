@@ -66,6 +66,7 @@ try {
   const row = JSON.parse(sql(`SELECT JSON_OBJECT('id',id,'cover',cover_image,'active',is_active) FROM hotels WHERE name='${sqlEs(name)}'`));
   expectTrue('hotel dibuat', !!row.id, JSON.stringify(row));
   expectTrue('hotel cover terupload', !!row.cover && row.cover.startsWith(BASE + '/uploads/') && fs.existsSync('uploads/' + row.cover.split('/').pop()), row.cover);
+  const hotelCoverFile = 'uploads/' + row.cover.split('/').pop();
   expectEq('hotel default aktif', row.active, 1);
   const front = await (await page.request.get(`${BASE}/hotels.php`)).text();
   expectTrue('hotel tampil di frontend', front.includes(name), 'nama tidak ada di hotels.php');
@@ -77,6 +78,8 @@ try {
   await page.fill('input[name="price"]', '654321');
   await submit(page, 'button[type="submit"]');
   expectEq('hotel edit tersimpan', sql(`SELECT price_per_night FROM hotels WHERE id=${row.id}`), '654321.00');
+  const frontEdit = await (await page.request.get(`${BASE}/hotels.php`)).text();
+  expectTrue('hotel edit tampil di frontend', frontEdit.includes(name + ' EDIT'), 'nama edit tidak ada');
 
   const roomName = 'QA Room ' + TAG;
   await page.goto(`${BASE}/admin/hotel-rooms.php?hotel_id=${row.id}`);
@@ -99,6 +102,7 @@ try {
   const tr = page.locator('tr', { hasText: name + ' EDIT' }).first();
   await confirmDelete(page, tr.locator('button.btn-danger').first());
   expectEq('hotel terhapus', sql(`SELECT COUNT(*) FROM hotels WHERE id=${row.id}`), '0');
+  expectTrue('hotel cover ikut terhapus', !fs.existsSync(hotelCoverFile), hotelCoverFile);
 } catch (e) { fail('hotel flow', e); }
 
 // ---------------------------------------------------------------- PROMO
@@ -230,6 +234,7 @@ try {
   const row = JSON.parse(sql(`SELECT JSON_OBJECT('id',id,'cover',cover_image,'active',is_active) FROM tours WHERE title='${sqlEs(title)}'`));
   expectTrue('tour dibuat', !!row.id, JSON.stringify(row));
   expectTrue('tour cover terupload', !!row.cover, row.cover);
+  const tourCoverFile = 'uploads/' + row.cover;
   expectEq('tour aktif', row.active, 1);
   const front = await (await page.request.get(`${BASE}/tours.php?search=${encodeURIComponent(title)}`)).text();
   expectTrue('tour tampil di frontend', front.includes(title), 'judul tidak ada di tours.php');
@@ -238,6 +243,9 @@ try {
   await page.fill('input[name="price"]', '275000');
   await submit(page, '#tourEditForm button[type="submit"]');
   expectEq('tour harga edit tersimpan', sql(`SELECT price FROM tours WHERE id=${row.id}`), '275000.00');
+  const slug = sql(`SELECT slug FROM tours WHERE id=${row.id}`);
+  const detailEdit = await (await page.request.get(`${BASE}/tour-detail.php?slug=${encodeURIComponent(slug)}`)).text();
+  expectTrue('tour harga edit tampil di frontend', detailEdit.includes('275.000'), 'harga 275.000 tidak ada di detail');
 
   await page.goto(`${BASE}/admin/tour-edit.php?id=${row.id}`);
   await page.setInputFiles('input[name="gallery_images[]"]', COVER);
@@ -273,6 +281,7 @@ try {
   const tr = page.locator('tr', { hasText: title }).first();
   await confirmDelete(page, tr.locator('[data-testid="tour-trash"]').first());
   expectEq('tour terhapus', sql(`SELECT COUNT(*) FROM tours WHERE id=${row.id}`), '0');
+  expectTrue('tour cover ikut terhapus', !fs.existsSync(tourCoverFile), tourCoverFile);
 } catch (e) { fail('tour flow', e); }
 
 // ---------------------------------------------------------------- BLOG POST
@@ -313,6 +322,7 @@ try {
   await page.goto(`${BASE}/admin/posts.php`);
   await confirmDelete(page, page.locator('tr', { hasText: postTitle + ' EDIT' }).first().locator('button.btn-danger').first());
   expectEq('post terhapus', sql(`SELECT COUNT(*) FROM posts WHERE id=${row.id}`), '0');
+  expectTrue('post cover ikut terhapus', !fs.existsSync(row.cover), row.cover);
 } catch (e) { fail('post flow', e); }
 
 // ---------------------------------------------------------------- FLASH SALE

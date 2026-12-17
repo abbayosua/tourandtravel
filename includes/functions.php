@@ -793,6 +793,28 @@ function uploadGambar($file, $targetDir) {
 }
 
 /**
+ * Hapus file upload lokal dengan aman (hanya di dalam folder uploads/).
+ * Menerima nama file polos, path relatif "uploads/...", atau URL BASE_URL/uploads/...
+ * URL eksternal (mis. Unsplash) tidak pernah dihapus.
+ */
+function deleteUploadedFile(?string $path): bool {
+    $path = trim((string)$path);
+    if ($path === '') return false;
+    if (preg_match('#^https?://#i', $path)) {
+        $base = rtrim(BASE_URL, '/') . '/uploads/';
+        if (strpos($path, $base) !== 0) return false;
+        $file = substr($path, strlen($base));
+    } elseif (str_starts_with($path, 'uploads/')) {
+        $file = substr($path, strlen('uploads/'));
+    } else {
+        $file = $path;
+    }
+    $file = str_replace(['..', '\\', "\0"], '', $file);
+    $full = __DIR__ . '/../uploads/' . ltrim($file, '/');
+    return is_file($full) ? @unlink($full) : false;
+}
+
+/**
  * Escape HTML
  */
 function e($string) {

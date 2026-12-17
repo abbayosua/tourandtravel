@@ -8,7 +8,7 @@ requireAdminPage();
 
 $msg = '';
 if (isset($_GET['msg'])) $msg = match($_GET['msg']) { 'added' => t('Berhasil ditambahkan'), 'updated' => t('Berhasil diperbarui'), 'deleted' => t('Berhasil dihapus'), default => '' };
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM attractions WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: attractions.php?msg=deleted'); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } $did=(int)$_POST['delete_id']; $cover=db()->query("SELECT cover_image FROM attractions WHERE id=$did")->fetchColumn(); db()->prepare("DELETE FROM attractions WHERE id=?")->execute([$did]); deleteUploadedFile($cover); header('Location: attractions.php?msg=deleted'); exit; }
 
 $items = db()->query("SELECT * FROM attractions ORDER BY created_at DESC")->fetchAll();
 $q = trim($_GET['q'] ?? '');

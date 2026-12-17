@@ -9,7 +9,7 @@ requireAdminPage();
 $pageTitle = t('Hero Slides');
 
 // Hapus (dengan konfirmasi di sisi klien)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM hero_slides WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: hero-slides.php?msg=deleted'); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } $did=(int)$_POST['delete_id']; $img=db()->query("SELECT image_url FROM hero_slides WHERE id=$did")->fetchColumn(); db()->prepare("DELETE FROM hero_slides WHERE id = ?")->execute([$did]); deleteUploadedFile($img); header('Location: hero-slides.php?msg=deleted'); exit; }
 
 // Toggle status cepat
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("UPDATE hero_slides SET is_active = 1 - is_active WHERE id = ?")->execute([(int)$_POST['toggle_id']]); header('Location: hero-slides.php?msg=updated'); exit; }

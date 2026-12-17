@@ -8,7 +8,7 @@ requireAdminPage();
 
 $pageTitle = t('Blog');
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM posts WHERE id = ?")->execute([(int)$_POST['delete_id']]); header('Location: posts.php?msg=deleted'); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } $did=(int)$_POST['delete_id']; $cover=db()->query("SELECT cover_image FROM posts WHERE id=$did")->fetchColumn(); db()->prepare("DELETE FROM posts WHERE id = ?")->execute([$did]); deleteUploadedFile($cover); header('Location: posts.php?msg=deleted'); exit; }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("UPDATE posts SET status = IF(status='published','draft','published'), published_at = IF(status='published',NULL,NOW()) WHERE id = ?")->execute([(int)$_POST['toggle_id']]); header('Location: posts.php?msg=updated'); exit; }
 
 $rows = db()->query("SELECT * FROM posts ORDER BY id DESC")->fetchAll();

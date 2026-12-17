@@ -9,7 +9,7 @@ requireAdminPage();
 
 $msg = '';
 if (isset($_GET['msg'])) $msg = match($_GET['msg']) { 'added' => t('Berhasil ditambahkan'), 'updated' => t('Berhasil diperbarui'), 'deleted' => t('Berhasil dihapus'), default => '' };
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } db()->prepare("DELETE FROM hotels WHERE id=?")->execute([(int)$_POST['delete_id']]); header('Location: hotels.php?msg=deleted'); exit; }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) { if (!csrfCheck()) { http_response_code(403); exit('CSRF'); } $did=(int)$_POST['delete_id']; $cover=db()->query("SELECT cover_image FROM hotels WHERE id=$did")->fetchColumn(); db()->prepare("DELETE FROM hotels WHERE id=?")->execute([$did]); deleteUploadedFile($cover); header('Location: hotels.php?msg=deleted'); exit; }
 
 $q = trim($_GET['q'] ?? '');
 if ($q !== '') {
