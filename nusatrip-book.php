@@ -299,7 +299,7 @@ require_once 'includes/header-shared.php';
             <div class="col-6">
                 <label class="form-label small text-muted mb-1"><?= t('Nomor HP (pilih kode negara, tulis nomor lokal saja)') ?></label>
                 <div class="input-group">
-                    <select name="phone_cc" class="form-select" style="max-width:150px" data-testid="nusa-phone-cc">
+                    <select name="phone_cc" class="form-select flex-shrink-0" style="min-width:180px;max-width:200px" data-testid="nusa-phone-cc">
                         <?php foreach (nusaCountryCodes() as $cc => $label): ?>
                             <option value="<?= e((string)$cc) ?>" <?= (string)$cc === '62' ? 'selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach; ?>

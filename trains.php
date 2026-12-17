@@ -208,7 +208,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <small class="text-muted"><?= count($trains) ?> <?= t('jadwal ditemukan') ?></small>
                 </div>
-                <?php if ($keretaError): ?>
+                <?php if ($keretaError && $keretaError !== ($tsError ?? null)): ?>
                 <div class="alert alert-warning py-2 small mb-3"><?= e($keretaError) ?></div>
                 <?php endif; ?>
                 <div class="row g-3">

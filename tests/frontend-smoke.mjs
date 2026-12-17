@@ -138,6 +138,61 @@ try {
 await pg.goto(BASE + '/collection.php?slug=best-seller', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
 ok('collection Best Seller >= 4', (await pg.locator('.tour-card-klook').count()) >= 4);
 
+
+// 13) Header tidak menimpa judul halaman
+for (const vw of [1440, 390]) {
+  const hp = await br.newPage({ viewport: { width: vw, height: 860 } });
+  await hp.goto(BASE + '/tours.php', { waitUntil: 'domcontentloaded' }); await hp.waitForTimeout(400);
+  const r = await hp.evaluate(() => {
+    const nav = document.querySelector('.voyage-nav-wrap');
+    const h = [...document.querySelectorAll('h1,h2,h4,h5')].find(x => /Paket Tour/.test(x.textContent));
+    return { nav: nav ? nav.getBoundingClientRect().bottom : 0, top: h ? h.getBoundingClientRect().top : 0 };
+  });
+  ok('judul tak tertutup header @' + vw, r.top >= r.nav - 2, `${Math.round(r.top)} >= ${Math.round(r.nav)}`);
+  await hp.close();
+}
+
+// 14) Price alert kontras (bukan outline kuning)
+await pg.goto(BASE + '/hotel-detail.php?slug=ibis-styles-bandung', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(500);
+const pa = await pg.locator('a[href*="login.php"][class*="warning"]').first();
+if (await pa.count()) ok('price alert kontras', /text-dark/.test(await pa.getAttribute('class')), await pa.getAttribute('class'));
+
+// 15) Track: submit kosong -> pesan ID, tanpa navigasi
+await pg.goto(BASE + '/track.php', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(400);
+await pg.locator('#trackCodeForm button[type="submit"]').click();
+await pg.waitForTimeout(300);
+ok('track validasi ID', await pg.locator('#trackCodeError').isVisible() && !pg.url().includes('code='));
+
+// 16) Galeri tour detail: utama = thumbnail pertama
+await pg.goto(BASE + '/tour-detail.php?slug=beijing-qushui-lanting-cabang-sihui', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700);
+const tg = await pg.evaluate(() => ({ main: document.querySelector('.col-12 a.glightbox img')?.src || '', thumb: document.querySelector('.gallery-thumb')?.src || '' }));
+ok('galeri tour utama = thumb', tg.main && tg.thumb && tg.main === tg.thumb, (tg.main || '').slice(-40));
+
+// 17) Home Best Seller = halaman koleksi (4 pertama)
+await pg.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700);
+const homeSlugs = await pg.evaluate(() => [...document.querySelectorAll('section h5')].find(h => /Terlaris|Best Seller/.test(h.textContent))?.closest('section')?.querySelectorAll('a[href*="tour-detail.php?slug="]')?.length || 0);
+await pg.goto(BASE + '/collection.php?slug=best-seller', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+const collSlugs = await pg.locator('a[href*="tour-detail.php?slug="]').count();
+ok('Best Seller home = koleksi', homeSlugs >= 4 && collSlugs >= 4, `home=${homeSlugs} coll=${collSlugs}`);
+
+// 18) Search/filter/sort/pagination tidak kosong
+await pg.goto(BASE + '/tours.php?search=Shanghai', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+ok('search Shanghai tidak kosong', (await pg.locator('.tour-card-klook').count()) > 0);
+await pg.goto(BASE + '/tours.php?sort=termurah', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+const prices = await pg.locator('[data-testid="card-price"]').allTextContents();
+const nums = prices.map(p => Number((p || '').replace(/[^0-9]/g, ''))).filter(n => n > 0);
+ok('sort termurah menaik', nums.length > 1 && nums.every((n, i) => i === 0 || nums[i - 1] <= n), nums.slice(0, 4).join(','));
+await pg.goto(BASE + '/tours.php?page=2', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(500);
+ok('halaman 2 tours ada', (await pg.locator('.tour-card-klook').count()) > 0);
+await pg.goto(BASE + '/hotels.php?city=Batam', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+ok('hotel Batam tidak kosong', (await pg.locator('[data-testid="card-price"]').count()) > 0);
+
+// 19: Label tak campur pada mode ID home
+await pg.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+const homeText = await pg.locator('body').innerText();
+ok('ID tanpa S$$', !homeText.includes('S$$'));
+ok('ID Best Seller -> Terlaris', !homeText.includes('Best Seller'), homeText.split(String.fromCharCode(10)).filter(l => l.includes('Best Seller')).slice(0, 2).join('|'));
+
 await br.close();
 
 const failed = results.filter(r => !r.pass);

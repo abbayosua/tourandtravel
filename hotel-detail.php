@@ -239,10 +239,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($ci && $co && $name && $phone && $room && $g > (int)$room['max_guest'] * max(1, $rooms)) {
         $bookingError = t('Jumlah tamu melebihi kapasitas kamar.');
     } elseif ($ci && $co && $name && $phone) {
-        $overlapStmt = db()->prepare("SELECT COUNT(*) FROM hotel_bookings WHERE hotel_id = ? AND ? < checkout AND checkin < ?");
-        $overlapStmt->execute([$hotel['id'], $ci, $co]);
-        if ($overlapStmt->fetchColumn() > 0) {
-            $bookingError = t('Tanggal sudah dibooking untuk hotel ini. Pilih tanggal lain.');
+        // Hanya booking aktif yang menempati stok kamar (batal/selesai tidak).
+        $overlapStmt = db()->prepare("SELECT COALESCE(SUM(rooms),0) FROM hotel_bookings WHERE hotel_id = ? AND room_id = ? AND status IN ('pending','confirmed','paid') AND ? < checkout AND checkin < ?");
+        $overlapStmt->execute([$hotel['id'], $room ? (int)$room['id'] : 0, $ci, $co]);
+        $bookedRooms = (int)$overlapStmt->fetchColumn();
+        $stockLeft = $room ? max(0, (int)$room['stock'] - $bookedRooms) : 0;
+        if ($room && $rooms > $stockLeft) {
+            $bookingError = t('Kamar tidak tersedia untuk tanggal itu (sisa') . ' ' . $stockLeft . t('). Pilih tanggal atau kamar lain.');
         } else {
             $nights = max(1, (strtotime($co) - strtotime($ci)) / 86400);
             $nightly = [];
@@ -635,13 +638,13 @@ require_once 'includes/header-shared.php';
                         <!-- Price Alert -->
                         <?php if (isLoggedIn()): ?>
                         <div class="mb-3">
-                            <button type="button" class="btn btn-outline-warning btn-sm w-100" data-bs-toggle="modal" data-bs-target="#priceAlertModalHotel">
+                            <button type="button" class="btn btn-warning text-dark btn-sm w-100" data-bs-toggle="modal" data-bs-target="#priceAlertModalHotel">
                                 <i class="bi bi-bell me-1"></i><?= t('Set Price Alert') ?>
                             </button>
                         </div>
                         <?php else: ?>
                         <div class="mb-3">
-                            <a href="login.php?redirect=<?= urlencode('hotel-detail.php?slug=' . e($hotel['slug'])) ?>" class="btn btn-outline-warning btn-sm w-100">
+                            <a href="login.php?redirect=<?= urlencode('hotel-detail.php?slug=' . e($hotel['slug'])) ?>" class="btn btn-warning text-dark btn-sm w-100">
                                 <i class="bi bi-bell me-1"></i><?= t('Masuk untuk Set Price Alert') ?>
                             </a>
                         </div>

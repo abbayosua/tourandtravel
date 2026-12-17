@@ -262,9 +262,10 @@ require_once 'includes/header-shared.php';
                 <div class="alert alert-danger py-2 small mt-3" data-testid="track-not-found"><?= t('Kode booking tidak ditemukan. Periksa kembali kode Anda.') ?></div>
                 <?php endif; ?>
                 <p class="text-muted small"><?= t('Masukkan kode booking untuk cek status pemesanan') ?></p>
-                <form method="GET" class="mt-3">
+                <form method="GET" class="mt-3" id="trackCodeForm" novalidate>
+                    <div id="trackCodeError" class="alert alert-warning py-2 small d-none"><?= t('Masukkan kode booking terlebih dahulu.') ?></div>
                     <div class="input-group">
-                        <input type="text" name="code" class="form-control" value="<?= e($code) ?>" placeholder="<?= t('Contoh: TAT-7A2B1') ?>" required>
+                        <input type="text" name="code" class="form-control" value="<?= e($code) ?>" placeholder="<?= t('Contoh: TAT-7A2B1') ?>">
                         <button class="btn btn-primary" type="submit"><?= t('Cari') ?></button>
                     </div>
                 </form>
@@ -274,5 +275,11 @@ require_once 'includes/header-shared.php';
     </div>
 </section>
 
+<script>
+document.getElementById('trackCodeForm')?.addEventListener('submit', function (e) {
+    var inp = this.querySelector('input[name="code"]');
+    if (!inp.value.trim()) { e.preventDefault(); document.getElementById('trackCodeError').classList.remove('d-none'); inp.focus(); }
+});
+</script>
 <?php require_once 'includes/components/passport-modal.php'; ?>
 <?php require_once 'includes/footer-shared.php'; ?>

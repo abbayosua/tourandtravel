@@ -125,3 +125,6 @@ main h1,main h2{scroll-margin-top:120px}
 
 @media(max-width:1500px){.voyage-actions .search-wrapper{width:120px!important}}
 @media(max-width:1200px){.voyage-actions .search-wrapper{width:96px!important}}
+
+@media(max-width:768px){.voyage-pagehero{padding-top:142px}}
+.voyage-pagehero{padding-top:140px}
