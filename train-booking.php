@@ -7,7 +7,7 @@ require_once 'includes/kereta.php';
 // Flow booking ke penyedia butuh beberapa request berurutan (search→detail→book→VA→checkout).
 @set_time_limit(180);
 
-$pageTitle = t('Pesan Tiket KAI');
+$pageTitle = t('Pesan Tiket Kereta');
 
 $token = trim($_GET['sel'] ?? ($_POST['sel'] ?? ''));
 $sel = ($token !== '' && !empty($_SESSION['kereta_sel'][$token])) ? $_SESSION['kereta_sel'][$token] : null;
@@ -166,7 +166,7 @@ require_once 'includes/header-shared.php';
 ?>
 <div class="container py-4">
     <?php renderBreadcrumb([
-        ['label' => t('KAI'), 'url' => 'trains.php'],
+        ['label' => t('Kereta'), 'url' => 'trains.php'],
         ['label' => t('Pesan Tiket'), 'url' => null],
     ]); ?>
 
@@ -220,7 +220,7 @@ require_once 'includes/header-shared.php';
                         <?php $waNum = preg_replace('/[^0-9]/', '', (string)siteContact('wa')); ?>
                         <div class="d-flex gap-2 justify-content-center flex-wrap">
                             <?php if ($waNum !== ''): ?>
-                            <a href="https://wa.me/<?= e($waNum) ?>?text=<?= rawurlencode(t('Konfirmasi pembayaran tiket KAI ') . $booking['booking_code']) ?>" target="_blank" rel="noopener" class="btn btn-success"><i class="bi bi-whatsapp me-1"></i><?= t('Hubungi Kami') ?></a>
+                            <a href="https://wa.me/<?= e($waNum) ?>?text=<?= rawurlencode(t('Konfirmasi pembayaran tiket kereta ') . $booking['booking_code']) ?>" target="_blank" rel="noopener" class="btn btn-success"><i class="bi bi-whatsapp me-1"></i><?= t('Hubungi Kami') ?></a>
                             <?php endif; ?>
                             <a href="trains.php" class="btn btn-outline-primary"><?= t('Cari Tiket Lain') ?></a>
                         </div>
@@ -245,7 +245,7 @@ require_once 'includes/header-shared.php';
         <div class="text-center py-5">
             <i class="bi bi-train-front fs-1 text-muted"></i>
             <p class="mt-2 text-muted"><?= t('Sesi pemesanan tidak ditemukan. Silakan cari jadwal kereta terlebih dahulu.') ?></p>
-            <a href="trains.php" class="btn btn-primary rounded-pill px-4"><?= t('Cari Tiket KAI') ?></a>
+            <a href="trains.php" class="btn btn-primary rounded-pill px-4"><?= t('Cari Tiket Kereta') ?></a>
         </div>
 
     <?php else: ?>
@@ -338,7 +338,7 @@ require_once 'includes/header-shared.php';
                             <tr><td class="text-muted ps-0"><?= t('Harga/orang') ?></td><td class="fw-semibold text-primary text-end"><?= formatRupiah($unitPrice) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Total') ?> (<span id="paxTotalLabel">1</span> <?= t('penumpang') ?>)</td><td class="fw-bold text-primary text-end" id="totalPrice"><?= formatRupiah($unitPrice) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Sisa kursi') ?></td><td class="fw-semibold text-end"><?= isset($sel['seat']) && $sel['seat'] !== '' ? (int)$sel['seat'] : t('Dicek saat booking') ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Nomor kursi') ?></td><td class="fw-semibold text-end"><?= t('Ditetapkan penyedia KAI') ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Nomor kursi') ?></td><td class="fw-semibold text-end"><?= t('Ditetapkan penyedia') ?></td></tr>
                         </table>
                     </div>
                 </div>

@@ -23,7 +23,7 @@ require_once 'includes/header-shared.php';
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 p-4">
                     <h5 class="fw-bold mb-2">1. <?= t('Ketentuan Umum Refund') ?></h5>
-                    <p class="text-muted small"><?= e(str_replace(':brand', $brand, t('Pengajuan refund hanya berlaku untuk booking berstatus confirmed yang belum digunakan. Dana refund yang disetujui dikreditkan ke saldo wallet (TravelPoints) akun Anda.'))) ?></p>
+                    <p class="text-muted small"><?= e(str_replace(':brand', $brand, t('Pengajuan refund hanya berlaku untuk booking berstatus confirmed yang belum digunakan. Refund yang disetujui dikreditkan ke saldo TravelPoints (wallet) akun Anda, bukan ke metode pembayaran asal.'))) ?></p>
                     <h5 class="fw-bold mb-2 mt-4">2. <?= t('Besaran Refund Paket Tour') ?></h5>
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered small mb-2">
@@ -31,11 +31,11 @@ require_once 'includes/header-shared.php';
                             <tbody class="text-muted">
                                 <tr><td><?= t('H-8 atau lebih sebelum keberangkatan') ?></td><td>100%</td></tr>
                                 <tr><td><?= t('H-4 sampai H-7 sebelum keberangkatan') ?></td><td>50%</td></tr>
-                                <tr><td><?= t('H-3 atau kurang / setelah keberangkatan') ?></td><td><?= t('0% (non-refundable)') ?></td></tr>
+                                <tr><td><?= t('H-3 atau kurang / setelah keberangkatan') ?></td><td><?= t('0% (tidak dapat di-refund)') ?></td></tr>
                             </tbody>
                         </table>
                     </div>
-                    <p class="text-muted small"><?= e(t('Sebagian produk memiliki kebijakan khusus: full_refund (selalu 100%) atau non_refundable (selalu 0%), tercantum di halaman detail produk. Tiket pesawat, hotel, ferry, dan kereta mengikuti kebijakan maskapai/penyedia masing-masing.')) ?></p>
+                    <p class="text-muted small"><?= e(t('Produk selain paket tour (pesawat, hotel, ferry, kereta, atraksi, eSIM, transfer, rental) mengikuti kebijakan penyedia atau maskapai masing-masing. Bila refund disetujui, dananya tetap dikreditkan ke TravelPoints.')) ?></p>
                     <h5 class="fw-bold mb-2 mt-4">3. <?= t('Cara Mengajukan Refund') ?></h5>
                     <p class="text-muted small"><?= e(t('Buka halaman Booking Saya, pilih booking confirmed, klik Minta Refund, dan isi alasan. Tim kami akan meninjau pengajuan maksimal 3x24 jam hari kerja. Status pengajuan (requested / approved / rejected) dapat dipantau di halaman yang sama.')) ?></p>
                     <h5 class="fw-bold mb-2 mt-4">4. <?= t('Kontak Refund') ?></h5>

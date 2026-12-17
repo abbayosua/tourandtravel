@@ -277,7 +277,7 @@ foreach ($flightBookings->fetchAll() as $b) { $b['img'] = 'https://placehold.co/
 usort($all, function ($a, $b) { return strtotime($b['created_at']) - strtotime($a['created_at']); });
 
 $typeIcon = ['tour' => 'map', 'attraction' => 'signpost-2', 'transfer' => 'arrow-left-right', 'train' => 'train-front', 'esim' => 'sim', 'pelni' => 'ship', 'hotel' => 'building', 'flight' => 'airplane'];
-$typeName = ['tour' => t('Tour'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('KAI'), 'esim' => t('eSIM'), 'pelni' => t('PELNI'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat')];
+$typeName = ['tour' => t('Tour'), 'attraction' => t('Atraksi'), 'transfer' => t('Transfer'), 'train' => t('Kereta'), 'esim' => t('eSIM'), 'pelni' => t('PELNI'), 'hotel' => t('Hotel'), 'flight' => t('Pesawat')];
 $typeLink = ['tour' => 'tour-detail.php', 'attraction' => 'attraction-detail.php', 'transfer' => 'transfer-detail.php', 'train' => 'train-detail.php', 'esim' => 'esim-detail.php', 'pelni' => 'pelni.php', 'hotel' => 'hotels.php', 'flight' => 'flights.php'];
 
 require_once 'includes/participants.php';

@@ -11,9 +11,9 @@ $pageTitle = t('Tampilan Homepage');
 $error = '';
 
 $focusOptions = [
-    'tour'   => ['label' => t('Paket Tour (Klook-style)'), 'desc' => t('Homepage menonjolkan paket tour: flash deals, destinasi populer, rekomendasi tur.')],
-    'hotel'  => ['label' => t('Hotel (Agoda-style)'),      'desc' => t('Homepage menonjolkan hotel: pencarian menginap dominan, deal hotel terbaik, hotel per kota.')],
-    'flight' => ['label' => t('Tiket Pesawat (Tiket.com-style)'), 'desc' => t('Homepage menonjolkan penerbangan: form cari tiket dominan, promo & rute populer.')],
+    'tour'   => ['label' => t('Paket Tour'), 'desc' => t('Homepage menonjolkan paket tour: flash deals, destinasi populer, rekomendasi tur.')],
+    'hotel'  => ['label' => t('Hotel'),      'desc' => t('Homepage menonjolkan hotel: pencarian menginap dominan, deal hotel terbaik, hotel per kota.')],
+    'flight' => ['label' => t('Tiket Pesawat'), 'desc' => t('Homepage menonjolkan penerbangan: form cari tiket dominan, promo & rute populer.')],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

@@ -7,7 +7,7 @@ require_once 'includes/kereta.php';
 // Pencarian KAI memanggil API penyedia (bisa lambat) — beri waktu lebih.
 @set_time_limit(60);
 
-$pageTitle = t('KAI');
+$pageTitle = t('Kereta');
 $routeFrom = $_GET['from'] ?? '';
 $routeTo = $_GET['to'] ?? '';
 $date = $_GET['date'] ?? date('Y-m-d', strtotime('+3 days'));
@@ -160,8 +160,8 @@ $tsShowTrip = false;
 $tsShowClass = true;
 $tsShowMulti = false;
 $tsShowCal = false;
-$tsTitleB = 'KAI';
-$tsSub = t('Pesan tiket KAI — booking instan, harga terbaik.');
+$tsTitleB = 'Kereta';
+$tsSub = t('Pesan tiket kereta — booking instan, harga terbaik.');
 $tsProof = t('trains');
 $tsError = empty($trains) ? $keretaError : null;
 $tsChips = [
@@ -176,7 +176,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
 <?php if ($search): ?>
 <section class="py-4">
     <div class="container">
-        <?php renderBreadcrumb([['label' => t('KAI'), 'url' => null]]); ?>
+        <?php renderBreadcrumb([['label' => t('Kereta'), 'url' => null]]); ?>
 
         <div class="row">
             <div class="col-lg-3 mb-3">

@@ -12,7 +12,7 @@ function navMenuDefaults() {
         ['label' => 'Ferry', 'url' => 'ferries.php', 'icon' => 'bi-water', 'match_key' => 'ferri', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'Rental', 'url' => 'rental-cars.php', 'icon' => 'bi-car-front', 'match_key' => 'rental-car', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'PELNI', 'url' => 'pelni.php', 'icon' => 'bi-ship', 'match_key' => 'pelni', 'show_in_tabs' => 0, 'show_in_menu' => 1],
-        ['label' => 'KAI', 'url' => 'trains.php', 'icon' => 'bi-train-front', 'match_key' => 'train', 'show_in_tabs' => 0, 'show_in_menu' => 1],
+        ['label' => 'Kereta', 'url' => 'trains.php', 'icon' => 'bi-train-front', 'match_key' => 'train', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'Atraksi', 'url' => 'attractions.php', 'icon' => 'bi-signpost-2', 'match_key' => 'attraction', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'Transfer', 'url' => 'transfers.php', 'icon' => 'bi-arrow-left-right', 'match_key' => 'transfer', 'show_in_tabs' => 0, 'show_in_menu' => 1],
         ['label' => 'Blog', 'url' => 'blog.php', 'icon' => 'bi-journal-text', 'match_key' => 'blog', 'show_in_tabs' => 0, 'show_in_menu' => 1],

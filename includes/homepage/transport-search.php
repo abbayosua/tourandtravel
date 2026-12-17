@@ -144,14 +144,14 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
 
     </div>
     <div class="voyage-inner">
-        <h1 class="voyage-title"><?= $isPelni ? t('Pesan Tiket Kapal') . '<br><span class="serif voyage-title-accent">' . t('PELNI') . '</span>' : (($isFerry ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Ferry') . '</span>' : (($isTrain ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Kereta') . ' KAI</span>' : t('Temukan') . '<br><span class="serif voyage-title-accent">' . t('Sempurna') . '</span> ' . t($tsTitleB))))) ?></h1>
+        <h1 class="voyage-title"><?= $isPelni ? t('Pesan Tiket Kapal') . '<br><span class="serif voyage-title-accent">' . t('PELNI') . '</span>' : (($isFerry ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Ferry') . '</span>' : (($isTrain ? t('Pesan Tiket') . '<br><span class="serif voyage-title-accent">' . t('Kereta') . '</span>' : t('Temukan') . '<br><span class="serif voyage-title-accent">' . t('Sempurna') . '</span> ' . t($tsTitleB))))) ?></h1>
         <p class="voyage-sub"><?= e($tsSub) ?></p>
         <div class="flight-glass">
             <div class="booking-tabs" role="tablist">
                 <a href="flights.php" class="booking-tab <?= $isFlight ? 'active' : '' ?>" role="tab"><i class="bi bi-airplane"></i> <?= t('Pesawat') ?></a>
                 <a href="ferries.php" class="booking-tab <?= $isFerry ? 'active' : '' ?>" role="tab"><i class="bi bi-water"></i> <?= t('Ferry') ?></a>
                 <a href="pelni.php" class="booking-tab <?= $isPelni ? 'active' : '' ?>" role="tab"><i class="bi bi-ship"></i> <?= t('PELNI') ?></a>
-                <a href="trains.php" class="booking-tab <?= $isTrain ? 'active' : '' ?>" role="tab"><i class="bi bi-train-front"></i> <?= t('KAI') ?></a>
+                <a href="trains.php" class="booking-tab <?= $isTrain ? 'active' : '' ?>" role="tab"><i class="bi bi-train-front"></i> <?= t('Kereta') ?></a>
                 <a href="rental-cars.php" class="booking-tab" role="tab"><i class="bi bi-car-front"></i> <?= t('Rental') ?></a>
             </div>
             <div class="booking-form">

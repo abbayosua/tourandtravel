@@ -73,7 +73,7 @@ function requestRefund(int $bookingId, int $userId, string $reason): array {
     if ($bk['refund_status'] === 'rejected') return [false, t('Pengajuan refund sebelumnya sudah ditolak')];
 
     $calc = calculateRefund($bookingId);
-    if (!$calc || $calc['pct'] === 0) return [false, t('Booking ini sudah tidak bisa direfund (melewati batas waktu / non-refundable)')];
+    if (!$calc || $calc['pct'] === 0) return [false, t('Booking ini sudah tidak bisa direfund (melewati batas waktu atau tidak dapat di-refund)')];
 
     db()->prepare("UPDATE bookings SET refund_status = 'requested', refund_reason = ? WHERE id = ?")
         ->execute([$reason, $bookingId]);

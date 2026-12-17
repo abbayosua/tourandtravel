@@ -44,7 +44,7 @@ $footMenus = getNavMenus();
                 <h6 class="fw-bold mb-3"><?= t('Layanan') ?></h6>
                 <ul class="list-unstyled small">
                     <?php foreach ($footMenus as $fm): ?>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/<?= e($fm['url']) ?>" class="footer-link text-decoration-none hover-light"><?= $fm['url'] === 'trains.php' ? 'KAI' : t($fm['label']) ?></a></li>
+                    <li class="mb-2"><a href="<?= BASE_URL ?>/<?= e($fm['url']) ?>" class="footer-link text-decoration-none hover-light"><?= $fm['url'] === 'trains.php' ? t('Kereta') : t($fm['label']) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </div>

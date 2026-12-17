@@ -11,9 +11,9 @@ $train = $stmt->fetch();
 
 if (!$train) {
     header('HTTP/1.0 404 Not Found');
-    $pageTitle = t('KAI Tidak Ditemukan');
+    $pageTitle = t('Jadwal Kereta Tidak Ditemukan');
     require_once 'includes/header-shared.php';
-    echo '<div class="container py-5 text-center"><h3>' . t('KAI tidak ditemukan') . '</h3><a href="trains.php" class="btn btn-primary mt-3">' . t('Kembali ke Katalog') . '</a></div>';
+    echo '<div class="container py-5 text-center"><h3>' . t('Jadwal kereta tidak ditemukan') . '</h3><a href="trains.php" class="btn btn-primary mt-3">' . t('Kembali ke Katalog') . '</a></div>';
     require_once 'includes/footer-shared.php';
     exit;
 }
@@ -74,7 +74,7 @@ require_once 'includes/header-shared.php';
 ?>
 <div class="container py-4">
     <?php renderBreadcrumb([
-        ['label' => t('KAI'), 'url' => 'trains.php'],
+        ['label' => t('Kereta'), 'url' => 'trains.php'],
         ['label' => $train['name'], 'url' => null],
     ]); ?>
 
@@ -98,7 +98,7 @@ require_once 'includes/header-shared.php';
             </div>
 
             <?php if (count($similar) > 0): ?>
-            <h5 class="fw-bold mt-4 mb-3"><?= t('KAI Lainnya') ?></h5>
+            <h5 class="fw-bold mt-4 mb-3"><?= t('Kereta Lainnya') ?></h5>
             <div class="row g-3">
                 <?php foreach ($similar as $s): ?>
                 <div class="col-md-4">

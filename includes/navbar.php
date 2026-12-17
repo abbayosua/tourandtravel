@@ -42,7 +42,7 @@ $navMenuItems = array_values(array_filter($voyageMenus, fn($m) => !empty($m['sho
     <a class="voyage-brand" href="<?= BASE_URL ?>/" data-testid="brand-nav"><?php if ($navLogo): ?><img src="<?= e($navLogo) ?>" alt="<?= e(siteName()) ?>" style="height:28px;width:auto" data-testid="brand-logo"><?php else: ?><span class="voyage-brand-dot"></span><?php endif; ?><?= e(siteName()) ?></a>
     <div class="voyage-tabs">
         <?php foreach ($navTabs as $nm): ?>
-        <a href="<?= BASE_URL ?>/<?= e($nm['url']) ?>" class="<?= navMenuIsActive($nm, $voyagePage) ? 'on' : '' ?>"><?= $nm['url'] === 'trains.php' ? 'KAI' : t($nm['label']) ?></a>
+        <a href="<?= BASE_URL ?>/<?= e($nm['url']) ?>" class="<?= navMenuIsActive($nm, $voyagePage) ? 'on' : '' ?>"><?= $nm['url'] === 'trains.php' ? t('Kereta') : t($nm['label']) ?></a>
         <?php endforeach; ?>
     </div>
     <div class="voyage-actions">
@@ -113,7 +113,7 @@ $navMenuItems = array_values(array_filter($voyageMenus, fn($m) => !empty($m['sho
     </div>
     <a class="voyage-mitem" href="<?= BASE_URL ?>/"><i class="bi bi-house"></i><?= t('Beranda') ?></a>
     <?php foreach ($navMenuItems as $nm): ?>
-    <a class="voyage-mitem" href="<?= BASE_URL ?>/<?= e($nm['url']) ?>"><i class="bi <?= e($nm['icon'] ?: 'bi-circle') ?>"></i><?= $nm['url'] === 'trains.php' ? 'KAI' : t($nm['label']) ?></a>
+    <a class="voyage-mitem" href="<?= BASE_URL ?>/<?= e($nm['url']) ?>"><i class="bi <?= e($nm['icon'] ?: 'bi-circle') ?>"></i><?= $nm['url'] === 'trains.php' ? t('Kereta') : t($nm['label']) ?></a>
     <?php endforeach; ?>
 </div>
 </div>

@@ -37,7 +37,7 @@ require_once 'includes/header-shared.php';
                         <li><?= t('Jam layanan:') ?> <?= e(siteContact('hours_weekday')) ?> · <?= e(siteContact('hours_sunday')) ?></li>
                         <li><?= t('Alamat kantor:') ?> <?= e(siteContact('address')) ?></li>
                         <li><?= t('Metode pembayaran yang diterima: Transfer Bank, Virtual Account, QRIS, dan Bayar di Tempat (produk terpilih).') ?></li>
-                        <li><?= t('Kebijakan refund mengikuti halaman Kebijakan Refund: refund ke TravelPoints atau metode pembayaran asal setelah disetujui.') ?></li>
+                        <li><?= t('Kebijakan refund mengikuti halaman Kebijakan Refund: refund yang disetujui dikreditkan ke saldo TravelPoints, bukan ke metode pembayaran asal.') ?></li>
                     </ul>
                 </div>
 
