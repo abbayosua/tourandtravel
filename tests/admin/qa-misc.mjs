@@ -145,6 +145,16 @@ try {
   const body = await page.locator('body').innerText();
   expectTrue('email log tanpa error', !/Fatal error|Warning:|Deprecated:/.test(body));
   expectTrue('email resend berupa POST', (await page.locator('form input[name="resend"]').count()) >= 0);
+  const logId = sql('SELECT id FROM email_log ORDER BY id DESC LIMIT 1');
+  if (logId) {
+    const token = await page.locator('form input[name="csrf_token"]').first().getAttribute('value');
+    const before = sql('SELECT COUNT(*) FROM email_log');
+    const rr = await page.request.post(`${BASE}/admin/email-log.php`, { form: { csrf_token: token, resend: logId, dry_run: '1' }, maxRedirects: 0 });
+    const loc = rr.headers()['location'] || '';
+    await page.goto(loc.startsWith('http') ? loc : `${BASE}/admin/${loc.replace(/^\//, '')}`, { waitUntil: 'domcontentloaded' });
+    expectTrue('email resend dry-run jujur', (await page.locator('body').innerText()).includes('Dry-run'), loc);
+    expectEq('email log tidak bertambah', sql('SELECT COUNT(*) FROM email_log'), before);
+  }
 } catch (e) { fail('email log flow', e); }
 
 // ---------------------------------------------------------------- PAYMENTS

@@ -244,9 +244,7 @@ try {
   await submit(page, 'button[name="add_gallery"]');
   expectEq('tour galeri ditambah', sql(`SELECT COUNT(*) FROM tour_images WHERE tour_id=${row.id}`), '1');
   await page.goto(`${BASE}/admin/tour-edit.php?id=${row.id}`);
-  page.once('dialog', (d) => d.accept());
-  await page.click('a[href*="delete_gallery="]');
-  await page.waitForLoadState('domcontentloaded');
+  await confirmDelete(page, page.locator('form:has(input[name="delete_gallery"]) button').first());
   expectEq('tour galeri dihapus', sql(`SELECT COUNT(*) FROM tour_images WHERE tour_id=${row.id}`), '0');
 
   await page.goto(`${BASE}/admin/tour-edit.php?id=${row.id}`);
@@ -266,13 +264,9 @@ try {
   await submit(page, 'button[name="add_date"]');
   expectEq('tanggal tour ditambah', sql(`SELECT COUNT(*) FROM tour_dates WHERE tour_id=${row.id} AND price_adult=150000`), '1');
   await page.goto(`${BASE}/admin/tour-edit.php?id=${row.id}`);
-  page.once('dialog', (d) => d.accept());
-  await page.click('a[href*="delete_itinerary="]');
-  await page.waitForLoadState('domcontentloaded');
+  await confirmDelete(page, page.locator('form:has(input[name="delete_itinerary"]) button').first());
   expectEq('itinerary dihapus', sql(`SELECT COUNT(*) FROM itineraries WHERE tour_id=${row.id}`), '0');
-  page.once('dialog', (d) => d.accept());
-  await page.click('a[href*="delete_date="]');
-  await page.waitForLoadState('domcontentloaded');
+  await confirmDelete(page, page.locator('form:has(input[name="delete_date"]) button').first());
   expectEq('tanggal tour dihapus', sql(`SELECT COUNT(*) FROM tour_dates WHERE tour_id=${row.id} AND price_adult=150000`), '0');
 
   await page.goto(`${BASE}/admin/tours.php`, { waitUntil: 'domcontentloaded' });

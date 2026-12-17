@@ -753,14 +753,24 @@ function uploadErrorMessage(int $err, string $maxLabel = '2MB'): string {
  * Upload gambar
  */
 function uploadGambar($file, $targetDir) {
-    $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    // Ekstensi ditentukan dari MIME hasil deteksi isi file, bukan nama/kiriman
+    // browser, supaya file .php berkedok gambar tidak bisa dieksekusi.
+    $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
     $maxSize = 2 * 1024 * 1024; // 2MB
 
     if ($file['error'] !== UPLOAD_ERR_OK) {
         return ['success' => false, 'message' => uploadErrorMessage((int)$file['error'], '2MB')];
     }
 
-    if (!in_array($file['type'], $allowedTypes)) {
+    $mime = '';
+    if (class_exists('finfo')) {
+        $mime = (string)(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    }
+    if ($mime === '' && function_exists('getimagesize')) {
+        $info = @getimagesize($file['tmp_name']);
+        $mime = (string)($info['mime'] ?? '');
+    }
+    if (!isset($allowedTypes[$mime])) {
         return ['success' => false, 'message' => t('Tipe file harus JPG/PNG/WebP')];
     }
 
@@ -768,8 +778,7 @@ function uploadGambar($file, $targetDir) {
         return ['success' => false, 'message' => t('Ukuran file maksimal 2MB')];
     }
 
-    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $filename = uniqid() . '.' . $ext;
+    $filename = uniqid() . '.' . $allowedTypes[$mime];
     $destPath = $targetDir . '/' . $filename;
 
     if (!is_dir($targetDir)) {

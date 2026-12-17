@@ -37,8 +37,8 @@ node tests/admin/qa-crud.mjs
 #    rental, attraction, eSIM (tambah -> edit harga -> hapus).
 node tests/admin/qa-verticals.mjs
 
-# 4) Dogfood layout desktop+mobile: overlap, clip/ellipsis, tombol keluar
-#    viewport, sel tertutup kolom sticky, di semua halaman.
+# 4) Dogfood layout desktop+mobile+dark (1920/390): overlap, clip/ellipsis,
+#    tombol keluar viewport, sel tertutup kolom sticky, di semua halaman.
 node tests/admin/qa-visual.mjs
 
 # 5) Settings/konfigurasi (simpan idempoten) + CRUD pengeluaran Accounting.
@@ -51,8 +51,8 @@ node tests/admin/qa-misc.mjs
 # 7) Route "blocked" dengan aman: dry-run WA/push/topup/AI + aksi baca-saja.
 node tests/admin/qa-blocked.mjs
 
-# 8) Aksesibilitas (nama tombol, label input, kontras), fokus keyboard,
-#    performa, empty state, dan id error.
+# 8) Aksesibilitas (nama tombol, label input, kontras terang+gelap), fokus
+#    keyboard, performa, empty state, dan id error.
 node tests/admin/qa-a11y.mjs
 
 # 9) Inventaris 68 route lengkap + endpoint /version cocok HEAD.
@@ -60,6 +60,10 @@ node tests/admin/qa-a11y.mjs
 #    QA_VERSION_URLS=https://demo.tourandtravel.web.id/version,https://tourandtravel.web.id/version \
 #      node tests/admin/qa-routes.mjs
 node tests/admin/qa-routes.mjs
+
+# 10) Keamanan admin: auth semua route, RBAC, CSRF, validasi upload,
+#     error tanpa bocor stack/SQL, sesi setelah logout.
+node tests/admin/qa-security.mjs
 ```
 
 Inventaris seluruh route + status dogfood: `tests/admin/ROUTES.md`.

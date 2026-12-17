@@ -161,7 +161,7 @@ const page = await ctx.newPage();
 await login(page);
 
 const report = [];
-for (const width of WIDTHS) {
+async function crawl(width, dark) {
   await page.setViewportSize({ width, height: 900 });
   for (const file of PAGES) {
     if (file === 'wa-test.php') continue;
@@ -169,11 +169,14 @@ for (const width of WIDTHS) {
     if (PARAM_PAGES[file] && !paramId) continue;
     const url = `${BASE}/admin/${file}${paramId ? `?id=${paramId}` : ''}`;
     await page.goto(url, { waitUntil: 'domcontentloaded' });
+    if (dark) await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
     await page.waitForTimeout(120);
     const issues = await page.evaluate(auditInPage);
-    if (issues.length) report.push({ width, page: file, issues });
+    if (issues.length) report.push({ width, dark, page: file, issues });
   }
 }
+for (const width of WIDTHS) await crawl(width, false);
+for (const width of [1920, 390]) await crawl(width, true);
 
 await browser.close();
 fs.writeFileSync(path.join(OUT, 'qa-visual.json'), JSON.stringify(report, null, 2));
@@ -181,7 +184,7 @@ fs.writeFileSync(path.join(OUT, 'qa-visual.json'), JSON.stringify(report, null, 
 let total = 0;
 for (const r of report) {
   total += r.issues.length;
-  console.log(`== ${r.width}px ${r.page} (${r.issues.length})`);
+  console.log(`== ${r.width}px ${r.dark ? 'dark ' : ''}${r.page} (${r.issues.length})`);
   for (const it of r.issues.slice(0, 8)) console.log(`  [${it.kind}] ${it.sel} :: ${it.text} ${it.detail ? '(' + it.detail + ')' : ''}`);
 }
 console.log(`\nTotal masalah: ${total} di ${report.length} halaman/lebar. Detail: tests/admin/out/qa-visual.json`);

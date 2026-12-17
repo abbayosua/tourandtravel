@@ -22,6 +22,7 @@ function superadminCount(): int {
 
 /* ---------- POST: simpan ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save') {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
     $id = (int)($_POST['id'] ?? 0);
     $isNew = $id === 0;
     $username = trim($_POST['username'] ?? '');
@@ -82,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'save') 
 
 /* ---------- POST: hapus ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'delete') {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
     $id = (int)($_POST['id'] ?? 0);
     if ($id === $me) {
         adminFlash(t('Tidak dapat menghapus akun sendiri.'), 'danger');
@@ -148,6 +150,7 @@ $fGrants = $formError !== '' ? array_values((array)($_POST['grants'] ?? [])) : $
         <h6 class="fw-bold mb-3"><?= $action === 'create' ? t('Tambah Admin') : t('Edit Admin') ?></h6>
         <?php if ($formError): ?><div class="alert alert-danger py-2 small"><?= e($formError) ?></div><?php endif; ?>
         <form method="POST" id="adminForm">
+            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
             <input type="hidden" name="form" value="save">
             <input type="hidden" name="id" value="<?= (int)($editRow['id'] ?? 0) ?>">
             <div class="row g-3">
@@ -241,6 +244,7 @@ $fGrants = $formError !== '' ? array_values((array)($_POST['grants'] ?? [])) : $
                             <a href="admins.php?action=edit&id=<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><?= t('Edit') ?></a>
                             <?php if ((int)$r['id'] !== $me): ?>
                             <form method="POST" class="d-inline" data-confirm="<?= t('Yakin ingin menghapus akun ini?') ?>">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
                                 <input type="hidden" name="form" value="delete">
                                 <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><?= t('Hapus') ?></button>

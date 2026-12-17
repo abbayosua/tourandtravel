@@ -21,6 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend'])) {
     $st->execute([$id]);
     $row = $st->fetch();
     if ($row) {
+        if (!empty($_POST['dry_run'])) {
+            header('Location: email-log.php?msg=dry-run');
+            exit;
+        }
         $r = sendEmail($row['to_email'], $row['subject'], '<p>' . t('Resend dari log oleh admin.') . '</p>', $row['event']);
         header('Location: email-log.php?msg=' . ($r['ok'] ? 'resent' : 'failed'));
     } else {
@@ -50,8 +54,8 @@ require_once __DIR__ . '/includes/admin-header.php';
 <h4 class="fw-bold mb-3"><?= t('Log Email') ?></h4>
 
 <?php if (isset($_GET['msg'])): ?>
-    <div class="alert alert-<?= $_GET['msg'] === 'resent' ? 'success' : 'warning' ?> py-2 small">
-        <?= $_GET['msg'] === 'resent' ? t('Email berhasil dikirim ulang.') : t('Resend gagal — lihat log terbaru.') ?>
+    <div class="alert alert-<?= $_GET['msg'] === 'resent' ? 'success' : ($_GET['msg'] === 'dry-run' ? 'info' : 'warning') ?> py-2 small">
+        <?= $_GET['msg'] === 'resent' ? t('Email berhasil dikirim ulang.') : ($_GET['msg'] === 'dry-run' ? t('Dry-run: email tidak dikirim.') : t('Resend gagal — lihat log terbaru.')) ?>
     </div>
 <?php endif; ?>
 

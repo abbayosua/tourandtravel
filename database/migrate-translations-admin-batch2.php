@@ -87,6 +87,7 @@ $dict = [
         'Perjalanan' => 'Trips',
         'Tampilkan' => 'Show',
         'Transfer Bandara & Antar Jemput' => 'Airport Transfer & Pickup',
+        'Dry-run: email tidak dikirim.' => 'Dry-run: email was not sent.',
     ],
     'zh' => [
         '). Pilih tanggal atau kamar lain.' => '）。请选择其他日期或房间。',
@@ -181,6 +182,7 @@ $dict = [
         'Perjalanan' => '行程',
         'Tampilkan' => '显示',
         'Transfer Bandara & Antar Jemput' => '机场接送',
+        'Dry-run: email tidak dikirim.' => '试运行：未发送邮件。',
     ],
 ];
 

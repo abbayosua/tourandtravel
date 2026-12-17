@@ -20,7 +20,7 @@ $error = '';
 $inputMode = ($_POST['input_mode'] ?? 'manual') === 'auto' ? 'auto' : 'manual';
 $tourFields = ['title', 'description', 'category', 'route_cities', 'highlights', 'includes', 'excludes', 'flight_info', 'meeting_point', 'important_notes'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['add_itinerary']) && !isset($_POST['add_date']) && !isset($_POST['add_gallery'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['add_itinerary']) && !isset($_POST['add_date']) && !isset($_POST['add_gallery']) && !isset($_POST['delete_itinerary']) && !isset($_POST['delete_date']) && !isset($_POST['delete_gallery'])) {
     $ti = [];
     foreach ($tourFields as $f) $ti[$f] = i18nPost($f);
     $contentLanguage = isValidLang($_POST['content_language'] ?? '') ? $_POST['content_language'] : 'id';
@@ -140,8 +140,9 @@ if (isset($_POST['add_itinerary'])) {
 }
 
 // Handle hapus itinerary
-if (isset($_GET['delete_itinerary'])) {
-    $itId = (int)$_GET['delete_itinerary'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_itinerary'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $itId = (int)$_POST['delete_itinerary'];
     db()->prepare("DELETE FROM itineraries WHERE id = ? AND tour_id = ?")->execute([$itId, $id]);
     header("Location: tour-edit.php?id=$id&msg=itinerary_deleted");
     exit;
@@ -169,16 +170,18 @@ if (isset($_POST['add_date'])) {
 }
 
 // Handle hapus tanggal
-if (isset($_GET['delete_date'])) {
-    $tdId = (int)$_GET['delete_date'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_date'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $tdId = (int)$_POST['delete_date'];
     db()->prepare("DELETE FROM tour_dates WHERE id = ? AND tour_id = ?")->execute([$tdId, $id]);
     header("Location: tour-edit.php?id=$id&msg=date_deleted");
     exit;
 }
 
 // Handle hapus gambar galeri
-if (isset($_GET['delete_gallery'])) {
-    $gid = (int)$_GET['delete_gallery'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_gallery'])) {
+    if (!csrfCheck()) { http_response_code(403); exit('CSRF'); }
+    $gid = (int)$_POST['delete_gallery'];
     $row = db()->prepare("SELECT * FROM tour_images WHERE id=? AND tour_id=?");
     $row->execute([$gid, $id]);
     $img = $row->fetch();
@@ -413,7 +416,7 @@ require_once 'includes/admin-header.php';
                     <td><?= !empty($td['price_single']) ? number_format((float)$td['price_single'], 0, ',', '.') : '-' ?></td>
                     <td><small><?= e($td['note'] ?? '') ?></small></td>
                     <td>
-                        <a href="tour-edit.php?id=<?= $id ?>&delete_date=<?= $td['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus tanggal ini?') ?>')"><i class="bi bi-trash"></i></a>
+                        <form method="POST" class="d-inline" data-confirm="<?= t('Hapus tanggal ini?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_date" value="<?= $td['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                     </td>
                 </tr>
                 <?php endforeach; ?>
@@ -490,7 +493,7 @@ require_once 'includes/admin-header.php';
                         <td><small><?= e($it['meals']) ?></small></td>
                         <td><small><?= e($it['accommodation']) ?></small></td>
                         <td>
-                            <a href="tour-edit.php?id=<?= $id ?>&delete_itinerary=<?= $it['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('<?= t('Hapus itinerary ini?') ?>')"><i class="bi bi-trash"></i></a>
+                            <form method="POST" class="d-inline" data-confirm="<?= t('Hapus itinerary ini?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_itinerary" value="<?= $it['id'] ?>"><button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button></form>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -530,7 +533,7 @@ require_once 'includes/admin-header.php';
             <div class="col-4 col-md-2">
                 <div class="position-relative">
                     <img src="../uploads/<?= e($g['image_path']) ?>" class="w-100 rounded-3 border" style="height: 110px; object-fit: cover;">
-                    <a href="tour-edit.php?id=<?= $id ?>&delete_gallery=<?= $g['id'] ?>" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 py-0 px-1" onclick="return confirm('<?= t('Hapus gambar ini?') ?>')" title="<?= t('Hapus') ?>" style="font-size: 11px;"><i class="bi bi-trash"></i></a>
+                    <form method="POST" class="d-inline" data-confirm="<?= t('Hapus gambar ini?') ?>"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="delete_gallery" value="<?= $g['id'] ?>"><button type="submit" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 py-0 px-1" title="<?= t('Hapus') ?>" style="font-size: 11px;"><i class="bi bi-trash"></i></button></form>
                     <small class="d-block text-truncate text-muted" style="font-size: 10px;"><?= e($g['image_path']) ?></small>
                 </div>
             </div>
@@ -637,4 +640,5 @@ require_once 'includes/admin-header.php';
 })();
 </script>
 
+<?php require_once 'includes/confirm-modal.php'; ?>
 <?php require_once 'includes/admin-footer.php'; ?>
