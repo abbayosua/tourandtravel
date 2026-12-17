@@ -23,6 +23,7 @@ if (!function_exists('voyageProofLine')) {
     }
 }
 
+if (!function_exists('promoEligibleTours')) {
 function promoEligibleTours(int $limit = 6): array {
     try {
         $st = db()->prepare("SELECT DISTINCT t.* FROM tours t WHERE t.is_active=1 AND t.price>0 AND (t.category='Promo' OR t.id IN (SELECT fs.item_id FROM flash_sales fs WHERE fs.item_type='tour' AND fs.is_active=1 AND fs.starts_at<=NOW() AND fs.ends_at>NOW()) OR (t.original_price IS NOT NULL AND t.original_price > t.price)) ORDER BY t.price ASC LIMIT " . max(1, $limit));
@@ -30,6 +31,8 @@ function promoEligibleTours(int $limit = 6): array {
         return $st->fetchAll();
     } catch (Throwable $e) { return []; }
 }
+}
+if (!function_exists('getCollectionTours')) {
 function getCollectionTours(array $coll, int $min = 4, int $max = 24): array {
     $tours = [];
     try {
@@ -55,11 +58,14 @@ function getCollectionTours(array $coll, int $min = 4, int $max = 24): array {
     } catch (Throwable $e) {}
     return array_slice($tours, 0, $max);
 }
+}
+if (!function_exists('countLabel')) {
 function countLabel($n, $oneId, $manyId, $oneEn, $manyEn) {
     $lang = getCurrentLang();
     if ($lang === 'en') return ((int)$n === 1 ? $oneEn : $manyEn);
     if ($lang === 'zh') return $oneId;
     return ((int)$n === 1 ? $oneId : $manyId);
+}
 }
 function formatRupiah($angka) {
     $sep = in_array(getCurrentLang(), ['en', 'zh'], true) ? [',', '.'] : ['.', ','];
