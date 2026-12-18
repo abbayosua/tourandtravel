@@ -350,6 +350,15 @@ $manual = [
     'Tanggal check-in tidak boleh di masa lalu.' => 'Check-in date cannot be in the past.',
     'Nama minimal 3 huruf, tanpa angka.' => 'Name must be at least 3 letters and contain no digits.',
     'Jumlah kamar atau tamu tidak valid.' => 'Invalid number of rooms or guests.',
+    // PELNI: kursi, harga server-side, status/VA/deadline jujur
+    'Sisa kursi' => 'Seats left',
+    'Kursi habis' => 'Sold out',
+    'Harga tidak tersedia' => 'Price unavailable',
+    'Harga tiket tidak tersedia untuk jadwal ini. Kembali ke pencarian dan pilih jadwal lagi.' => 'Ticket price is unavailable for this schedule. Go back to search and pick the schedule again.',
+    'Pesanan Belum Terkonfirmasi' => 'Order Not Yet Confirmed',
+    'Pemesanan tiket ke penyedia belum berhasil. Kode booking tetap tersimpan; hubungi kami untuk tindak lanjut atau refund.' => 'The ticket order with the provider did not succeed. Your booking code is saved; contact us for follow-up or a refund.',
+    'estimasi' => 'estimate',
+    'Batas waktu menyusul dari penyedia' => 'Payment deadline will follow from the provider',
 ];
 
 // ---------- 3. Banding & insert ----------

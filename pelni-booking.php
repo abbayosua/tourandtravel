@@ -11,45 +11,69 @@ $routeFrom    = trim($_GET['from'] ?? '');
 $routeTo      = trim($_GET['to'] ?? '');
 $departDate   = trim($_GET['date'] ?? '');
 $departTime   = trim($_GET['time'] ?? '');
-$pricePerPax  = (float)($_GET['price'] ?? 0);
-$priceSigValid = false;
-try {
-    $sigPayload = (string)($_GET['ship_code'] ?? '') . '|' . (string)($_GET['date'] ?? '') . '|' . (string)($_GET['ship_class'] ?? '') . '|' . (float)($_GET['price'] ?? 0) . '|' . (int)($_GET['passengers'] ?? 1);
-    $knownToken = (string)($_SESSION['csrf_token'] ?? '');
-    $priceSigValid = $knownToken !== '' && hash_equals(hash_hmac('sha256', $sigPayload, $knownToken), (string)($_GET['sig'] ?? ''));
-} catch (Throwable $e) {}
-if (!$priceSigValid) {
-    // Harga tidak dipercaya dari URL: coba jadwal tersimpan, selain itu tolak.
-    $pricePerPax = 0;
-    try {
-        $stp = db()->prepare("SELECT MIN(price) FROM pelni_schedules WHERE is_active=1 AND from_port LIKE ? AND to_port LIKE ? AND departure_date = ?");
-        $stp->execute(['%' . $routeFrom . '%', '%' . $routeTo . '%', $departDate]);
-        $pricePerPax = (float)$stp->fetchColumn();
-    } catch (Throwable $e) {}
-    if ($pricePerPax <= 0) $priceInvalid = true;
-}
-$passengers   = max(1, (int)($_GET['passengers'] ?? 1));
+$passengers   = max(1, min(9, (int)($_GET['passengers'] ?? 1)));
 $shipClass    = trim($_GET['ship_class'] ?? '');
 $shipNumber   = trim($_GET['ship_number'] ?? '');
 $arrivalTime  = trim($_GET['arrival_time'] ?? '');
 $fromCode     = trim($_GET['from_code'] ?? '');
 $toCode       = trim($_GET['to_code'] ?? '');
 
-if (!$shipName || !$routeFrom || !$routeTo || !$departDate || $pricePerPax <= 0) {
-    // Izinkan standalone ?booking=KODE (link Detail / Lanjutkan Pembayaran) —
-    // kereta (train-booking.php?done=) juga bisa dibuka hanya dengan kode.
-    $standaloneOk = false;
-    $standaloneCode = trim($_GET['booking'] ?? '');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $standaloneCode !== '') {
-        $chk = db()->prepare("SELECT id FROM pelni_bookings WHERE booking_code = ?");
-        $chk->execute([$standaloneCode]);
-        $standaloneOk = (bool)$chk->fetch();
+// Harga TIDAK dipercaya dari URL: verifikasi tanda tangan server-side, lalu
+// fallback ke jadwal tersimpan / hasil pencarian penyedia.
+$urlPrice     = (float)($_GET['price'] ?? 0);
+$pricePerPax  = 0.0;
+$priceSigValid = false;
+$priceInvalid = false;
+try {
+    $sigTrip = [
+        'ship_code' => $shipCode,
+        'ship_date' => $departDate,
+        'ship_class' => $shipClass,
+        'ship_price' => $urlPrice,
+        'ship_from_code' => $fromCode,
+        'ship_to_code' => $toCode,
+    ];
+    $sig = (string)($_GET['sig'] ?? '');
+    $priceSigValid = $shipCode !== '' && $urlPrice > 0 && $sig !== ''
+        && hash_equals(pelniPriceSignature($sigTrip, $passengers), $sig);
+} catch (Throwable $e) {}
+if ($priceSigValid) {
+    $pricePerPax = $urlPrice;
+} else {
+    try {
+        $stp = db()->prepare("SELECT price FROM pelni_schedules WHERE is_active=1 AND from_port LIKE ? AND to_port LIKE ? AND departure_date = ? AND (ship_name = ? OR ? = '') ORDER BY (ship_name = ?) DESC, price ASC LIMIT 1");
+        $stp->execute(['%' . $routeFrom . '%', '%' . $routeTo . '%', $departDate, $shipName, $shipName, $shipName]);
+        $pricePerPax = (float)$stp->fetchColumn();
+    } catch (Throwable $e) {}
+    if ($pricePerPax <= 0 && $shipCode !== '' && $fromCode !== '' && $toCode !== '') {
+        try {
+            $listedTrips = pelniSearchTrips($fromCode, $toCode, $departDate, $passengers, 0, $passengers, 0, $routeFrom, $routeTo);
+            foreach ($listedTrips as $lt) {
+                if ((string)($lt['ship_code'] ?? '') !== $shipCode) continue;
+                if ($shipClass !== '' && (string)($lt['ship_class'] ?? '') !== $shipClass) continue;
+                $pricePerPax = (float)($lt['ship_price'] ?? 0);
+                if ($pricePerPax > 0) break;
+            }
+        } catch (Throwable $e) {}
     }
-    if (!$standaloneOk) {
-        header('Location: pelni.php');
-        exit;
-    }
+    if ($pricePerPax <= 0) $priceInvalid = true;
 }
+
+$standaloneOk = false;
+$standaloneCode = trim($_GET['booking'] ?? '');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $standaloneCode !== '') {
+    // Izinkan standalone ?booking=KODE (link Detail / Lanjutkan Pembayaran).
+    $chk = db()->prepare("SELECT id FROM pelni_bookings WHERE booking_code = ?");
+    $chk->execute([$standaloneCode]);
+    $standaloneOk = (bool)$chk->fetch();
+}
+if ((!$shipName || !$routeFrom || !$routeTo || !$departDate) && !$standaloneOk) {
+    header('Location: pelni.php');
+    exit;
+}
+$fatalError = ($priceInvalid && !$standaloneOk)
+    ? t('Harga tiket tidak tersedia untuk jadwal ini. Kembali ke pencarian dan pilih jadwal lagi.')
+    : '';
 
 // Fallback kode pelabuhan bila link lama tidak menyertakannya (dipakai untuk booking ke penyedia).
 if ($fromCode === '') {
@@ -83,7 +107,7 @@ $defaultName  = $_SESSION['user_name'] ?? '';
 $defaultEmail = $_SESSION['user_email'] ?? '';
 $defaultPhone = $_SESSION['user_phone'] ?? '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $fatalError === '') {
     $passengers = max(1, min(9, (int)($_POST['passengers'] ?? $passengers)));
     $totalPrice = $pricePerPax * $passengers;
 
@@ -94,6 +118,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (strlen($name) < 2) $errors[] = t('Nama lengkap wajib diisi.');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = t('Email tidak valid.');
     if (strlen($phone) < 8) $errors[] = t('Nomor telepon tidak valid.');
+    $payMethod = trim($_POST['pay_method'] ?? $defaultPayMethod);
+    if ($payMethod === '' || !isset($payMethodOptions[$payMethod])) $errors[] = t('Pilih metode pembayaran.');
 
     $paxData = [];
     $paxForSupplier = [];
@@ -141,8 +167,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Booking langsung ke penyedia (klikmbc.biz) — pembeli bayar via VA/transfer dari penyedia.
-        $payMethod = trim($_POST['pay_method'] ?? $defaultPayMethod);
-        if ($payMethod === '' || !isset($payMethodOptions[$payMethod])) { $errors[] = t('Pilih metode pembayaran.'); }
         $supplier = pelniSupplierBook($routeFrom, $routeTo, $fromCode, $toCode, $departDate, $shipCode, $paxForSupplier, $phone, $email, $passengers, $payMethod);
         if (!empty($supplier['ok'])) {
             $supplierTotal = null;
@@ -176,6 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $defaultName  = $name;
         $defaultEmail = $email;
         $defaultPhone = $phone;
+        $defaultPayMethod = $payMethod;
     }
 }
 
@@ -222,23 +247,27 @@ require_once 'includes/header-shared.php';
         ]); ?>
 
         <?php if ($success): ?>
+        <?php $supplierFailed = is_string($supplierStatus) && preg_match('/^(Gagal|Failed)/i', trim($supplierStatus)); ?>
         <div class="row justify-content-center">
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body text-center py-5 px-4">
-                        <div class="display-1 text-warning mb-3"><i class="bi bi-clock-fill"></i></div>
-                        <h3 class="fw-bold mb-2"><?= t('Pesanan Diterima') ?></h3>
-                        <?php if (!empty($supplierVa)): ?><p class="text-muted mb-4"><?= t('Selesaikan pembayaran ke Virtual Account di bawah. Tiket diproses otomatis oleh penyedia.') ?></p><?php else: ?><div class="alert alert-warning small text-start"><?= t('Instruksi pembayaran belum tersedia dari penyedia. Simpan kode booking dan lacak status di halaman Lacak Booking.') ?><div class="mt-2"><a class="btn btn-sm btn-primary" href="track.php?code=<?= e($bk['booking_code'] ?? '') ?>"><?= t('Lacak Booking') ?></a></div></div><?php endif; ?>
+                        <div class="display-1 <?= $supplierFailed ? 'text-danger' : 'text-warning' ?> mb-3"><i class="bi <?= $supplierFailed ? 'bi-exclamation-triangle-fill' : 'bi-clock-fill' ?>"></i></div>
+                        <h3 class="fw-bold mb-2"><?= $supplierFailed ? t('Pesanan Belum Terkonfirmasi') : t('Pesanan Diterima') ?></h3>
+                        <?php if ($supplierFailed): ?><p class="text-muted mb-4"><?= t('Pemesanan tiket ke penyedia belum berhasil. Kode booking tetap tersimpan; hubungi kami untuk tindak lanjut atau refund.') ?></p><?php elseif (!empty($supplierVa)): ?><p class="text-muted mb-4"><?= t('Selesaikan pembayaran ke Virtual Account di bawah. Tiket diproses otomatis oleh penyedia.') ?></p><?php else: ?><div class="alert alert-warning small text-start"><?= t('Instruksi pembayaran belum tersedia dari penyedia. Simpan kode booking dan lacak status di halaman Lacak Booking.') ?><div class="mt-2"><a class="btn btn-sm btn-primary" href="track.php?code=<?= e($bk['booking_code'] ?? '') ?>"><?= t('Lacak Booking') ?></a></div></div><?php endif; ?>
 
                         <?php if (!empty($supplierVa)): ?>
                         <div class="bg-primary text-white rounded-4 p-4 mb-3 text-start" data-testid="pelni-supplier-payment">
                             <small class="text-white d-block opacity-75"><?= $supplierMethod === 'TRANSFER' ? t('Nomor Rekening Tujuan') : t('Nomor Virtual Account') ?> · <?= e($supplierBank) ?></small>
                             <div class="fs-2 fw-bold mb-2 text-center" id="pelniVaNumber" data-testid="supplier-va" style="letter-spacing:1px;"><?= e($supplierVa) ?></div>
                             <div class="d-flex justify-content-between align-items-center gap-2 small mb-3 flex-wrap">
-                                <span><?= t('Total Bayar') ?>: <strong><?= formatCurrencySpan((float)($supplierTotal ?: $totalPrice), 'IDR') ?></strong></span>
+                                <span><?= t('Total Bayar') ?>: <strong><?= formatCurrencySpan((float)(((float)$supplierTotal > 0) ? $supplierTotal : $totalPrice), 'IDR') ?></strong><?php if (!((float)$supplierTotal > 0)): ?> <small class="opacity-75">(<?= t('estimasi') ?>)</small><?php endif; ?></span>
                                 <?php if ($supplierDeadline): ?>
                                 <span class="badge bg-warning text-dark"><?= t('Batas Waktu') ?>: <?= e($supplierDeadline) ?></span>
+                                <?php else: ?>
+                                <span class="badge bg-secondary"><?= t('Batas waktu menyusul dari penyedia') ?></span>
                                 <?php endif; ?>
+                                <?php if ($supplierStatus): ?><span class="badge <?= $supplierFailed ? 'bg-danger' : 'bg-light text-dark' ?>"><?= e($supplierStatus) ?></span><?php endif; ?>
                             </div>
                             <button type="button" class="btn btn-light w-100 fw-semibold" id="copyPelniVaBtn" data-va="<?= e($supplierVa) ?>"><i class="bi bi-clipboard me-1"></i><?= t('Salin Nomor VA') ?></button>
                         </div>
@@ -277,7 +306,7 @@ require_once 'includes/header-shared.php';
                             <hr>
                             <div class="row">
                                 <div class="col-5 text-muted"><?= t('Total Bayar') ?></div>
-                                <div class="col-7 fw-bold text-primary fs-5"><?= formatCurrencySpan($totalPrice, 'IDR') ?></div>
+                                <div class="col-7 fw-bold text-primary fs-5"><?= formatCurrencySpan((float)(((float)$supplierTotal > 0) ? $supplierTotal : $totalPrice), 'IDR') ?><?php if (!((float)$supplierTotal > 0)): ?> <small class="text-muted fw-normal">(<?= t('estimasi') ?>)</small><?php endif; ?></div>
                             </div>
                         </div>
 
@@ -325,7 +354,7 @@ require_once 'includes/header-shared.php';
                         <div class="alert alert-warning text-start mb-3" data-testid="pelni-supplier-payment">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="fw-semibold"><i class="bi bi-cash-coin me-1"></i><?= t('Pembayaran ke penyedia PELNI') ?></span>
-                                <?php if ($supplierStatus): ?><span class="badge bg-secondary"><?= e($supplierStatus) ?></span><?php endif; ?>
+                                <?php if ($supplierStatus): ?><span class="badge <?= $supplierFailed ? 'bg-danger' : 'bg-secondary' ?>"><?= e($supplierStatus) ?></span><?php endif; ?>
                             </div>
                             <div class="small text-muted"><?= t('Kode Invoice') ?></div>
                             <div class="fw-bold" data-testid="supplier-invoice"><?= e($supplierInvoice) ?></div>
@@ -369,6 +398,16 @@ require_once 'includes/header-shared.php';
             </div>
         </div>
 
+        <?php elseif ($fatalError !== ''): ?>
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="alert alert-warning text-start" data-testid="pelni-price-invalid">
+                    <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle me-1"></i><?= t('Harga tidak tersedia') ?></div>
+                    <div class="small"><?= e($fatalError) ?></div>
+                    <a href="pelni.php" class="btn btn-sm btn-primary mt-3"><i class="bi bi-arrow-left me-1"></i><?= t('Cari Kapal Lagi') ?></a>
+                </div>
+            </div>
+        </div>
         <?php else: ?>
         <div class="row justify-content-center">
             <div class="col-lg-8">
@@ -465,26 +504,29 @@ require_once 'includes/header-shared.php';
                                             <div class="col-4 col-md-2">
                                                 <label class="form-label small text-muted" for="pax_title_<?= $i ?>"><?= t('Gelar') ?></label>
                                                 <select id="pax_title_<?= $i ?>" name="pax_title_<?= $i ?>" class="form-select form-select-sm pax-input <?= $i > (int)$passengers ? 'd-none' : '' ?>" data-testid="input-pax-title-<?= $i ?>">
-                                                    <option value="Mr">Mr</option>
-                                                    <option value="Mrs">Mrs</option>
-                                                    <option value="Ms">Ms</option>
+                                                    <option value="Mr" <?= (($_POST["pax_title_$i"] ?? 'Mr') === 'Mr') ? 'selected' : '' ?>>Mr</option>
+                                                    <option value="Mrs" <?= (($_POST["pax_title_$i"] ?? 'Mr') === 'Mrs') ? 'selected' : '' ?>>Mrs</option>
+                                                    <option value="Ms" <?= (($_POST["pax_title_$i"] ?? 'Mr') === 'Ms') ? 'selected' : '' ?>>Ms</option>
                                                 </select>
                                             </div>
                                             <div class="col-8 col-md-4">
                                                 <label class="form-label small text-muted" for="pax_name_<?= $i ?>"><?= t('Nama Lengkap') ?></label>
                                                 <input type="text" id="pax_name_<?= $i ?>" name="pax_name_<?= $i ?>"
+                                                       value="<?= e($_POST["pax_name_$i"] ?? '') ?>"
                                                        class="form-control form-control-sm pax-input <?= $i > (int)$passengers ? 'd-none' : '' ?>"
                                                        <?= $i <= (int)$passengers ? 'required' : '' ?> data-testid="input-pax-<?= $i ?>">
                                             </div>
                                             <div class="col-6 col-md-3">
                                                 <label class="form-label small text-muted" for="pax_dob_<?= $i ?>"><?= t('Tanggal Lahir') ?></label>
                                                 <input type="date" id="pax_dob_<?= $i ?>" name="pax_dob_<?= $i ?>"
+                                                       value="<?= e($_POST["pax_dob_$i"] ?? '') ?>"
                                                        class="form-control form-control-sm pax-input <?= $i > (int)$passengers ? 'd-none' : '' ?>"
                                                        <?= $i <= (int)$passengers ? 'required' : '' ?> data-testid="input-pax-dob-<?= $i ?>">
                                             </div>
                                             <div class="col-6 col-md-3">
                                                 <label class="form-label small text-muted" for="pax_id_<?= $i ?>"><?= t('No. Identitas (NIK/Paspor)') ?></label>
                                                 <input type="text" id="pax_id_<?= $i ?>" name="pax_id_<?= $i ?>"
+                                                       value="<?= e($_POST["pax_id_$i"] ?? '') ?>"
                                                        class="form-control form-control-sm pax-input <?= $i > (int)$passengers ? 'd-none' : '' ?>"
                                                        <?= $i <= (int)$passengers ? 'required' : '' ?> data-testid="input-pax-id-<?= $i ?>">
                                             </div>

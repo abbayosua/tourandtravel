@@ -102,6 +102,39 @@ function pelniSearchTrips($fromCode, $toCode, $date, $adults = 1, $children = 0,
     return $trips;
 }
 
+/**
+ * Secret HMAC harga tiket PELNI. Dibuat sekali, disimpan server-side di
+ * settings, dan tidak pernah dikirim ke browser.
+ */
+function pelniPriceSecret(): string {
+    $secret = (string)getSetting('pelni_price_secret', '');
+    if ($secret === '') {
+        $secret = bin2hex(random_bytes(32));
+        try {
+            db()->prepare("INSERT IGNORE INTO settings (setting_key, setting_value) VALUES ('pelni_price_secret', ?)")->execute([$secret]);
+            $secret = (string)getSetting('pelni_price_secret', $secret);
+        } catch (Throwable $e) {}
+    }
+    return $secret;
+}
+
+/**
+ * Tanda tangan harga satu trip + jumlah penumpang + kode pelabuhan.
+ * Hanya bisa diverifikasi di server (secret tidak terekspos).
+ */
+function pelniPriceSignature(array $trip, int $passengers): string {
+    $payload = implode('|', [
+        (string)($trip['ship_code'] ?? ''),
+        (string)($trip['ship_date'] ?? ''),
+        (string)($trip['ship_class'] ?? ''),
+        number_format((float)($trip['ship_price'] ?? 0), 2, '.', ''),
+        (string)$passengers,
+        (string)($trip['ship_from_code'] ?? ''),
+        (string)($trip['ship_to_code'] ?? ''),
+    ]);
+    return hash_hmac('sha256', $payload, pelniPriceSecret());
+}
+
 function pelniParseTrips($html, $date) {
     $trips = [];
     $seen = [];
@@ -170,6 +203,16 @@ function pelniParseTrips($html, $date) {
             $shipPrice = (float)str_replace('.', '', $m[1]);
         }
 
+        // Ketersediaan kursi: hidden input penyedia atau teks "Sisa Kursi: N".
+        $shipSeat = '';
+        foreach (['ship_seat', 'ship_seats', 'ship_quota', 'quota', 'ship_capacity', 'capacity', 'available_seat', 'seat_available'] as $seatField) {
+            if (preg_match('/' . preg_quote($seatField, '/') . '["\']?\s*value=["\']([^"\']*)["\']/i', $block, $m)) { $shipSeat = trim($m[1]); break; }
+        }
+        if ($shipSeat === '' && preg_match('/(?:Sisa|Tersedia|Available)\s+(?:Kursi|Seat)s?[^0-9]{0,20}(\d+)/i', strip_tags($block), $m)) {
+            $shipSeat = $m[1];
+        }
+        if ($shipSeat !== '' && !preg_match('/^\d+$/', $shipSeat)) $shipSeat = '';
+
         if (!$shipName || !$shipCode) continue;
 
         $key = $shipName . '|' . $shipClass . '|' . $shipDatetime;
@@ -197,6 +240,7 @@ function pelniParseTrips($html, $date) {
             'ship_datetime' => $shipDatetime,
             'ship_class' => $shipClass,
             'ship_price' => $shipPrice,
+            'ship_seat' => $shipSeat,
             'departure_time' => $departureTime,
             'arrival_time' => $arrivalTime,
         ];

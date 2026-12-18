@@ -144,7 +144,19 @@ require __DIR__ . '/includes/homepage/transport-search.php';
             <?php foreach ($trips as $t):
                 $isCheapest = (float)$t['ship_price'] === (float)$minPrice;
                 $logo = pelniLogo();
-                $bookUrl = 'pelni-booking.php?ship_name=' . urlencode($t['ship_name']) . '&ship_code=' . urlencode($t['ship_code']) . '&from=' . urlencode($t['ship_from'] ?: $from) . '&to=' . urlencode($t['ship_to'] ?: $to) . '&date=' . e($t['ship_date'] ?? $date) . '&time=' . urlencode($t['departure_time']) . '&price=' . (float)$t['ship_price'] . '&passengers=' . $passengers . '&sig=' . urlencode(hash_hmac('sha256', $t['ship_code'].'|'.($t['ship_date'] ?? $date).'|'.($t['ship_class'] ?? '').'|'.(float)$t['ship_price'].'|'.$passengers, (string)($_SESSION['csrf_token'] ?? csrfToken()))) . '&ship_class=' . urlencode($t['ship_class'] ?? '') . '&ship_number=' . urlencode($t['ship_number'] ?? '') . '&from_code=' . urlencode($t['ship_from_code'] ?? $fromCode) . '&to_code=' . urlencode($t['ship_to_code'] ?? $toCode) . '&arrival_time=' . urlencode($t['arrival_time'] ?? '');
+                $sigFromCode = $t['ship_from_code'] ?: $fromCode;
+                $sigToCode = $t['ship_to_code'] ?: $toCode;
+                $sigTrip = [
+                    'ship_code' => $t['ship_code'] ?? '',
+                    'ship_date' => $t['ship_date'] ?? $date,
+                    'ship_class' => $t['ship_class'] ?? '',
+                    'ship_price' => (float)$t['ship_price'],
+                    'ship_from_code' => $sigFromCode,
+                    'ship_to_code' => $sigToCode,
+                ];
+                $bookUrl = 'pelni-booking.php?ship_name=' . urlencode($t['ship_name']) . '&ship_code=' . urlencode($t['ship_code']) . '&from=' . urlencode($t['ship_from'] ?: $from) . '&to=' . urlencode($t['ship_to'] ?: $to) . '&date=' . e($t['ship_date'] ?? $date) . '&time=' . urlencode($t['departure_time']) . '&price=' . (float)$t['ship_price'] . '&passengers=' . $passengers . '&sig=' . urlencode(pelniPriceSignature($sigTrip, $passengers)) . '&ship_class=' . urlencode($t['ship_class'] ?? '') . '&ship_number=' . urlencode($t['ship_number'] ?? '') . '&from_code=' . urlencode($sigFromCode) . '&to_code=' . urlencode($sigToCode) . '&arrival_time=' . urlencode($t['arrival_time'] ?? '');
+                $seat = trim((string)($t['ship_seat'] ?? ''));
+                $soldOut = $seat !== '' && (int)$seat <= 0;
             ?>
             <div class="col-12">
                 <div class="card border-0 shadow-sm flight-card">
@@ -163,9 +175,9 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                     <div class="text-center" style="min-width:70px;"><div class="fs-5 fw-bold"><?= e($t['arrival_time'] ?? '-') ?></div><small class="text-muted"><?= e($t['ship_to'] ?: $to) ?></small></div>
                                 </div>
                             </div>
-                            <div class="col-md-2 text-center"><?php if ($isCheapest): ?><span class="badge bg-success rounded-pill"><?= t('Hemat') ?></span><?php else: ?><span class="badge bg-light text-dark border rounded-pill">PELNI</span><?php endif; ?><small class="d-block text-muted mt-1" style="font-size:11px"><i class="bi bi-ticket-perforated me-1"></i>e-ticket</small></div>
+                            <div class="col-md-2 text-center"><?php if ($isCheapest): ?><span class="badge bg-success rounded-pill"><?= t('Hemat') ?></span><?php else: ?><span class="badge bg-light text-dark border rounded-pill">PELNI</span><?php endif; ?><small class="d-block text-muted mt-1" style="font-size:11px"><i class="bi bi-ticket-perforated me-1"></i>e-ticket</small><?php if ($seat !== ''): ?><span class="badge <?= $soldOut ? 'bg-danger' : 'bg-success' ?> rounded-pill mt-1" data-testid="pelni-seat"><?= $soldOut ? t('Kursi habis') : t('Sisa kursi') . ': ' . (int)$seat ?></span><?php endif; ?></div>
                             <div class="col-md-2 text-center"><div class="fs-6 fw-bold text-primary"><?= formatRupiah($t['ship_price']) ?></div><small class="text-muted">/ <?= t('orang') ?></small></div>
-                            <div class="col-md-2 text-md-end"><a href="<?= $bookUrl ?>" class="btn btn-primary rounded-pill px-4 fw-semibold w-100" data-testid="btn-book-pelni"><?= t('Pesan') ?></a></div>
+                            <div class="col-md-2 text-md-end"><?php if ($soldOut): ?><button type="button" class="btn btn-secondary rounded-pill px-4 fw-semibold w-100" disabled data-testid="btn-book-pelni"><?= t('Kursi habis') ?></button><?php else: ?><a href="<?= $bookUrl ?>" class="btn btn-primary rounded-pill px-4 fw-semibold w-100" data-testid="btn-book-pelni"><?= t('Pesan') ?></a><?php endif; ?></div>
                         </div>
                     </div>
                 </div>

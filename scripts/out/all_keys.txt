@@ -212,6 +212,7 @@ Batalkan
 Batalkan booking ini?
 Batas Pemakaian
 Batas Waktu
+Batas waktu menyusul dari penyedia
 Batas waktu pembayaran mengikuti ketentuan tiap channel pembayaran. Pesanan yang melewati batas waktu otomatis dibatalkan oleh sistem.
 Batasan Tanggung Jawab
 Bayar Sekarang
@@ -834,7 +835,9 @@ Harga spesial untuk rute favorit — kuota terbatas, pesan sekarang.
 Harga terbaik
 Harga termurah
 Harga termurah untuk menginap di kota favoritmu
+Harga tidak tersedia
 Harga tiket ini tidak tersedia
+Harga tiket tidak tersedia untuk jadwal ini. Kembali ke pencarian dan pilih jadwal lagi.
 Harga transparan tanpa biaya tersembunyi.
 Harga yang tertera adalah harga final dalam Rupiah, kecuali dinyatakan lain. Pemesanan bersifat confirmed setelah pembayaran terverifikasi oleh payment gateway (transfer bank, virtual account, gerai retail, QRIS, atau e-wallet).
 Harga/Hari
@@ -1187,6 +1190,7 @@ Kurs berhasil diperbarui: IDR=
 Kurs berhasil diperbarui: IDR=%s, SGD=%s, USD=%s
 Kurs: buka %s. Pilih %s (bawaan IDR), isi %s (mis. 2%% = harga asing dinaikkan 2%% buat jaga-jaga naik), klik %s untuk tarik kurs baru dari Frankfurter API.
 Kursi
+Kursi habis
 Kursi penuh untuk jadwal ini.
 Laba Bersih
 Laba Kotor
@@ -1548,6 +1552,7 @@ Pembayaran sudah terkonfirmasi — booking tidak dapat diubah.
 Pemesan
 Pemesanan & Pembayaran
 Pemesanan gagal: 
+Pemesanan tiket ke penyedia belum berhasil. Kode booking tetap tersimpan; hubungi kami untuk tindak lanjut atau refund.
 Penawaran terbatas
 Pencarian
 Pendapatan
@@ -1627,6 +1632,7 @@ Pesan tiket ferry — booking instan, harga terbaik.
 Pesan tiket kapal PELNI — Batam, Jakarta, dan rute lainnya.
 Pesan tiket kereta — booking instan, harga terbaik.
 Pesan yang muncul
+Pesanan Belum Terkonfirmasi
 Pesanan Diterima
 Pesawat
 Peserta
@@ -2357,6 +2363,7 @@ e-ticket
 eSIM
 eSIM & Connectivity
 email@contoh.com
+estimasi
 ferries
 flights
 gagal
