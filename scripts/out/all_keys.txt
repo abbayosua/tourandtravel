@@ -695,6 +695,7 @@ Fokus Website
 Fokus tidak valid
 Fokus website berhasil disimpan.
 Footer web setelah ganti branding
+Form sudah dikirim. Muat ulang halaman lalu coba lagi.
 Format FlightList tidak valid
 Format JPG/PNG/WebP, max 5MB
 Format email tidak valid
@@ -883,6 +884,7 @@ Instant AKTIF via
 Instant — payment gateway
 Instruksi Pembayaran
 Instruksi pembayaran belum tersedia dari penyedia. Simpan kode booking dan lacak status di halaman Lacak Booking.
+Instruksi pembayaran dan kode booking tampil setelah pesan.
 Internet/API luar mati sesaat
 Invalid CSRF token
 Inventory
@@ -980,6 +982,7 @@ Jumlah Peserta
 Jumlah Tiket
 Jumlah Topup
 Jumlah kamar
+Jumlah kamar atau tamu tidak valid.
 Jumlah kursi minimal 1
 Jumlah minimal 1
 Jumlah penumpang
@@ -1129,6 +1132,7 @@ Koneksi Pengirim WA
 Koneksi WhatsApp berhasil diputuskan.
 Konfigurasi
 Konfirmasi
+Konfirmasi & Pesan
 Konfirmasi Instan
 Konfirmasi Password
 Konfirmasi Pesanan
@@ -1138,6 +1142,7 @@ Konfirmasi instan via WhatsApp
 Konfirmasi password tidak cocok
 Konfirmasi pembayaran kapal PELNI 
 Konfirmasi pembayaran tiket kereta 
+Konfirmasi transfer manual maksimal 1×24 jam kerja.
 Konfirmasi: ubah status ke confirmed/paid. Pembeli otomatis dapat notif WA/email/push + poin loyalty bila paid.
 Kontak
 Kontak & Alamat
@@ -1404,7 +1409,7 @@ Nama kepanjangan
 Nama lengkap
 Nama lengkap sesuai paspor
 Nama lengkap wajib diisi.
-Nama minimal 3 huruf dan hanya boleh huruf/spasi.
+Nama minimal 3 huruf, tanpa angka.
 Nama minimal 3 karakter
 Nama pemesan
 Nama pemesan wajib diisi
@@ -1594,6 +1599,7 @@ Penyesuaian
 Per bahasa (sesuai token)
 Peran
 Perbandingan Bulanan
+Periksa detail sebelum memesan.
 Periode
 Perjalanan
 Perlindungan pembatalan, keterlambatan, dan kehilangan barang.
@@ -2021,6 +2027,7 @@ Tanggal Pickup
 Tanggal Publikasi
 Tanggal Pulang
 Tanggal belum diset
+Tanggal check-in tidak boleh di masa lalu.
 Tanggal checkout harus setelah check-in.
 Tanggal keberangkatan berhasil dihapus
 Tanggal keberangkatan berhasil ditambahkan
@@ -2133,6 +2140,7 @@ Tim & Dukungan
 Tim dukungan pelanggan melayani pemesanan, perubahan, dan refund melalui WhatsApp, telepon, dan email pada jam operasional yang tertera di footer.
 Tim support siap membantu booking Anda.
 Timeout: server WA tidak menjawab dalam 15 detik. Cek URL server lalu Refresh.
+Tinjau Pesanan
 Tipe
 Tipe Asal
 Tipe Diskon
@@ -2211,6 +2219,7 @@ Transfer Bandara & Antar Jemput
 Transfer Bank
 Transfer Lain
 Transfer Tidak Ditemukan
+Transfer bank, Virtual Account, QRIS, atau kartu sesuai ketersediaan di halaman pembayaran.
 Transfer tidak ditemukan
 Transit
 Transmisi

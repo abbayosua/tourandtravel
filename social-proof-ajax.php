@@ -1,7 +1,7 @@
 <?php
 /**
- * social-proof-ajax.php — data social proof (booking ≤60 menit terakhir)
- * Privacy-safe: hanya nama ter-mask + kota/kota tujuan + waktu relatif. Tanpa email/telepon/user_id.
+ * social-proof-ajax.php — data social proof (booking terkonfirmasi ≤60 menit terakhir)
+ * Privacy-safe: hanya nama ter-mask + waktu relatif. Tanpa email/telepon/user_id/kota.
  * Cache: file cache 60 detik (mengurangi beban DB).
  * GET ?limit=8 (max 12)
  */
@@ -26,12 +26,12 @@ function spMaskName(string $name): string {
 function spCollect(): array {
     $out = [];
 
-    $rows = db()->query("SELECT name, created_at FROM bookings WHERE created_at >= NOW() - INTERVAL 60 MINUTE AND CHAR_LENGTH(name) >= 3 AND name NOT LIKE 'Q%' AND name NOT LIKE '%QA%' AND name NOT LIKE '%test%' AND name NOT LIKE '%E2E%' ORDER BY created_at DESC LIMIT 12")->fetchAll();
+    $rows = db()->query("SELECT name, created_at FROM bookings WHERE created_at >= NOW() - INTERVAL 60 MINUTE AND status IN ('confirmed','paid','completed') AND CHAR_LENGTH(name) >= 3 AND name NOT LIKE 'Q%' AND name NOT LIKE '%QA%' AND name NOT LIKE '%test%' AND name NOT LIKE '%E2E%' AND (email IS NULL OR email NOT LIKE '%example.com%') ORDER BY created_at DESC LIMIT 12")->fetchAll();
     foreach ($rows as $r) {
         $out[] = ['type' => 'tour', 'name' => spMaskName((string)$r['name']), 'when' => (string)$r['created_at']];
     }
 
-    $rows = db()->query("SELECT name, created_at FROM hotel_bookings WHERE created_at >= NOW() - INTERVAL 60 MINUTE AND CHAR_LENGTH(name) >= 3 AND name NOT LIKE 'Q%' AND name NOT LIKE '%QA%' AND name NOT LIKE '%test%' AND name NOT LIKE '%E2E%' AND (email IS NULL OR email NOT LIKE '%example.com%') ORDER BY created_at DESC LIMIT 12")->fetchAll();
+    $rows = db()->query("SELECT name, created_at FROM hotel_bookings WHERE created_at >= NOW() - INTERVAL 60 MINUTE AND status IN ('confirmed','paid','completed') AND CHAR_LENGTH(name) >= 3 AND name NOT LIKE 'Q%' AND name NOT LIKE '%QA%' AND name NOT LIKE '%test%' AND name NOT LIKE '%E2E%' AND (email IS NULL OR email NOT LIKE '%example.com%') ORDER BY created_at DESC LIMIT 12")->fetchAll();
     foreach ($rows as $r) {
         $out[] = ['type' => 'hotel', 'name' => spMaskName((string)$r['name']), 'when' => (string)$r['created_at']];
     }

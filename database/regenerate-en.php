@@ -339,6 +339,17 @@ $manual = [
     'Kode bayar Tripay' => 'Tripay payment code',
     'Buka halaman checkout' => 'Open checkout page',
     'Menunggu pembayaran...' => 'Waiting for payment...',
+    // Hotel checkout: review sebelum pesan, pembayaran, validasi ID
+    'Tinjau Pesanan' => 'Review Order',
+    'Periksa detail sebelum memesan.' => 'Check the details before booking.',
+    'Konfirmasi & Pesan' => 'Confirm & Book',
+    'Transfer bank, Virtual Account, QRIS, atau kartu sesuai ketersediaan di halaman pembayaran.' => 'Bank transfer, Virtual Account, QRIS, or card depending on availability on the payment page.',
+    'Instruksi pembayaran dan kode booking tampil setelah pesan.' => 'Payment instructions and your booking code appear after ordering.',
+    'Konfirmasi transfer manual maksimal 1×24 jam kerja.' => 'Manual transfers are confirmed within 1×24 business hours.',
+    'Form sudah dikirim. Muat ulang halaman lalu coba lagi.' => 'The form has already been submitted. Reload the page and try again.',
+    'Tanggal check-in tidak boleh di masa lalu.' => 'Check-in date cannot be in the past.',
+    'Nama minimal 3 huruf, tanpa angka.' => 'Name must be at least 3 letters and contain no digits.',
+    'Jumlah kamar atau tamu tidak valid.' => 'Invalid number of rooms or guests.',
 ];
 
 // ---------- 3. Banding & insert ----------

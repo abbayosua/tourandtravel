@@ -232,21 +232,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $roomStmt->execute([$roomId, $hotel['id']]);
         $room = $roomStmt->fetch();
     }
+    $tokenValid = isset($_SESSION['hotel_booking_token'], $_POST['booking_token'])
+        && is_string($_POST['booking_token'])
+        && hash_equals($_SESSION['hotel_booking_token'], $_POST['booking_token']);
+
+    // Telepon Indonesia: 08xx / +62 8xx / 62 8xx → normalisasi 628xx (E.164 lokal).
+    $phoneClean = preg_replace('/[\s\-().]/', '', $phone);
+    $phoneCharsOk = preg_match('/^\+?[0-9]+$/', $phoneClean) === 1;
+    $phoneDigits = preg_replace('/\D/', '', $phoneClean);
+    if (str_starts_with($phoneDigits, '0')) {
+        $phoneDigits = '62' . substr($phoneDigits, 1);
+    } elseif (str_starts_with($phoneDigits, '8')) {
+        $phoneDigits = '62' . $phoneDigits;
+    }
+    $phoneOk = $phoneCharsOk && preg_match('/^628[0-9]{8,11}$/', $phoneDigits) === 1;
+    if ($phoneOk) $phone = '+' . $phoneDigits;
+
+    $nameOk = mb_strlen($name) >= 3
+        && !preg_match('/[0-9]/', $name)
+        && preg_match('/^\p{L}[\p{L}\s.\'\-]*$/u', $name) === 1;
+
     if ($ci && $co && strtotime($co) <= strtotime($ci)) {
         $bookingError = t('Tanggal checkout harus setelah check-in.');
-    } elseif (mb_strlen($name) < 3 || preg_match('/[0-9]/', $name)) {
-        $bookingError = t('Nama minimal 3 huruf dan hanya boleh huruf/spasi.');
-    } elseif (!preg_match('/^(\+?62|0)8[0-9]{7,12}$/', preg_replace('/[^0-9+]/', '', $phone))) {
+    } elseif ($ci && strtotime($ci) < strtotime(date('Y-m-d'))) {
+        $bookingError = t('Tanggal check-in tidak boleh di masa lalu.');
+    } elseif (!$nameOk) {
+        $bookingError = t('Nama minimal 3 huruf, tanpa angka.');
+    } elseif (!$phoneOk) {
         $bookingError = t('No. telepon tidak valid (contoh 0812xxxx atau +62812xxxx).');
     } elseif ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $bookingError = t('Email wajib diisi dengan format valid.');
+    } elseif ($rooms < 1 || $rooms > 5 || $g < 1 || $g > 10) {
+        $bookingError = t('Jumlah kamar atau tamu tidak valid.');
     } elseif (empty($_POST['agree_terms'])) {
         $bookingError = t('Centang persetujuan syarat & kebijakan sebelum memesan.');
     } elseif ($ci && $co && $name && $phone && $roomId <= 0) {
         $bookingError = t('Pilih tipe kamar terlebih dahulu.');
     } elseif ($ci && $co && $name && $phone && $room && $g > (int)$room['max_guest'] * max(1, $rooms)) {
         $bookingError = t('Jumlah tamu melebihi kapasitas kamar.');
+    } elseif (!$tokenValid) {
+        $bookingError = t('Form sudah dikirim. Muat ulang halaman lalu coba lagi.');
     } elseif ($ci && $co && $name && $phone) {
+        unset($_SESSION['hotel_booking_token']);
         // Hanya booking aktif yang menempati stok kamar (batal/selesai tidak).
         $overlapStmt = db()->prepare("SELECT COALESCE(SUM(rooms),0) FROM hotel_bookings WHERE hotel_id = ? AND room_id = ? AND status IN ('pending','confirmed','paid') AND ? < checkout AND checkin < ?");
         $overlapStmt->execute([$hotel['id'], $room ? (int)$room['id'] : 0, $ci, $co]);
@@ -325,6 +352,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (($_GET['booking'] ?? '') === 'success' && !empty($_SESSION['hotel_booking_flash'])) {
     $bookingSuccess = $_SESSION['hotel_booking_flash'];
     unset($_SESSION['hotel_booking_flash']);
+}
+
+// Token sekali pakai: cegah dobel submit walau dua request datang bersamaan.
+if (empty($_SESSION['hotel_booking_token'])) {
+    $_SESSION['hotel_booking_token'] = bin2hex(random_bytes(16));
 }
 
 // Similar hotels
@@ -569,11 +601,11 @@ require_once 'includes/header-shared.php';
                         <div class="card border-0 shadow-sm h-100">
                             <div class="card-body p-3">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-semibold small"><?= e($hr['user_name'] ?? 'Tamu') ?></span>
+                                    <span class="fw-semibold small"><?= e($hr['user_name'] ?? t('Tamu')) ?></span>
                                     <span class="text-warning small"><?= renderStars($hr['rating']) ?></span>
                                 </div>
                                 <p class="small text-muted mb-2"><?= nl2br(e($hr['comment'])) ?></p>
-                                <small class="text-muted" style="font-size: 10px;"><?= date('d M Y', strtotime($hr['created_at'])) ?></small>
+                                <small class="text-muted" style="font-size: 10px;"><?= formatDate($hr['created_at']) ?></small>
                             </div>
                         </div>
                     </div>
@@ -599,8 +631,8 @@ require_once 'includes/header-shared.php';
                                     <small class="text-muted" style="width:90px;"><?= t($alabel) ?></small>
                                     <?php for ($s = 1; $s <= 5; $s++): ?>
                                     <label class="text-warning" style="cursor:pointer;font-size:14px;">
-                                        <input type="radio" name="subrating[<?= $akey ?>]" value="<?= $s ?>" class="d-none" <?= $s === 5 ? 'checked' : '' ?>>
-                                        <i class="bi bi-star-fill"></i>
+                                        <input type="radio" name="subrating[<?= $akey ?>]" value="<?= $s ?>" class="d-none">
+                                        <i class="bi bi-star"></i>
                                     </label>
                                     <?php endfor; ?>
                                 </div>
@@ -610,8 +642,8 @@ require_once 'includes/header-shared.php';
                                 <label class="form-label small"><?= t('Rating') ?></label>
                                 <div class="rating-input">
                                     <?php for ($i = 5; $i >= 1; $i--): ?>
-                                    <input type="radio" name="rating" value="<?= $i ?>" id="hstar<?= $i ?>" <?= $i === 5 ? 'checked' : '' ?>>
-                                    <label for="hstar<?= $i ?>" class="text-warning fs-5" style="cursor: pointer;"><i class="bi bi-star<?= $i === 5 ? '-fill' : '' ?>"></i></label>
+                                    <input type="radio" name="rating" value="<?= $i ?>" id="hstar<?= $i ?>" <?= $i === 5 ? 'required' : '' ?>>
+                                    <label for="hstar<?= $i ?>" class="text-warning fs-5" style="cursor: pointer;"><i class="bi bi-star"></i></label>
                                     <?php endfor; ?>
                                 </div>
                             </div>
@@ -626,6 +658,20 @@ require_once 'includes/header-shared.php';
                             </div>
                             <button type="submit" class="btn btn-primary btn-sm"><?= t('Kirim Ulasan') ?></button>
                         </form>
+                        <script>
+                        document.querySelectorAll('.rating-input, .rating-aspects').forEach(function(group) {
+                            group.querySelectorAll('input[type="radio"]').forEach(function(inp) {
+                                inp.addEventListener('change', function() {
+                                    var val = parseInt(inp.value, 10) || 0;
+                                    group.querySelectorAll('input[type="radio"]').forEach(function(r2) {
+                                        var sib = r2.nextElementSibling;
+                                        var ic = sib ? (sib.tagName === 'I' ? sib : sib.querySelector('i')) : null;
+                                        if (ic) ic.className = 'bi bi-star' + (parseInt(r2.value, 10) <= val ? '-fill' : '');
+                                    });
+                                });
+                            });
+                        });
+                        </script>
                     </div>
                 </div>
             <?php endif; ?>
@@ -710,6 +756,7 @@ require_once 'includes/header-shared.php';
                         <form method="POST" id="hotelBookingForm" data-submit-once novalidate>
                             <input type="hidden" name="room_id" id="roomIdInput" value="<?= $prefillRoomId ?>">
                             <input type="hidden" name="promo_code_rate" id="promoRateInput" value="0">
+                            <input type="hidden" name="booking_token" value="<?= e($_SESSION['hotel_booking_token']) ?>">
                             <div class="mb-2">
                                 <label class="form-label small"><?= t('Tipe Kamar') ?></label>
                                 <select name="room_id_select" id="roomSelect" class="form-select form-select-sm auto-filter-select" data-testid="room-select" required>
@@ -816,7 +863,14 @@ require_once 'includes/header-shared.php';
                             <button type="button" class="btn btn-danger w-100 fw-semibold py-2" disabled data-testid="hotel-full-btn"><i class="bi bi-x-circle me-1"></i><?= t('Penuh') ?></button>
                             <div class="alert alert-warning py-2 small mt-2 mb-0"><i class="bi bi-info-circle me-1"></i><?= t('Semua tipe kamar sudah habis. Silakan pilih tanggal lain.') ?></div>
                             <?php else: ?>
-                            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="agree_terms" id="hotelAgreeTerms" required><label class="form-check-label small" for="hotelAgreeTerms"><?= t('Saya menyetujui') ?> <a href="terms.php" target="_blank"><?= t('Syarat') ?></a> <?= t('dan') ?> <a href="privacy.php" target="_blank"><?= t('Kebijakan Privasi') ?></a>.</label></div><button type="submit" class="btn btn-primary w-100 fw-semibold py-2" id="bookingSubmitBtn"><?= t('Pesan Sekarang') ?></button>
+                            <div class="border rounded-3 p-3 mb-2 small bg-light" data-testid="hotel-payment-info">
+                                <div class="fw-semibold mb-1"><i class="bi bi-credit-card me-1"></i><?= t('Metode Pembayaran') ?></div>
+                                <div class="text-muted mb-1"><?= t('Transfer bank, Virtual Account, QRIS, atau kartu sesuai ketersediaan di halaman pembayaran.') ?></div>
+                                <div class="text-muted mb-1"><?= t('Instruksi pembayaran dan kode booking tampil setelah pesan.') ?></div>
+                                <div class="text-muted"><?= t('Konfirmasi transfer manual maksimal 1×24 jam kerja.') ?></div>
+                            </div>
+                            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="agree_terms" id="hotelAgreeTerms" required><label class="form-check-label small" for="hotelAgreeTerms"><?= t('Saya menyetujui') ?> <a href="terms.php" target="_blank"><?= t('Syarat') ?></a>, <a href="privacy.php" target="_blank"><?= t('Kebijakan Privasi') ?></a> <?= t('dan') ?> <a href="refund-policy.php" target="_blank"><?= t('Kebijakan Refund') ?></a>.</label></div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold py-2" id="bookingSubmitBtn"><?= t('Pesan Sekarang') ?></button>
                             <?php endif; ?>
                         </form>
                         <?php endif; ?>
@@ -962,6 +1016,8 @@ require_once 'includes/header-shared.php';
                                 });
                         }
                         function updateTotal() {
+                            // Halaman sukses tidak merender form: jangan hitung apa pun.
+                            if (!document.getElementById('hotelBookingForm')) return;
                             var r = currentSubtotal();
                             if (!r.valid) { paintTotals(0, 0, 0, false); syncRoomUI(); return; }
                             if (hotelPromo.code) {
@@ -1044,6 +1100,50 @@ require_once 'includes/header-shared.php';
                                 if (phoneEl) phoneEl.value = p.phone || '';
                             } catch(e) { console.warn('profile parse error', e); }
                         }
+                        // Review sebelum pesan: ringkas detail + total, baru kirim.
+                        (function() {
+                            function rvSet(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
+                            function initReview() {
+                                var form = document.getElementById('hotelBookingForm');
+                                var modalEl = document.getElementById('hotelReviewModal');
+                                var confirmBtn = document.getElementById('hotelReviewConfirm');
+                                if (!form || !modalEl || !confirmBtn || !window.bootstrap) return;
+                                var modal = new bootstrap.Modal(modalEl);
+                                var confirmed = false;
+                                form.addEventListener('submit', function(e) {
+                                    if (confirmed) return;
+                                    if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
+                                    e.preventDefault();
+                                    var r = currentSubtotal();
+                                    var sel = document.getElementById('roomSelect');
+                                    var opt = sel ? sel.options[sel.selectedIndex] : null;
+                                    var isEn = document.documentElement.lang && document.documentElement.lang.indexOf('en') === 0;
+                                    var nightLabel = isEn ? (r.nights === 1 ? 'night' : 'nights') : '<?= t('malam') ?>';
+                                    rvSet('rvRoom', opt ? opt.textContent.trim() : '-');
+                                    rvSet('rvDates', checkinInput.value + ' → ' + checkoutInput.value + ' · ' + r.nights + ' ' + nightLabel);
+                                    rvSet('rvGuests', ((document.getElementById('guestsSelect') || {}).value || '') + ' / ' + ((document.getElementById('roomsSelect') || {}).value || ''));
+                                    rvSet('rvName', (document.getElementById('hotelBookingName') || {}).value || '');
+                                    rvSet('rvPhone', (document.getElementById('hotelBookingPhone') || {}).value || '');
+                                    var em = document.querySelector('#hotelBookingForm input[name="email"]');
+                                    rvSet('rvEmail', em ? em.value : '');
+                                    rvSet('rvSubtotal', fmtHotelIDR(r.total));
+                                    var disc = (hotelPromo && hotelPromo.discount) ? hotelPromo.discount : 0;
+                                    var rowD = document.getElementById('rvDiscountRow');
+                                    if (rowD) rowD.style.display = disc > 0 ? 'flex' : 'none';
+                                    rvSet('rvDiscount', '- ' + fmtHotelIDR(disc));
+                                    var td = document.getElementById('totalDisplay');
+                                    rvSet('rvTotal', td ? td.textContent : fmtHotelIDR(Math.max(0, r.total - disc)));
+                                    modal.show();
+                                });
+                                confirmBtn.addEventListener('click', function() {
+                                    confirmed = true;
+                                    confirmBtn.disabled = true;
+                                    modal.hide();
+                                    if (form.requestSubmit) form.requestSubmit(); else form.submit();
+                                });
+                            }
+                            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReview); else initReview();
+                        })();
                         </script>
 
                         <!-- GLightbox Initialization -->
@@ -1063,6 +1163,40 @@ require_once 'includes/header-shared.php';
         </div>
     </div>
 </section>
+
+<!-- Review sebelum pesan: ringkasan detail + total, lalu konfirmasi -->
+<div class="modal fade" id="hotelReviewModal" tabindex="-1" aria-labelledby="hotelReviewTitle" aria-hidden="true" data-testid="hotel-review-modal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold" id="hotelReviewTitle"><i class="bi bi-clipboard-check me-2"></i><?= t('Tinjau Pesanan') ?></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= e(t('Tutup')) ?>"></button>
+            </div>
+            <div class="modal-body small">
+                <p class="text-muted mb-2"><?= t('Periksa detail sebelum memesan.') ?></p>
+                <div class="fw-semibold mb-2"><?= e(tContent($hotel, 'name')) ?></div>
+                <table class="table table-sm table-borderless mb-2">
+                    <tr><td class="text-muted ps-0"><?= t('Kamar') ?></td><td class="text-end" id="rvRoom">-</td></tr>
+                    <tr><td class="text-muted ps-0"><?= t('Check-in') ?> / <?= t('Check-out') ?></td><td class="text-end" id="rvDates">-</td></tr>
+                    <tr><td class="text-muted ps-0"><?= t('Tamu') ?> / <?= t('Kamar') ?></td><td class="text-end" id="rvGuests">-</td></tr>
+                    <tr><td class="text-muted ps-0"><?= t('Nama Lengkap') ?></td><td class="text-end" id="rvName">-</td></tr>
+                    <tr><td class="text-muted ps-0"><?= t('No. Telepon') ?></td><td class="text-end" id="rvPhone">-</td></tr>
+                    <tr><td class="text-muted ps-0"><?= t('Email') ?></td><td class="text-end" id="rvEmail">-</td></tr>
+                </table>
+                <div class="bg-light rounded-3 p-2">
+                    <div class="d-flex justify-content-between"><span><?= t('Subtotal') ?></span><span id="rvSubtotal">-</span></div>
+                    <div class="d-flex justify-content-between text-success" id="rvDiscountRow" style="display:none"><span><?= t('Diskon promo') ?></span><span id="rvDiscount">-</span></div>
+                    <div class="d-flex justify-content-between fw-bold"><span><?= t('Total') ?></span><span class="text-primary" id="rvTotal">-</span></div>
+                </div>
+                <div class="mt-2 text-muted" style="font-size:11px"><?= t('Instruksi pembayaran dan kode booking tampil setelah pesan.') ?></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal"><?= t('Ubah') ?></button>
+                <button type="button" class="btn btn-primary btn-sm" id="hotelReviewConfirm" data-testid="hotel-review-confirm"><?= t('Konfirmasi & Pesan') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
 <?php $siteFocus = 'hotel'; require_once 'includes/homepage/trust.php'; ?>
 
 <!-- Price Alert Modal — di luar kartu sticky (z-index) agar tidak tertutup modal-backdrop -->

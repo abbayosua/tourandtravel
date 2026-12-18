@@ -19,7 +19,7 @@ if (!$hotelId || $rating < 1 || $rating > 5 || !$comment) {
 }
 
 $slug = $_POST['slug'] ?? '';
-$reviewLang = in_array($_POST['review_lang'] ?? 'id', ['id', 'en'], true) ? ($_POST['review_lang'] ?? 'id') : 'id';
+$reviewLang = isValidLang($_POST['review_lang'] ?? '') ? $_POST['review_lang'] : 'id';
 $stmt = db()->prepare("INSERT INTO reviews (hotel_id, user_id, rating, comment, lang) VALUES (?, ?, ?, ?, ?)");
 $stmt->execute([$hotelId, $userId, $rating, $comment, $reviewLang]);
 $reviewId = (int)db()->lastInsertId();
