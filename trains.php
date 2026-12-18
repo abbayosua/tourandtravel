@@ -246,7 +246,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                             </div>
                             <?php else: ?>
                             <div class="position-relative overflow-hidden rounded-top" style="height: 160px;">
-                                <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=640&q=80" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($tr, 'name')) ?>">
+                                <img src="<?= BASE_URL ?>/assets/img/train.svg" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(t('Kereta')) ?>">
                                 <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e(($tr['class'] ?? '') !== '' ? t($tr['class']) : t('Kelas tidak disebutkan')) ?></span>
                             </div>
                             <?php endif; ?>

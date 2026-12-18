@@ -13,7 +13,7 @@ function getHeroSlides($siteFocus) {
         'flight' => 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1920&q=80',
         'ferry'  => 'assets/img/ferry/batam.jpg',
         'pelni'  => 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2070&q=80',
-        'train'  => 'assets/img/kai.jpeg',
+        'train'  => 'assets/img/train.svg',
     ];
     $default = [
         ['image' => $perMode['tour'], 'alt' => 'Bali Beach', 'title' => null, 'subtitle' => null, 'cta_text' => null, 'cta_link' => null],

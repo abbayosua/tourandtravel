@@ -251,7 +251,7 @@ $tsPhTo = $tsPhTo ?? $tsPhFrom;
                 </form>
             </div>
         </div>
-        <div class="voyage-proof"><span class="voyage-proof-rate"><i>★</i> <?= e(voyageProofLine('transport')) ?></span><span class="voyage-proof-sub"><?= t('Dipercaya traveler') ?></span></div>
+        <div class="voyage-proof"><span class="voyage-proof-rate"><?= e(voyageProofLine('transport')) ?></span><span class="voyage-proof-sub"><?= t('Dipercaya traveler') ?></span></div>
         <div class="voyage-chips">
             <?php foreach ($tsChips as $chip): ?>
             <a href="<?= e($chip['u']) ?>"><?= e($chip['l']) ?></a>

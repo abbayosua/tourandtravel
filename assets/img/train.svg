@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Kereta">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".92" transform="translate(400 215)">
+    <rect x="-120" y="-120" width="240" height="190" rx="42"/>
+    <path d="M-70 -55 h140"/>
+    <path d="M-120 30 l-55 75"/>
+    <path d="M120 30 l55 75"/>
+    <circle cx="-50" cy="105" r="24" fill="#fff" stroke="none"/>
+    <circle cx="50" cy="105" r="24" fill="#fff" stroke="none"/>
+    <path d="M-140 160 h280"/>
+  </g>
+</svg>

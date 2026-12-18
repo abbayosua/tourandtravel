@@ -88,15 +88,15 @@ function renderTourCard($tour, $wishlistIds = [], $options = []) {
                 <?php endif; ?>
 
                 <!-- Price + CTA -->
-                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
-                    <div>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top mt-auto">
+                    <div style="min-width:0">
                         <span class="fw-bold text-primary klook-price" data-testid="card-price"><?= formatCurrencySpan($displayPrice, $tour['price_currency'] ?? 'IDR') ?></span>
                         <?php if ($flashSale): ?>
                             <small class="text-decoration-line-through text-muted ms-1"><?= formatCurrencySpan($tour['price'], $tour['price_currency'] ?? 'IDR') ?></small>
                             <span class="badge bg-danger ms-1">-<?= (int)$flashSale['discount_percent'] ?>%</span>
                             <?php if ($flashSale['stock_limit'] !== null): ?><small class="d-block text-danger" data-testid="card-flash-stock"><?= t('Sisa') ?> <?= max(0, (int)$flashSale['stock_limit'] - (int)$flashSale['sold_count']) ?> <?= t('slot') ?></small><?php endif; ?>
                             <?php if (!empty($flashSale['ends_at']) && strtotime($flashSale['ends_at']) > time()): ?><small class="d-block text-muted flash-countdown" data-deadline="<?= e(date('c', strtotime($flashSale['ends_at']))) ?>" data-testid="card-countdown"></small><?php endif; ?>
-                        <?php elseif ($diskon > 0 && !empty($tour['original_price'])): ?>
+                        <?php elseif ($diskon > 0 && !empty($tour['original_price']) && (float)$tour['original_price'] > (float)$tour['price']): ?>
                             <small class="text-decoration-line-through text-muted ms-1"><?= formatCurrencySpan($tour['original_price'], $tour['price_currency'] ?? 'IDR') ?></small>
                         <?php endif; ?>
                         <small class="d-block text-muted">/<?= t('orang') ?></small>

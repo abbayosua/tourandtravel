@@ -45,10 +45,12 @@ if ($bestSeller) {
     else $bestSellerFallback = true;
 }
 $sql = "SELECT hotels.*, (SELECT MIN(rate) FROM hotel_rooms WHERE hotel_id = hotels.id AND is_active = 1 AND stock >= 1) AS cheapest_rate FROM hotels WHERE is_active = 1" . $whereSql . match($sort) {
-    'price' => " ORDER BY price_per_night ASC",
-    'price_desc' => " ORDER BY price_per_night DESC",
-    'stars' => " ORDER BY star_rating DESC, price_per_night ASC",
-    default => " ORDER BY price_per_night ASC"
+    // Urutkan dengan harga yang tampil di kartu (cheapest_rate) + id sebagai
+    // tiebreaker agar LIMIT/OFFSET tidak menghasilkan duplikat/lompatan.
+    'price' => " ORDER BY COALESCE(cheapest_rate, price_per_night) ASC, id ASC",
+    'price_desc' => " ORDER BY COALESCE(cheapest_rate, price_per_night) DESC, id ASC",
+    'stars' => " ORDER BY star_rating DESC, COALESCE(cheapest_rate, price_per_night) ASC, id ASC",
+    default => " ORDER BY COALESCE(cheapest_rate, price_per_night) ASC, id ASC"
 };
 
 $perPage = 10;
@@ -556,9 +558,10 @@ function sortLiveHotels(mode) {
     Array.prototype.slice.call(content.querySelectorAll('.js-live-hotel')).sort(function (a, b) {
         var pa = parseFloat(a.dataset.hotelPrice || '0') || 0, pb = parseFloat(b.dataset.hotelPrice || '0') || 0;
         var sa = parseInt(a.dataset.hotelStar, 10) || 0, sb = parseInt(b.dataset.hotelStar, 10) || 0;
-        if (mode === 'price_desc') return pb - pa;
-        if (mode === 'stars') return (sb - sa) || (pa - pb);
-        return pa - pb;
+        var na = a.textContent.trim(), nb = b.textContent.trim();
+        if (mode === 'price_desc') return (pb - pa) || na.localeCompare(nb);
+        if (mode === 'stars') return (sb - sa) || (pa - pb) || na.localeCompare(nb);
+        return (pa - pb) || na.localeCompare(nb);
     }).forEach(function (el) { content.appendChild(el); });
     document.querySelectorAll('[data-hotel-sort]').forEach(function (b) {
         var active = b.dataset.hotelSort === mode;

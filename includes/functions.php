@@ -9,7 +9,14 @@ if (!function_exists('voyageProofCount')) {
     function voyageProofCount($kind) {
         try {
             if ($kind === 'hotel') return number_format((int)db()->query("SELECT COUNT(*) FROM hotels WHERE is_active=1")->fetchColumn()) . ' ' . t('hotel');
-            if ($kind === 'transport') return number_format((int)db()->query("SELECT COUNT(DISTINCT COALESCE(NULLIF(user_id,0), email)) FROM bookings WHERE status IN ('confirmed','paid')")->fetchColumn()) . ' ' . t('pelanggan');
+            if ($kind === 'transport') {
+                // Jangan pinjam angka booking tour: hitung booking transport nyata.
+                $total = 0;
+                foreach (['flight_bookings', 'train_bookings', 'ferry_bookings', 'pelni_bookings', 'transfer_bookings', 'rental_bookings'] as $tb) {
+                    try { $total += (int)db()->query("SELECT COUNT(*) FROM $tb WHERE status IN ('confirmed','paid','completed')")->fetchColumn(); } catch (Throwable $e) {}
+                }
+                return number_format($total) . ' ' . t('pelanggan');
+            }
             return number_format((int)db()->query("SELECT COUNT(*) FROM tours WHERE is_active=1")->fetchColumn()) . ' ' . t('paket tour');
         } catch (Throwable $e) { return ''; }
     }
@@ -17,8 +24,15 @@ if (!function_exists('voyageProofCount')) {
 if (!function_exists('voyageProofLine')) {
     function voyageProofLine($kind) {
         try {
-            $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
-            return number_format($avg, 1) . ' • ' . voyageProofCount($kind);
+            $count = voyageProofCount($kind);
+            if ($kind === 'transport') return $count; // tanpa rating pinjaman
+            $avg = 0.0;
+            if ($kind === 'hotel') {
+                $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM reviews WHERE hotel_id IS NOT NULL AND rating>0")->fetchColumn() ?: 0);
+            } else {
+                $avg = (float)(db()->query("SELECT COALESCE(AVG(rating),0) FROM tours WHERE is_active=1 AND rating>0")->fetchColumn() ?: 0);
+            }
+            return $avg > 0 ? number_format($avg, 1) . ' • ' . $count : $count;
         } catch (Throwable $e) { return '—'; }
     }
 }
@@ -40,15 +54,24 @@ function getCollectionTours(array $coll, int $min = 4, int $max = 24): array {
         $st->execute([(int)$coll['id']]);
         $ids = [];
         foreach ($st->fetchAll() as $it) { if ($it['item_type'] === 'tour') $ids[] = (int)$it['item_id']; }
+        $ids = array_values(array_unique(array_filter($ids)));
         if ($ids) {
             $in = implode(',', array_fill(0, count($ids), '?'));
             $q = db()->prepare("SELECT * FROM tours WHERE id IN ($in) AND is_active = 1 AND price > 0");
             $q->execute($ids);
-            $tours = $q->fetchAll();
+            $rows = $q->fetchAll();
+            // Pertahankan sort_order koleksi, bukan urutan acak IN().
+            $order = array_flip($ids);
+            usort($rows, fn($a, $b) => ($order[(int)$a['id']] ?? 0) <=> ($order[(int)$b['id']] ?? 0));
+            $tours = $rows;
         }
         if (count($tours) < $min) {
             $have = array_map(fn($t) => (int)$t['id'], $tours);
-            $fill = db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY best_seller DESC, rating DESC, total_reviews DESC")->fetchAll();
+            $isPromo = stripos((string)($coll['slug'] ?? ''), 'promo') !== false || stripos((string)($coll['name'] ?? ''), 'promo') !== false;
+            // Koleksi promo hanya dilengkapi tour yang benar-benar promo, bukan acak.
+            $fill = $isPromo
+                ? promoEligibleTours($max)
+                : db()->query("SELECT * FROM tours WHERE is_active = 1 AND price > 0 ORDER BY best_seller DESC, rating DESC, total_reviews DESC")->fetchAll();
             foreach ($fill as $ft) {
                 if (in_array((int)$ft['id'], $have, true)) continue;
                 $tours[] = $ft; $have[] = (int)$ft['id'];
@@ -948,8 +971,10 @@ function enumLabel(string $group, $val): string {
  * Ambil data tours aktif dengan filter lanjutan + sort + pagination
  */
 function getTours($category = null, $search = null, $priceRange = null, $duration = null, $rating = null, $sort = null, $page = 1, $perPage = 12, $minPrice = null, $maxPrice = null, $departure = null, $promoOnly = false) {
-    // Join flash sale aktif untuk sort berdasarkan harga efektif
-    $fsJoin = " LEFT JOIN flash_sales fs ON fs.item_type = 'tour' AND fs.item_id = tours.id AND fs.is_active = 1 AND fs.starts_at <= NOW() AND fs.ends_at > NOW() AND (fs.stock_limit IS NULL OR fs.sold_count < fs.stock_limit)";
+    // Join flash sale aktif untuk sort berdasarkan harga efektif.
+    // Subquery memilih SATU flash sale per tour agar baris tidak duplikat
+    // (sebelumnya join langsung bisa menggandakan tour bila promo >1).
+    $fsJoin = " LEFT JOIN flash_sales fs ON fs.id = (SELECT fs1.id FROM flash_sales fs1 WHERE fs1.item_type = 'tour' AND fs1.item_id = tours.id AND fs1.is_active = 1 AND fs1.starts_at <= NOW() AND fs1.ends_at > NOW() AND (fs1.stock_limit IS NULL OR fs1.sold_count < fs1.stock_limit) ORDER BY fs1.discount_percent DESC, fs1.id ASC LIMIT 1)";
     $sql = "SELECT tours.* FROM tours" . $fsJoin . " WHERE tours.is_active = 1";
     $countSql = "SELECT COUNT(*) FROM tours WHERE is_active = 1";
     $params = [];
@@ -1051,9 +1076,9 @@ function getTours($category = null, $search = null, $priceRange = null, $duratio
     $sql .= match($sort) {
         'termurah' => " ORDER BY $effPrice ASC, tours.id ASC",
         'termahal' => " ORDER BY $effPrice DESC, tours.id ASC",
-        'rating' => " ORDER BY rating DESC, total_reviews DESC",
-        'popular' => " ORDER BY total_reviews DESC, rating DESC",
-        default => " ORDER BY created_at DESC"
+        'rating' => " ORDER BY rating DESC, total_reviews DESC, tours.id ASC",
+        'popular' => " ORDER BY total_reviews DESC, rating DESC, tours.id ASC",
+        default => " ORDER BY tours.created_at DESC, tours.id DESC"
     };
 
     // Hitung total dulu (untuk clamp pagination)

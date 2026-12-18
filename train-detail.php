@@ -80,7 +80,7 @@ require_once 'includes/header-shared.php';
 
     <div class="row">
         <div class="col-lg-8">
-            <img src="<?= BASE_URL ?>/assets/img/kai.jpeg" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="<?= e(tContent($train, 'name')) ?>">
+            <img src="<?= BASE_URL ?>/assets/img/train.svg" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="<?= e(t('Kereta')) ?>">
 
             <h1 class="h2 fw-bold"><?= e(tContent($train, 'name')) ?></h1>
             <div class="d-flex flex-wrap gap-3 mb-3">

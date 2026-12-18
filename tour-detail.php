@@ -651,7 +651,7 @@ require_once 'includes/header-shared.php';
                         <small class="d-block text-muted flash-countdown" data-deadline="<?= e(date('c', strtotime($flashDetail['flash']['ends_at']))) ?>" data-testid="detail-countdown"></small>
                     </div>
                     <?php endif; ?>
-                    <?php if ($diskon > 0): ?>
+                    <?php if ($diskon > 0 && !$flashDetail['flash'] && (float)$tour['original_price'] > (float)$tour['price']): ?>
                         <small class="text-decoration-line-through text-muted"><?= formatCurrencySpan($tour['original_price'], 'IDR') ?></small>
                         <span class="badge bg-danger ms-1">-<?= $diskon ?>%</span>
                     <?php endif; ?>

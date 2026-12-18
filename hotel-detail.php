@@ -32,7 +32,7 @@ if (!empty($_GET['live'])) {
         $metaDesc = mb_substr(trim(strip_tags((string)($live['address'] ?? $live['desc'] ?? ''))), 0, 160);
         $isBooking = ($liveSrc === 'booking');
         $heroImgs = $isBooking ? ($live['images'] ?? []) : array_values(array_filter([$live['image'] ?? null]));
-        $hero = $heroImgs[0] ?? ($hotel['cover_image'] ?? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80');
+        $hero = $heroImgs[0] ?? ($hotel['cover_image'] ?: getDestinasiImage((string)$hotel['city']));
         $star = (int)($live['star'] ?? 0);
         $priceText = isset($live['price']) && $live['price'] ? formatCurrency((float)$live['price'], getActiveCurrency(), $live['currency'] ?? 'IDR') : '';
         $lat = !empty($live['lat']) ? (float)$live['lat'] : null;
@@ -402,33 +402,20 @@ require_once 'includes/header-shared.php';
             <!-- Gallery Grid -->
             <div class="col-12 mb-3">
                 <div class="row g-2">
-                    <div class="col-md-8">
-                        <a href="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="glightbox" data-glightbox="type: image" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
-                            <img src="<?= e($hotel['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80') ?>" class="w-100 rounded-4 shadow-sm lazy-image" style="height: 350px; object-fit: cover;" alt="<?= e(tContent($hotel, 'name')) ?>" loading="lazy">
+                    <?php
+                    $coverImg = trim((string)($hotel['cover_image'] ?? ''));
+                    if ($coverImg === '') $coverImg = getDestinasiImage((string)$hotel['city']);
+                    $galleryImgs = array_slice(array_values(array_filter($heroImgs ?? [])), 1, 2);
+                    ?>
+                    <div class="col-md-<?= empty($galleryImgs) ? '12' : '8' ?>">
+                        <a href="<?= e($coverImg) ?>" class="glightbox" data-glightbox="type: image" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
+                            <img src="<?= e($coverImg) ?>" class="w-100 rounded-4 shadow-sm lazy-image" style="height: 350px; object-fit: cover;" alt="<?= e(tContent($hotel, 'name')) ?>" loading="lazy">
                         </a>
                     </div>
+                    <?php if (!empty($galleryImgs)): ?>
                     <div class="col-md-4">
                         <div class="row g-2">
-                            <?php
-                            $coverH = (string)($hotel['cover_image'] ?? '');
-                            if ($coverH === '') $coverH = getDestinasiImage((string)$hotel['city']);
-                            $galleryExtra = [$coverH];
-                            $galleryPool = [
-                                'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80',
-                                'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80',
-                                'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80',
-                                'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80',
-                                'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=800&q=80',
-                                'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=80',
-                            ];
-                            $seed = (int)$hotel['id'];
-                            $sideImgs = [$coverH];
-                            for ($gi = 0; $gi < 2; $gi++) {
-                                $cand = $galleryPool[($seed + $gi) % count($galleryPool)];
-                                if ($cand !== $coverH && !in_array($cand, $sideImgs, true)) $sideImgs[] = $cand;
-                            }
-                            foreach ($sideImgs as $gImg):
-                            ?>
+                            <?php foreach ($galleryImgs as $gImg): ?>
                             <div class="col-6 col-md-12">
                                 <a href="<?= e($gImg) ?>" class="glightbox" data-glightbox="type: image" data-gallery="hotel-gallery" data-title="<?= e(tContent($hotel, 'name')) ?>">
                                     <img src="<?= e($gImg) ?>" class="w-100 rounded-3 shadow-sm lazy-image" style="height: 170px; object-fit: cover;" alt="<?= e(tContent($hotel, 'name')) ?>" loading="lazy">
@@ -437,6 +424,7 @@ require_once 'includes/header-shared.php';
                             <?php endforeach; ?>
                         </div>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -547,7 +535,7 @@ require_once 'includes/header-shared.php';
                     <div class="col-md-4">
                         <a href="hotel-detail.php?slug=<?= e($s['slug']) ?>" class="text-decoration-none">
                             <div class="card border-0 shadow-sm h-100">
-                                <img src="<?= e($s['cover_image'] ?: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80') ?>" class="card-img-top" style="height: 140px; object-fit: cover;" alt="" loading="lazy">
+                                <img src="<?= e($s['cover_image'] ?: getDestinasiImage((string)$s['city'])) ?>" class="card-img-top" style="height: 140px; object-fit: cover;" alt="" loading="lazy">
                                 <div class="card-body p-2">
                                     <h6 class="fw-semibold small mb-0 text-dark"><?= e($s['name']) ?></h6>
                                     <span class="text-warning" style="font-size: 11px;"><?= str_repeat('★', $s['star_rating']) ?></span>

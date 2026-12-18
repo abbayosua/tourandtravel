@@ -26,7 +26,8 @@ if (!$collection) {
     exit;
 }
 
-$pageTitle = $collection['name'] === 'Best Seller' ? t('Terlaris') : $collection['name'];
+$pageTitle = $collName = $collection['name'] === 'Best Seller' ? t('Terlaris') : tContent($collection, 'name');
+$collDesc = tContent($collection, 'description');
 
 // Ambil item collection (tours dulu, fallback attraction)
 $items = db()->prepare("SELECT item_type, item_id FROM collection_items WHERE collection_id = ? ORDER BY sort_order ASC");
@@ -52,16 +53,23 @@ require_once 'includes/header-shared.php';
     <div class="container">
         <?php renderBreadcrumb([
             ['label' => t('Beranda'), 'url' => 'index.php'],
-            ['label' => $collection['name'] === 'Best Seller' ? t('Terlaris') : $collection['name'], 'url' => null],
+            ['label' => $collName, 'url' => null],
         ]); ?>
 
         <!-- Header Collection -->
+        <?php
+        $collCover = trim((string)($collection['cover_image'] ?? ''));
+        if ($collCover === '' && !empty($tours[0])) $collCover = getTourImage($tours[0], 'large');
+        $collHeaderStyle = $collCover !== ''
+            ? "background-image:linear-gradient(rgba(15,23,42,.55),rgba(15,23,42,.55)),url('" . e($collCover) . "');background-size:cover;background-position:center;"
+            : 'background:linear-gradient(135deg,#0f172a 0%,#334155 100%);';
+        ?>
         <div class="card border-0 shadow-sm mb-4 overflow-hidden">
-            <div style="height: 180px; background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);" class="d-flex align-items-center">
+            <div style="height: 180px; <?= $collHeaderStyle ?>" class="d-flex align-items-center">
                 <div class="container py-4">
-                    <h1 class="h3 fw-bold text-white mb-1"><?= e(t($collection['name'])) ?></h1>
-                    <?php if ($collection['description']): ?>
-                        <p class="text-white mb-0"><?= e(t($collection['description'])) ?></p>
+                    <h1 class="h3 fw-bold text-white mb-1"><?= e($collName) ?></h1>
+                    <?php if ($collDesc): ?>
+                        <p class="text-white mb-0"><?= e($collDesc) ?></p>
                     <?php endif; ?>
                     <small class="text-white"><?= count($tours) ?> <?= t('tour') ?></small>
                 </div>

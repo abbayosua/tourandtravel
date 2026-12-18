@@ -84,7 +84,7 @@ require_once 'includes/header-shared.php';
 
     <div class="row">
         <div class="col-lg-8">
-            <img src="<?= e($attraction['cover_image'] ?: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80') ?>" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 400px; object-fit: cover;" alt="<?= e(tContent($attraction, 'name')) ?>">
+            <img src="<?= e($attraction['cover_image'] ?: getDestinasiImage((string)$attraction['city'])) ?>" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 400px; object-fit: cover;" alt="<?= e(tContent($attraction, 'name')) ?>">
 
             <h1 class="h2 fw-bold"><?= e(tContent($attraction, 'name')) ?></h1>
             <div class="d-flex flex-wrap gap-3 mb-3">
