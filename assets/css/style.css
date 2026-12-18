@@ -1040,3 +1040,20 @@ footer.voyage-footer .form-control::placeholder{color:rgba(255,255,255,.72)}
 html[data-theme="dark"] body .voyage-glass-sec .card .badge.bg-white.text-dark,html[data-theme="dark"] body .voyage-glass-sec .card .badge.bg-white{color:#111!important;background:#fff!important}
 
 html[data-theme="dark"] body .badge.bg-white.text-dark,html[data-theme="dark"] body .badge.bg-white{color:#111!important;background:#fff!important}
+
+/* Mobile tap targets: kontrol utama & ikon-only link minimal 32-44px. */
+@media (max-width: 767.98px) {
+  .form-control, .form-select, .input-group-text, .ts-search { min-height: 44px; }
+  .form-control-sm, .form-select-sm { min-height: 40px; }
+  .btn { min-height: 40px; }
+  .btn-sm { min-height: 36px; }
+  a:has(> i.bi:only-child) { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+  .leaflet-control-zoom a { width: 36px !important; height: 36px !important; line-height: 36px !important; }
+  .input-group-sm > .form-control, .input-group-sm > .form-select, .input-group-sm > .input-group-text { min-height: 40px; }
+  .form-check-input { width: 20px; height: 20px; }
+  .breadcrumb a { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+  .d-flex.gap-2.flex-wrap .btn.btn-sm { height: 36px !important; min-height: 36px !important; max-height: 36px !important; }
+  input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),
+  select, textarea { min-height: 40px; }
+  .trip-type-group { flex-wrap: wrap !important; gap: 4px; }
+}
