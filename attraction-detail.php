@@ -84,28 +84,28 @@ require_once 'includes/header-shared.php';
 
     <div class="row">
         <div class="col-lg-8">
-            <img src="<?= e($attraction['cover_image'] ?: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80' . urlencode($attraction['name'])) ?>" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 400px; object-fit: cover;" alt="<?= e($attraction['name']) ?>">
+            <img src="<?= e($attraction['cover_image'] ?: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80') ?>" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 400px; object-fit: cover;" alt="<?= e(tContent($attraction, 'name')) ?>">
 
             <h1 class="h2 fw-bold"><?= e(tContent($attraction, 'name')) ?></h1>
             <div class="d-flex flex-wrap gap-3 mb-3">
-                <span class="badge bg-primary"><?= e($attraction['city']) ?></span>
-                <?php if ($attraction['category']): ?><span class="badge bg-info"><?= e($attraction['category']) ?></span><?php endif; ?>
-                <?php if ($attraction['duration']): ?><span class="text-muted"><i class="bi bi-clock me-1"></i><?= e($attraction['duration']) ?></span><?php endif; ?>
+                <span class="badge bg-primary"><?= e(t($attraction['city'])) ?></span>
+                <?php if ($attraction['category']): ?><span class="badge bg-info"><?= e(t($attraction['category'])) ?></span><?php endif; ?>
+                <?php if ($attraction['duration']): ?><span class="text-muted"><i class="bi bi-clock me-1"></i><?= e(t($attraction['duration'])) ?></span><?php endif; ?>
                 <?php if (!empty($attraction['instant_confirmation'])): ?><span class="badge bg-success"><?= t('Konfirmasi Instan') ?></span><?php endif; ?>
                 <?php if (!empty($attraction['free_cancellation'])): ?><span class="badge bg-info"><?= t('Batal Gratis') ?></span><?php endif; ?>
             </div>
             <p class="lead"><?= nl2br(e(tContent($attraction, 'description'))) ?></p>
 
             <?php if (count($similar) > 0): ?>
-            <h5 class="fw-bold mt-5 mb-3"><?= t('Tiket Lain di') ?> <?= e($attraction['city']) ?></h5>
+            <h5 class="fw-bold mt-5 mb-3"><?= t('Tiket Lain di') ?> <?= e(t($attraction['city'])) ?></h5>
             <div class="row g-3">
                 <?php foreach ($similar as $s): ?>
                 <div class="col-md-4">
                     <a href="attraction-detail.php?slug=<?= e($s['slug']) ?>" class="text-decoration-none">
                         <div class="card border-0 shadow-sm h-100">
-                            <img src="<?= e($s['cover_image'] ?: getDestinasiImage((string)$s['city'])) ?>" class="card-img-top" style="height: 140px; object-fit: cover;" alt="<?= e($s['name']) ?>">
+                            <img src="<?= e($s['cover_image'] ?: getDestinasiImage((string)$s['city'])) ?>" class="card-img-top" style="height: 140px; object-fit: cover;" alt="<?= e(tContent($s, 'name')) ?>">
                             <div class="card-body p-2">
-                                <h6 class="fw-semibold small mb-0 text-dark"><?= e($s['name']) ?></h6>
+                                <h6 class="fw-semibold small mb-0 text-dark"><?= e(tContent($s, 'name')) ?></h6>
                                 <div class="fw-bold text-primary small mt-1"><?= formatCurrencySpan($s['price'], $s['price_currency'] ?? 'IDR') ?></div>
                             </div>
                         </div>

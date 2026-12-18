@@ -9,6 +9,7 @@ $ (USD)
 %s / %s — salin ID dari dashboard tawk.to, jangan ketik manual.
 %s sekarang %s (target: %s)
 %s — deskripsi kosong atau jumlah 0 tidak tersimpan.
+). Pilih tanggal atau kamar lain.
 + Tambah
 , saldo Anda 
 -- Pilih --
@@ -17,9 +18,10 @@ $ (USD)
 /malam termasuk pajak
 /malam · harga live dari
 /pax
-0% (non-refundable)
+0% (tidak dapat di-refund)
 1 hari, 2-3 jam, ...
 1 point = Rp 100 · diperoleh dari booking yang dibayar
+1-2 Hari
 10.1 Web blank/500 setelah kamu ubah sesuatu
 10.2 Salah hapus / salah klik Approve / salah ubah harga
 10.3 Minta tolong teknis: kirim info lengkap biar cepat dibalas
@@ -34,7 +36,6 @@ $ (USD)
 3.2 Proses: konfirmasi, batal, refund
 3.3 Pembayaran: gateway & manual
 30 hari ke depan
-30 hari terakhir
 4.1 Flash sale & kode promo
 4.2 Price alert & push (notifikasi otomatis)
 4.3 Corporate & koleksi
@@ -120,17 +121,19 @@ Alamat / terminal / hotel
 Alamat email Anda
 Alamat email pengirim tidak valid
 Alamat email tidak valid
+Alamat kantor:
 Alasan (opsional)
 Alasan Refund
 Alert harga disimpan!
-All rights reserved.
 Ambang tier dan persen poin loyalty
 Amount refund 0 — pengajuan otomatis ditolak
 Anak
 Analytics
 Anda
+Anda berhak mengakses, memperbaiki, atau meminta penghapusan data pribadi Anda dengan menghubungi kanal di bawah. Kami merespons maksimal 14 hari kerja.
 Anda booking sebagai tamu. Masuk akun untuk melacak booking.
 Anda dapat booking sebagai tamu.
+Anda harus menyetujui Syarat & Kebijakan Privasi
 Anda tidak memiliki akses ke halaman ini.
 Angkat 1 superadmin baru dulu, baru turunkan yang lama
 Apa Kata Mereka?
@@ -144,12 +147,14 @@ Asal dan tujuan tidak boleh sama
 Asuransi Dasar
 Asuransi Perjalanan
 Asuransi perjalanan
+Asuransi perjalanan sudah termasuk dalam paket ini.
 Atas Nama
 Atau pilih channel lain
 Atraksi
 Atur Password Baru
 Atur menu yang muncul di SELURUH header website (tab + menu mobile).
 Aturan aman:
+Aturan tiket (refund & perubahan)
 Aturan: jangan jual slot live yang sudah habis di penyedia; jangan ubah harga live manual kecuali disuruh; kalau data live aneh, cek menu Hotel/Flight API (Bab 8) dulu.
 Auto
 Auto (NusaTrip native)
@@ -213,6 +218,7 @@ Bayar Sekarang
 Bayar dari Saldo
 Bayar dari Saldo Reseller
 Bayar dengan kartu tersimpan
+Bayar di Tempat
 Bayar via Xendit Sandbox (VA / Kartu)
 Bebas: isi produk, blog, FAQ, ulasan, laporan baca, branding (Bab 1).
 Beijing 8D7N
@@ -224,13 +230,16 @@ Belum ada artikel.
 Belum ada artikel. / Belum ada ulasan. / Belum ada data.
 Belum ada booking
 Belum ada booking reseller.
+Belum ada cover
 Belum ada data
 Belum ada data kurs. Klik "Refresh" untuk mengambil data terbaru.
 Belum ada data.
+Belum ada destinasi dengan paket tour saat ini.
 Belum ada destinasi tersedia.
-Belum ada flash sale
+Belum ada flash sale aktif
 Belum ada foto galeri. Upload untuk mengganti galeri auto (loremflickr).
 Belum ada harga reseller.
+Belum ada hotel berbendera Best Seller — menampilkan semua hotel
 Belum ada hotel tersedia saat ini.
 Belum ada impresi.
 Belum ada item di collection ini.
@@ -239,6 +248,7 @@ Belum ada jadwal keberangkatan tersedia
 Belum ada jadwal keberangkatan.
 Belum ada jadwal penerbangan tersedia.
 Belum ada kota dengan data hotel.
+Belum ada kota dengan tour aktif.
 Belum ada kupon tersedia.
 Belum ada log email.
 Belum ada mutasi points
@@ -252,6 +262,7 @@ Belum ada pertanyaan.
 Belum ada perusahaan.
 Belum ada price alert.
 Belum ada profil penumpang.
+Belum ada promo aktif saat ini.
 Belum ada referral. Bagikan link Anda!
 Belum ada reseller.
 Belum ada riwayat poin.
@@ -279,6 +290,7 @@ Berhasil ditambahkan
 Berhasil ditambahkan / diperbarui / dihapus
 Berhasil join waitlist! Kami akan memberi tahu Anda jika ada slot tersedia.
 Berhasil menukar :p points menjadi :a
+Berikutnya
 Berjalan MANUAL — semua gateway nonaktif
 Berlaku
 Berlaku Dari
@@ -293,10 +305,13 @@ Best Seller
 Bestseller
 Biarkan kosong jika tidak diubah
 Biaya
+Biaya kartu
+Biaya platform
 Bikin diskon, kirim notifikasi, atur harga korporat, susun koleksi. Prioritas: jangan dobel diskon yang bikin rugi.
 Bila email terdaftar, tautan reset telah dikirim. Periksa kotak masuk Anda.
 Bintang
 Bintang Tertinggi
+Bisa refund
 Bisnis
 Blog
 Blog, Ulasan, FAQ, Menu, Hero, Brand & Logo (Bab 1 + Bab 7).
@@ -325,7 +340,8 @@ Booking berhasil diubah.
 Booking berhasil! Kode booking: 
 Booking berhasil! Kode:
 Booking dibuat
-Booking ini sudah tidak bisa direfund (melewati batas waktu / non-refundable)
+Booking diterima (menunggu pembayaran). Kode:
+Booking ini sudah tidak bisa direfund (melewati batas waktu atau tidak dapat di-refund)
 Booking per Vertikal
 Booking per hari
 Booking sudah dibayar tidak dapat dibatalkan sendiri. Silakan ajukan refund.
@@ -381,7 +397,6 @@ COGS belum diisi di booking
 CS 24/7
 Cakupan
 Callback Token
-Cancelled
 Cannot reach WUZAPI
 Cara Mengajukan Refund
 Cari
@@ -392,13 +407,14 @@ Cari Lagi
 Cari Penerbangan
 Cari Penerbangan Lain
 Cari Sekarang
-Cari Tiket KAI
+Cari Tiket Kereta
 Cari Tiket Lain
 Cari Tour
 Cari Tour Lain
 Cari dengan kolom %s (ketik kata, mis. %s). Edit pakai ikon pensil, hapus pakai ikon tong sampah (muncul tanya %s).
 Cari destinasi atau aktivitas...
 Cari destinasi...
+Cari judul/kategori/slug
 Cari nama, email, telepon...
 Cari nama/email/telepon; filter Semua / Ada Saldo / Saldo Kosong. Kolom: saldo, jumlah booking, total belanja, tanggal daftar. Klik ikon jam untuk riwayat topup.
 Cari pakai kode booking atau filter tanggal. Klik baris untuk detail: nama, kontak, jadwal, harga, catatan admin.
@@ -421,6 +437,7 @@ Cek blog TourAndTravel
 Cek hasil:
 Cek lagi
 Centang minimal 1 halaman, Simpan lagi
+Centang persetujuan syarat & kebijakan sebelum memesan.
 Chat: buka %s. Isi %s (24 huruf/angka dari dashboard %s → Administration) + %s (umumnya %s). Kosongkan keduanya = widget mati. Klik Simpan.
 Check-in
 Check-out
@@ -433,7 +450,7 @@ Coba berurutan hingga ada hasil. Checkout ikut sumber: NusaTrip native, Duffel o
 Coba berurutan hingga ada hasil. Checkout ikut sumber: NusaTrip native, lokal form sendiri. Kosongkan = ikut Sumber utama.
 Coba file lain di bawah 2MB, ulangi Simpan
 Coba ubah filter atau kata kunci pencarian.
-Coba: Batam → Jakarta, atau ubah tanggal.
+Coba ubah tanggal atau rute lain.
 Coba: Batam → Singapore, atau ubah tanggal.
 Coba: CGK → DPS, SIN → CGK, atau ubah tanggal.
 Collection Tidak Ditemukan
@@ -441,7 +458,7 @@ Collection tidak ditemukan
 Colokan listrik
 Confirmed
 Confirmed+Paid / total booking
-Confirmed+Paid, 8 vertikal
+Confirmed+Paid, %d vertikal
 Connect failed
 Content
 Contoh Konversi dari IDR 10.000.000
@@ -462,6 +479,7 @@ Contoh: pilih +62 lalu tulis 08517488415 — otomatis dikirim "62 8517488415"
 Contoh: setelah ubah urutan sumber jadi “oyo”, halaman hotel kosong. Kembalikan ke “nusatrip,lokal”, Simpan, Ctrl+Shift+R — hotel muncul lagi.
 Contoh: tur terjual %s, COGS (bayar hotel+bus) %s, iklan %s → laba = Rp3.000.000 − Rp2.000.000 − Rp200.000 = Rp800.000.
 Conversion Rate
+Cookie
 Corporate Rates
 Corporate: buat perusahaan + diskon 0–100%; kaitkan email user (kosongkan = lepas). Koleksi: wajib nama; centang tur aktif; atur urutan tampil di web.
 Cover
@@ -504,10 +522,12 @@ Data Peserta & Paspor
 Data Tamu
 Data dibagikan secara terbatas kepada pihak yang diperlukan untuk memenuhi pesanan: penyedia layanan (maskapai, hotel, operator tour), payment gateway, dan penyedia pengiriman notifikasi — hanya sebatas yang dibutuhkan.
 Data digunakan untuk memproses pemesanan, verifikasi pembayaran melalui payment gateway resmi, mengirim e-tiket/notifikasi, dukungan pelanggan, dan peningkatan layanan. Kami tidak menjual data pribadi Anda.
+Data kartu wajib diisi dengan benar.
 Data kontak wajib diisi.
 Data live
 Data pembayaran diproses langsung oleh payment gateway bersertifikat; kami tidak menyimpan nomor kartu. Akses data internal dibatasi dan dilindungi. Anda dapat meminta perbaikan atau penghapusan data melalui kontak di bawah.
 Data penumpang tidak tersedia.
+Data pesanan disimpan selama diperlukan untuk layanan, akuntansi, dan kewajiban hukum; data akun dihapus atau dianonimkan setelah permintaan yang sah diverifikasi.
 Data peserta berhasil diperbarui
 Data yang Kami Kumpulkan
 Deal Hotel Terbaik
@@ -522,6 +542,7 @@ Deskripsi dan jumlah wajib diisi (jumlah > 0)
 Deskripsi:
 Destinasi
 Destinasi Populer
+Destinasi mengikuti kota hotel/tour aktif — sama dengan kartu di situs. Tambah destinasi lewat menambah hotel/tour di kota tersebut.
 Detail
 Detail Booking
 Detail Pesanan
@@ -542,7 +563,9 @@ Diajukan
 Dibatalkan
 Dibayar
 Dibuat
+Dicek saat booking
 Didukung payment gateway resmi & terenkripsi.
+Dikembalikan
 Dikonfirmasi
 Dipakai bila Urutan kosong.
 Dipercaya traveler
@@ -559,14 +582,19 @@ Diskon:
 Ditampilkan ke pembeli saat pembayaran manual (transfer).
 Diterima
 Diterjemahkan
+Ditetapkan penyedia
 Ditolak
 Ditolak admin
 Dokumentasi
 Double
 Download PDF
 Draft
+Draft/Publish
 Driver
 Driver profesional
+Dry-run: email tidak dikirim.
+Dry-run: pesan WA ke %s tidak dikirim.
+Dry-run: topup tidak diubah dan saldo tidak berubah.
 Duffel kosong.
 Dukungan Pelanggan
 Durasi
@@ -599,7 +627,6 @@ Edit Slide
 Edit Tiket Wisata
 Edit Tipe Kamar
 Edit Tour
-Edit Tour:
 Edit Transfer
 Edit eSIM
 Ekonomi
@@ -618,6 +645,7 @@ Email tidak dapat diubah
 Email tidak valid
 Email tidak valid.
 Email user
+Email wajib diisi dengan format valid.
 Email: buka %s. Filter %s (%s) + %s (booking lunas, refund, dsb — 200 terbaru). Baris merah = gagal. Klik %s untuk kirim ulang isi generik dengan subject sama.
 English
 Environment
@@ -625,7 +653,7 @@ Error %s artinya nama/kota kosong; error %s artinya harga kamar 0 — perbaiki l
 Error: 
 Event
 Excerpt
-Explorer (%)
+Explorer (x)
 Explorer — minimal booking
 Export CSV
 Export CSV kosong / hanya judul
@@ -638,6 +666,7 @@ Fasilitas
 Fasilitas Hotel
 Fasilitas Termasuk
 Favicon: ICO/PNG/JPG/WebP/SVG maks 512KB. OG image: JPG/PNG/WebP maks 2MB.
+Favorit Saya
 Ferry
 File favicon salah
 File gambar / Gagal menyimpan file
@@ -648,12 +677,12 @@ Filter
 Filter pending/approved/rejected. Klik Lihat Bukti, cocokkan nominal + tanggal dengan mutasi bank.
 Filter tanggal/tipe/status tidak cocok — 0 baris
 Finance
-Find Your
 First
 First Class
-Flash Deals
+Fitur kirim WA nonaktif sampai server terhubung.
 Flash Sale
 Flash Sale, Kode Promo, Price Alert, Push, Corporate, Koleksi (Bab 4).
+Flash sale kedaluwarsa
 Flash sale: wajib pilih produk + tanggal mulai & selesai (selesai harus setelah mulai) + diskon 5–70%. Stok kosongkan = tanpa batas.
 Flight API
 FlightList (Real)
@@ -668,6 +697,7 @@ Fokus website berhasil disimpan.
 Footer web setelah ganti branding
 Format FlightList tidak valid
 Format JPG/PNG/WebP, max 5MB
+Format email tidak valid
 Format nomor salah (pakai 08 / +62 / spasi)
 Format token tidak valid
 Foto
@@ -718,7 +748,7 @@ Ganti paspor
 Gateway
 Gateway (mode instant)
 Gelar
-Gold (%)
+Gold (x)
 Gold — minimal booking
 Grafik dan tabel analytics
 Guest
@@ -730,38 +760,38 @@ Gym
 H-3 atau kurang / setelah keberangkatan
 H-4 sampai H-7 sebelum keberangkatan
 H-8 atau lebih sebelum keberangkatan
-HOT
 Habis
 Hak Akses
+Hak Anda
+Hak cipta dilindungi.
+Halaman Tidak Ditemukan
 Halaman lain (tour/hotel/flight detail) tidak berubah.
 Halaman login admin
 Halaman superadmin-only
+Halaman yang Anda cari tidak ada atau sudah dipindahkan.
 Hanya booking confirmed yang bisa diajukan refund
 Hapus
 Hapus (blog/FAQ/menu/admin/ulasan): TIDAK bisa dikembalikan. Jangan buat ulang asal — cek dulu halaman web, catat yang hilang, baru buat ulang pelan-pelan.
+Hapus Booking
 Hapus OG image
+Hapus Post
+Hapus Tour
 Hapus alert ini?
-Hapus artikel ini?
 Hapus artikel ini? / Hapus ulasan ini? / Hapus?
 Hapus booking ini?
 Hapus favicon
 Hapus flash sale ini?
 Hapus gambar ini?
-Hapus harga reseller ini?
 Hapus item ini dari itinerary?
 Hapus itinerary ini?
 Hapus kamar ini?
 Hapus kode promo?
-Hapus koleksi?
 Hapus logo
-Hapus menu?
 Hapus pengeluaran ini?
 Hapus peserta
 Hapus peserta ini?
 Hapus profil ini?
-Hapus slide ini?
 Hapus tanggal ini?
-Hapus ulasan ini?
 Hapus?
 Harga
 Harga & ketersediaan dapat berubah. Pembelian dilakukan di penyedia.
@@ -784,6 +814,7 @@ Harga Transparan
 Harga Turun! 🎉
 Harga belum tervalidasi. Ulangi dari halaman hotel.
 Harga belum tervalidasi. Ulangi dari halaman pencarian.
+Harga dasar
 Harga harus diisi
 Harga harus lebih dari 0
 Harga kamar ini tidak tersedia
@@ -807,6 +838,7 @@ Harga transparan tanpa biaya tersembunyi.
 Harga yang tertera adalah harga final dalam Rupiah, kecuali dinyatakan lain. Pemesanan bersifat confirmed setelah pembayaran terverifikasi oleh payment gateway (transfer bank, virtual account, gerai retail, QRIS, atau e-wallet).
 Harga/Hari
 Harga/Hari (Rp)
+Harga/Malam
 Harga/Malam (Rp)
 Harga/orang
 Harga/pax
@@ -826,7 +858,6 @@ Homepage menonjolkan hotel: pencarian menginap dominan, deal hotel terbaik, hote
 Homepage menonjolkan paket tour: flash deals, destinasi populer, rekomendasi tur.
 Homepage menonjolkan penerbangan: form cari tiket dominan, promo & rute populer.
 Hotel
-Hotel (Agoda-style)
 Hotel API
 Hotel Bintang 4
 Hotel Lain di :city
@@ -839,6 +870,7 @@ Hubungi kami via WhatsApp untuk mendapatkan nomor pembayaran.
 Hubungkan Nomor Baru
 ID item
 ID itinerary wajib diisi.
+IDR — Rupiah
 Ikon
 Ikuti contoh: nusatrip,lokal (hotel) / nusatrip,duffel,flightlist,lokal (pesawat)
 Ikuti tren travel, itinerary ideas, dan tips traveling terbaru.
@@ -850,6 +882,7 @@ Instan
 Instant AKTIF via 
 Instant — payment gateway
 Instruksi Pembayaran
+Instruksi pembayaran belum tersedia dari penyedia. Simpan kode booking dan lacak status di halaman Lacak Booking.
 Internet/API luar mati sesaat
 Invalid CSRF token
 Inventory
@@ -857,6 +890,7 @@ Isi
 Isi %s + %s dulu (keduanya wajib), lalu bintang 1–5 dan harga per malam. Kolom Inggris/Cina boleh kosong.
 Isi 4 kolom %s dengan link lengkap (diawali %s). %s baris yang tidak punya akun — ikonnya otomatis hilang dari footer.
 Isi COGS (harga pokok) lewat menu %s: cari booking-nya, isi kolom %s (angka ≥ 0, boleh desimal), Simpan. Laba otomatis = omzet − COGS − pengeluaran.
+Isi Data Peserta
 Isi Data Peserta & Paspor
 Isi Pesan
 Isi deskripsi + jumlah lebih dari 0, Simpan lagi
@@ -875,6 +909,7 @@ Isi saldo untuk booking paket wisata dengan harga reseller.
 Isi semua field
 Isi tulisan web: artikel blog, balas ulasan tamu, Q&A, menu atas, dan gambar besar depan. Semua tampil langsung di web setelah Publish.
 Item
+Item ini sudah punya flash sale. Edit yang ada.
 Item, periode wajib diisi; akhir harus setelah mulai
 Itinerary
 Itinerary Saya
@@ -889,16 +924,19 @@ JANGAN tandai paid bila uang belum masuk. Salah status = laporan dan poin ikut s
 JANGAN ubah ambang/persen saat promo jalan.
 JPG/PNG/WebP, maks 2MB. Rekomendasi 1920px lebar.
 JPG/PNG/WebP, maks 5MB
+JPG/PNG/WebP. Kosongkan untuk tanpa cover.
 Jadikan default
 Jadwal
 Jadwal Ferry
 Jadwal Kapal PELNI
 Jadwal Keberangkatan
+Jadwal Kereta Tidak Ditemukan
 Jadwal Penerbangan
 Jadwal Penerbangan (satu per baris)
 Jadwal ini sudah berangkat dan tidak tersedia. Silakan pilih jadwal lain.
 Jadwal ini sudah lewat dan tidak tersedia. Silakan pilih jadwal lain.
 Jadwal keberangkatan pukul
+Jadwal kereta tidak ditemukan
 Jadwal tidak lagi tersedia. Silakan cari jadwal ulang.
 Jadwal, maskapai, operator ferry/kereta, atau itinerary dapat berubah karena kondisi operasional atau force majeure. Bila layanan dibatalkan oleh penyedia, pelanggan berhak atas penjadwalan ulang atau refund sesuai Kebijakan Refund.
 Jalankan Pengecekan
@@ -911,6 +949,7 @@ Jam Penjemputan
 Jam Senin-Sabtu
 Jam berangkat dan tiba tidak boleh sama
 Jam kejadian + menu terakhir diubah + nilai lama (dari foto Bab 8) + nilai baru.
+Jam layanan:
 Jam pakai format 24 jam (mis. 14:30). Tulis kota persis sama seperti di web agar pencarian ketemu.
 Jam penjemputan harus diisi
 Jangan panik. Ikuti urutan ini: foto error → jangan ubah apa-apa lagi → coba 3 langkah aman → baru minta tolong dengan info lengkap.
@@ -922,7 +961,7 @@ Jelajahi Paket Tour
 Jelajahi Tour
 Jelajahi tour
 Join Waitlist
-Joy+ (%)
+Joy+ (x)
 Joy+ — minimal booking
 Judul
 Judul Tour
@@ -949,12 +988,9 @@ Jumlah peserta melebihi kapasitas tour
 Jumlah peserta melebihi kapasitas tour.
 Jumlah peserta minimal 1
 Jumlah tamu melebihi kapasitas kamar
+Jumlah tamu melebihi kapasitas kamar.
 Jumlah tidak valid
 Jumlah tiket minimal 1
-KAI
-KAI Lainnya
-KAI Tidak Ditemukan
-KAI tidak ditemukan
 KPI dan aktivitas dashboard
 Kabel-kabel web: notif WA, chat tamu, log email, kurs asing, dan stok live hotel/pesawat. Salah isi di sini bisa bikin web diam atau harga salah.
 Kalau gagal — cari pesan error-nya di sini
@@ -965,10 +1001,12 @@ Kalender Ketersediaan
 Kalender harga
 Kamar
 Kamar tidak tersedia (rates kosong / index salah).
+Kamar tidak tersedia untuk tanggal itu (sisa
 Kami akan memberi tahu Anda jika ada slot yang tersedia.
 Kami akan memberi tahu Anda jika harga turun ke target.
 Kami akan menghubungi Anda via WhatsApp untuk konfirmasi.
 Kami bekerja sama dengan penyedia layanan terpercaya untuk memberikan harga transparan, proses booking yang mudah, dan pembayaran yang aman.
+Kami memakai cookie sesi untuk login dan keranjang, serta cookie preferensi bahasa/mata uang. Cookie analitik hanya agregat; Anda dapat menghapusnya dari pengaturan browser kapan saja.
 Kamu baru memesan
 Kamu login sebagai staff, bukan superadmin
 Kapal
@@ -985,14 +1023,17 @@ Kategori Wisata
 Kategori harus diisi
 Ke
 Ke (DPS)...
+Ke Beranda
 Keamanan & Penyimpanan
 Keberangkatan
 Kebersihan
 Kebersihan, Lokasi, Staff, Nilai, Fasilitas, Kenyamanan
 Kebijakan Privasi
 Kebijakan Refund
+Kebijakan refund mengikuti halaman Kebijakan Refund: refund yang disetujui dikreditkan ke saldo TravelPoints, bukan ke metode pembayaran asal.
 Kedaluwarsa
 Kelas
+Kelas tidak disebutkan
 Kelola
 Kelola Admin
 Kelola Admin, khusus superadmin (Bab 9).
@@ -1033,6 +1074,7 @@ Kenyamanan
 Kepada
 Kereta
 Kereta Api
+Kereta Lainnya
 Ketentuan Layanan
 Ketentuan Umum Refund
 Keterangan
@@ -1046,6 +1088,7 @@ Kirim Permintaan Topup
 Kirim Tautan Reset
 Kirim Test
 Kirim Ulasan
+Kirim ulang tautan
 Klik OK bila yakin, Batal bila salah klik
 Klik Tambah dulu; kalau habis Cari, kosongkan pencarian
 Klik ikon telepon/email/WA di footer untuk memastikan link-nya jalan. Kalau belum berubah, tekan %s (refresh bersih) sekali.
@@ -1094,7 +1137,7 @@ Konfirmasi instan
 Konfirmasi instan via WhatsApp
 Konfirmasi password tidak cocok
 Konfirmasi pembayaran kapal PELNI 
-Konfirmasi pembayaran tiket KAI 
+Konfirmasi pembayaran tiket kereta 
 Konfirmasi: ubah status ke confirmed/paid. Pembeli otomatis dapat notif WA/email/push + poin loyalty bila paid.
 Kontak
 Kontak & Alamat
@@ -1110,13 +1153,17 @@ Kosongkan jika tidak diubah.
 Kosongkan jika tidak ingin ganti
 Kosongkan jika tidak ingin mengubah gambar
 Kosongkan untuk memakai versi ID
+Kosongkan untuk mempertahankan cover saat ini.
 Kosongkan untuk menyembunyikan.
 Kota
 Kota / Hotel
 Kota / Hotel tujuan
+Kota Hotel
 Kota Populer
+Kota Tour
 Kota asal dan tujuan tidak boleh sama
 Kota asal dan tujuan tidak boleh sama.
+Kota asal dan tujuan wajib diisi.
 Kota asal/tujuan tidak ditemukan. Coba: Batam, Singapore, Johor.
 Kota atau bandara
 Kota atau terminal
@@ -1144,6 +1191,7 @@ Laba terlihat salah / minus
 Label
 Label / URL menu kosong
 Label dan URL wajib diisi
+Lacak
 Lacak Booking
 Lacak booking
 Lalu klik %s: tiap tipe kamar wajib nama + harga>0; bed single/double/twin/king/suite; tamu 1–10; stok 0–999.
@@ -1167,11 +1215,14 @@ Leg
 Lengkapi Perjalanan: Hotel
 Lengkapi bundlemu, hemat 5%!
 Lengkapi nama & foto paspor setiap peserta.
+Lengkapi nama setiap peserta. Foto paspor opsional — boleh menyusul, tidak memblokir pemesanan.
+Lewati ke konten
 Lihat
 Lihat Booking
 Lihat Booking Saya
 Lihat Bukti
-Lihat Detail
+Lihat Paket
+Lihat Paket Tour
 Lihat Semua
 Lihat Semua Promo
 Lihat Semua Tour
@@ -1236,12 +1287,13 @@ Masa aktif
 Masih butuh bantuan?
 Masih diproses. Coba cek lagi sebentar lagi.
 Maskapai
-Mastercard
 Masuk
 Masuk / Daftar
 Masuk dengan Google
+Masuk untuk Set Price Alert
 Masukkan email Anda untuk menerima tautan reset.
 Masukkan harga target
+Masukkan kode booking terlebih dahulu.
 Masukkan kode booking untuk cek status pemesanan
 Masukkan kode promo
 Masukkan kota asal dan tujuan untuk mencari jadwal ferry.
@@ -1290,7 +1342,9 @@ Merchant Code
 Method not allowed
 Metode
 Metode Pembayaran
+Metode mengikuti penyedia NusaTrip; QRIS hanya tampil bila penyedia menyediakannya.
 Metode pembayaran tidak valid.
+Metode pembayaran yang diterima: Transfer Bank, Virtual Account, QRIS, dan Bayar di Tempat (produk terpilih).
 Min
 Min Pax
 Min. Beli
@@ -1298,26 +1352,30 @@ Min. Pembelian
 Minimal
 Minimal 1 leg.
 Minimal 2 leg untuk perjalanan multi-kota.
+Minimal 8 karakter, kombinasi huruf dan angka.
 Minimal Rp 50.000
 Minimal belanja
 Minimal penukaran 100 points
 Minimal topup Rp 50.000
 Minta Refund
 Minta superadmin yang menambah/mengubah akun
+Mitra
+Mitra Maskapai
 Mode
 Mode Input:
 Mode Pembayaran Paket Tour
 Modul Duffel:
 Modul FlightList:
 Modul NusaTrip nonaktif
-Modul NusaTrip nonaktif.
 Modul NusaTrip:
 Modul OYO nonaktif
 Modul OYO:
+Muat ulang
 Mudah Booking
 Mulai
 Mulai Sekarang
 Multi-Kota
+NIK penumpang %d harus 16 digit
 Nama
 Nama & No. WA Pemesan
 Nama & harga wajib diisi
@@ -1343,13 +1401,16 @@ Nama harus diisi
 Nama itinerary, mis: Trip Bali 3 Hari
 Nama kategori wajib diisi
 Nama kepanjangan
+Nama lengkap
 Nama lengkap sesuai paspor
 Nama lengkap wajib diisi.
+Nama minimal 3 huruf dan hanya boleh huruf/spasi.
 Nama minimal 3 karakter
 Nama pemesan
 Nama pemesan wajib diisi
 Nama penumpang
 Nama penumpang %d harus diisi
+Nama penumpang %d minimal 3 huruf (huruf/spasi).
 Nama perusahaan
 Nama semua penumpang wajib diisi.
 Nama sesuai identitas
@@ -1380,26 +1441,30 @@ No. WhatsApp
 No. WhatsApp harus diisi
 No. WhatsApp tidak valid
 No. WhatsApp tidak valid (format: 08xxxxxxxxxx)
+No. telepon tidak valid (contoh 0812xxxx atau +62812xxxx).
 Nominal (Rp)
 Nomor HP (pilih kode negara, tulis nomor lokal saja)
 Nomor Paspor
 Nomor Rekening
 Nomor Rekening Tujuan
 Nomor Tujuan
+Nomor VA tampil setelah menekan Bayar.
 Nomor Virtual Account
 Nomor WA Admin/Supplier
 Nomor WA admin
 Nomor WA admin harus diisi
 Nomor WA harus diawali 62 (contoh: 6285174488415)
+Nomor WA harus diawali 62 (contoh: 628xxxxxxxxxx)
 Nomor WA harus diisi
 Nomor WhatsApp yang digunakan untuk mengirim notifikasi ke supplier.
 Nomor identitas (KTP/Paspor)
 Nomor identitas penumpang
-Nomor identitas penumpang %d tidak valid
+Nomor identitas penumpang %d wajib diisi
 Nomor kartu
+Nomor kursi
+Nomor paspor penumpang %d harus 6-12 karakter
 Nomor telepon tidak valid.
 Nomor tujuan notifikasi booking baru. Diawali 62, tanpa + atau spasi.
-Non-refundable
 Nonaktif
 Nonaktifkan
 Notif:
@@ -1407,7 +1472,6 @@ Notifikasi
 NusaTrip (utamakan)
 NusaTrip autocomplete kosong
 NusaTrip rkey (lama/opsional)
-NusaTrip tidak terjangkau
 NusaTrip: key tidak valid / kosong
 OK
 OYO
@@ -1422,7 +1486,7 @@ Overview
 PDF
 PELNI
 Pagi (05-12)
-Paid
+Pajak & biaya
 Pakai
 Pakai ICO/PNG/JPG/WebP/SVG di bawah 512KB
 Pakai format %s, atau kembalikan ke bawaan
@@ -1432,7 +1496,6 @@ Paket Rekomendasi
 Paket Termasuk
 Paket Termasuk / Include (satu per baris)
 Paket Tour
-Paket Tour (Klook-style)
 Paket Tour Populer
 Paket Tour ke :city
 Paket tour pilihan, villa & pengalaman — booking instan, harga terbaik.
@@ -1446,20 +1509,21 @@ Pasangan
 Password
 Password Baru
 Password berhasil diubah. Silakan masuk dengan password baru.
+Password harus memuat huruf dan angka
 Password minimal 6 karakter
 Password minimal 6 karakter.
+Password minimal 8 karakter
 Password terlalu pendek
 Pastikan status paid/confirmed dan persen tier > 0
-PayPal
 Payload Google tidak lengkap
 Pelabuhan
 Pelabuhan asal
+Pelabuhan asal dan tujuan wajib diisi.
 Pelabuhan asal/tujuan tidak ditemukan. Coba: Batam, Jakarta.
 Pelabuhan tujuan
 Pelajari
 Pelanggan
 Pelanggan wajib memberikan data yang benar (nama, kontak, tanggal perjalanan, jumlah peserta). Kesalahan data yang menyebabkan kegagalan layanan menjadi tanggung jawab pelanggan.
-Pelni
 Pemakaian
 Pembayaran
 Pembayaran 1-klik gagal: 
@@ -1479,6 +1543,7 @@ Pembayaran sudah terkonfirmasi — booking tidak dapat diubah.
 Pemesan
 Pemesanan & Pembayaran
 Pemesanan gagal: 
+Penawaran terbatas
 Pencarian
 Pendapatan
 Pendekkan nama, singkatan boleh
@@ -1495,9 +1560,11 @@ Pengajuan refund
 Pengajuan refund diterima
 Pengajuan refund diterima. Estimasi refund:
 Pengajuan refund gagal
-Pengajuan refund hanya berlaku untuk booking berstatus confirmed yang belum digunakan. Dana refund yang disetujui dikreditkan ke saldo wallet (TravelPoints) akun Anda.
+Pengajuan refund hanya berlaku untuk booking berstatus confirmed yang belum digunakan. Refund yang disetujui dikreditkan ke saldo TravelPoints (wallet) akun Anda, bukan ke metode pembayaran asal.
 Pengajuan refund sebelumnya sudah ditolak
+Pengalaman Terbaik
 Pengalaman pelanggan yang sudah traveling bersama kami
+Pengali poin per tier (mis. 1.2 = 20% lebih banyak poin). Nilai ini dipakai mesin poin.
 Pengaturan Flight API tersimpan
 Pengaturan Hotel API tersimpan
 Pengaturan Loyalty
@@ -1527,13 +1594,12 @@ Penyesuaian
 Per bahasa (sesuai token)
 Peran
 Perbandingan Bulanan
-Perfect
 Periode
+Perjalanan
 Perlindungan pembatalan, keterlambatan, dan kehilangan barang.
 Permintaan Topup Baru
 Permintaan topup berhasil dikirim! Menunggu persetujuan admin.
 Persentase (%)
-Persentase dari total booking yang menjadi TravelPoints reward.
 Pertanyaan
 Pertanyaan terkait ketentuan ini dapat disampaikan melalui:
 Pertanyaan, jawaban, dan kategori wajib diisi
@@ -1542,16 +1608,18 @@ Perubahan tersimpan
 Perusahaan
 Pesan
 Pesan Ferry
+Pesan Hotel Lain
 Pesan Kapal PELNI
 Pesan Penerbangan
 Pesan Sekarang
 Pesan Tiket
-Pesan Tiket KAI
+Pesan Tiket Kapal
+Pesan Tiket Kereta
 Pesan Transfer
 Pesan di
-Pesan tiket KAI — booking instan, harga terbaik.
 Pesan tiket ferry — booking instan, harga terbaik.
 Pesan tiket kapal PELNI — Batam, Jakarta, dan rute lainnya.
+Pesan tiket kereta — booking instan, harga terbaik.
 Pesan yang muncul
 Pesanan Diterima
 Pesawat
@@ -1575,6 +1643,7 @@ Pilih channel pembayaran
 Pilih kamar lain.
 Pilih metode pembayaran di bawah untuk konfirmasi instan.
 Pilih metode pembayaran ke penyedia
+Pilih metode pembayaran.
 Pilih minimal 1 tour
 Pilih minimal satu halaman.
 Pilih produk utama yang dijual website ini. Halaman utama akan tersusun otomatis mengikuti pilihan.
@@ -1582,6 +1651,7 @@ Pilih tanggal
 Pilih tanggal di kalender
 Pilih tanggal keberangkatan.
 Pilih tipe kamar
+Pilih tipe kamar terlebih dahulu.
 Pilih tour...
 Pilih tur (aktif saja) + harga reseller > 0 + min pax + centang Aktif. Satu tur hanya satu baris harga; pakai Edit untuk ubah, Toggle untuk nonaktifkan, Hapus bila salah.
 Pilihan terbaik untuk liburan Anda
@@ -1604,6 +1674,7 @@ Prinsip Bab 8: foto dulu sebelum ubah!
 Private Key
 Production
 Produk Tidak Ditemukan
+Produk selain paket tour (pesawat, hotel, ferry, kereta, atraksi, eSIM, transfer, rental) mengikuti kebijakan penyedia atau maskapai masing-masing. Bila refund disetujui, dananya tetap dikreditkan ke TravelPoints.
 Produk tidak ditemukan
 Profil
 Profil Penumpang
@@ -1613,6 +1684,7 @@ Profil dihapus
 Profil tersimpan
 Profit & Loss
 Promo
+Promo Kilat
 Promo Tiket Setiap Hari
 Property ID
 Property ID salah salin
@@ -1628,12 +1700,13 @@ Putus
 Putuskan Koneksi
 QR Baru
 QR Voucher
+QR ditampilkan setelah menekan Bayar.
 QR not available
 QRIS
 Qty
 Queen
 REVENUE
-Rata-rata per Transaksi
+Rata-rata per Transaksi Confirmed+Paid
 Rate
 Rating
 Rating Tertinggi
@@ -1654,8 +1727,6 @@ Refund pembatalan booking
 Refund poin
 Refund sudah diajukan/sebelumnya
 Refund tour: pakai tombol approve/reject refund (bukan ubah status manual). Dana masuk wallet TravelPoints.
-Refundable
-Refunded
 Reject
 Rejected
 Rekening Pembayaran Manual
@@ -1664,7 +1735,7 @@ Rekomendasi Paket Tour
 Rencana perjalanan yang kamu simpan.
 Rental
 Rental Mobil
-Rentang Harga (IDR)
+Rentang Harga
 Reseller
 Reseller booking
 Resend
@@ -1675,8 +1746,10 @@ Reset Filter
 Reset Password
 Respons tidak valid
 Restoran
+Retensi Data
 Revenue
-Revenue / total transaksi
+Revenue (semua periode, Confirmed+Paid)
+Revenue / transaksi Confirmed+Paid
 Revenue per vertikal
 Reward
 Reward 5% dari total booking — bisa dipakai untuk booking berikutnya
@@ -1701,6 +1774,7 @@ Rute Populer
 Rute multi-kota
 Rutinitas pagi: pending naik tiba-tiba → buka Kelola Booking proses. Laba minus → cek COGS di Bab 5. Booking sepi 3 hari → cek flash sale/promo di Bab 4.
 S$ (SGD)
+SGD — Singapore Dollar
 SIM
 Saat ada booking baru, notifikasi otomatis dikirim ke nomor WA Admin/Supplier:
 Salah Approve topup (kasih saldo gratis): jangan kurangi manual diam-diam. Catat username + nominal + jam, hubungi pemilik untuk potong/lebih-bayar resmi lewat menu Topup.
@@ -1731,12 +1805,13 @@ Sarapan, makan siang
 Sari Dewi
 Satu pola untuk semua produk: Daftar → Tambah/Edit → isi harga & slot → foto → aktifkan → cek di web.
 Saya ikut tour ini
+Saya menyetujui
 Saya punya Kode promo
 Scan QR code dengan WhatsApp Anda.
 Scan QR ini dengan WhatsApp Anda
 Scan voucher
 Sebagai superadmin, buka %s. Klik Tambah: isi %s (3–50 karakter: huruf/angka/_ . @ -), %s (baru: minimal 6; edit: kosongkan = tidak ganti), pilih %s (%s = semua menu, %s = pilih manual).
-Sebagian produk memiliki kebijakan khusus: full_refund (selalu 100%) atau non_refundable (selalu 0%), tercantum di halaman detail produk. Tiket pesawat, hotel, ferry, dan kereta mengikuti kebijakan maskapai/penyedia masing-masing.
+Sebelumnya
 Secret Key
 Sedan, MVP, ...
 Sekali Jalan
@@ -1745,6 +1820,7 @@ Selamat datang
 Selamat datang kembali!
 Selesai
 Selesaikan pembayaran ke Virtual Account di bawah. Tiket diproses otomatis oleh penyedia.
+Selesaikan pembayaran untuk mengonfirmasi.
 Selesaikan transfer, lalu konfirmasi via WhatsApp.
 Selimut
 Sempurna
@@ -1769,7 +1845,7 @@ Semua menu di sini sensitif. Sebelum klik Simpan, foto layar nilai lama (HP). Ka
 Semua modul live nonaktif
 Semua penerbangan sudah dimuat.
 Semua pengguna
-Semua status, 8 vertikal
+Semua status, semua vertikal
 Semua tipe kamar sudah habis. Silakan pilih tanggal lain.
 Semua tour sudah dimuat.
 Server Key
@@ -1777,6 +1853,7 @@ Server Terhubung
 Server Tidak Terhubung
 Server URL
 Server WA mati / token salah
+Server WA tidak terhubung (status:
 Service charge
 Sesampainya di pelabuhan, tunjukkan e-ticket ke petugas.
 Sesi booking kedaluwarsa. Ulangi dari halaman hotel.
@@ -1809,7 +1886,7 @@ Silakan cari penerbangan lain.
 Silakan isi kota asal dan tujuan.
 Silakan login terlebih dahulu.
 Silakan transfer tepat sebesar
-Silver (%)
+Silver (x)
 Silver — minimal booking
 Simpan
 Simpan Alert
@@ -1831,7 +1908,7 @@ Single
 Single Supp.
 Sisa
 Sisa :n
-Skip to content
+Sisa kursi
 Slide tampil di homepage dengan fokus ini (atau semua).
 Slot
 Slot tidak cukup
@@ -1848,6 +1925,7 @@ Staff tanpa centang halaman apa pun
 Stasiun Asal
 Stasiun Tujuan
 Stasiun asal
+Stasiun asal dan tujuan wajib diisi. Pilih stasiun terlebih dahulu.
 Stasiun keberangkatan
 Stasiun tidak ditemukan. Coba kata kunci lain.
 Stasiun tidak ditemukan. Coba: Jakarta Kota, Bandung, Yogyakarta.
@@ -1861,6 +1939,7 @@ Status booking
 Status booking berhasil diperbarui
 Status booking: %s
 Status diubah
+Status server WA belum dapat dibaca.
 Stok
 Subjek
 Subjudul
@@ -1875,8 +1954,11 @@ Sukses — bukan error
 Sumber
 Sumber live tidak valid
 Sumber live tidak valid / Urutan sumber hanya boleh
+Sumber tiket live nonaktif.
+Sumber tiket live tidak terjangkau
 Sumber utama
 Superadmin
+Syarat
 Tab
 Tabel masih kosong / pencarian tidak cocok
 Tagline
@@ -1919,6 +2001,7 @@ Tampil di navbar, footer, judul tab, email, notifikasi WA, dan PDF.
 Tampil di tab
 Tampilan Homepage
 Tampilan menu dalam Bahasa Indonesia — posisi tombol sama di semua bahasa.
+Tampilkan
 Tamu
 Tamu & Kamar
 Tandai Kedaluwarsa
@@ -1935,8 +2018,10 @@ Tanggal Penjemputan
 Tanggal Pergi
 Tanggal Perjalanan
 Tanggal Pickup
+Tanggal Publikasi
 Tanggal Pulang
 Tanggal belum diset
+Tanggal checkout harus setelah check-in.
 Tanggal keberangkatan berhasil dihapus
 Tanggal keberangkatan berhasil ditambahkan
 Tanggal keberangkatan sudah lewat, silakan pilih tanggal lain
@@ -1948,7 +2033,6 @@ Tanggal lahir penumpang
 Tanggal penjemputan harus diisi
 Tanggal perjalanan harus diisi
 Tanggal pickup wajib diisi dan tidak boleh hari lampau
-Tanggal sudah dibooking untuk hotel ini. Pilih tanggal lain.
 Tanggal terlalu jauh (maks 360 hari)
 Tanggal terlalu jauh (maks 360 hari).
 Tanggal tidak boleh di masa lalu
@@ -1958,6 +2042,7 @@ Tanggung Jawab Pelanggan
 Tanpa paspor
 Target
 Target:
+Tarif dasar
 Task:
 Tautan reset tidak valid atau sudah kedaluwarsa.
 Tautkan
@@ -1978,6 +2063,7 @@ Tercatat di log; terkirim hanya bila driver API
 Tercepat
 Terdaftar
 Terhubung
+Terhubung ke server WA.
 Terima kasih, pemesanan Anda telah diterima.
 Terjadi kesalahan. Coba lagi nanti.
 Terjadi kesalahan. Coba lagi.
@@ -1985,9 +2071,11 @@ Terjemahkan Otomatis (pratinjau)
 Terjual/Kuota
 Terkirim
 Terlalu banyak permintaan. Coba lagi dalam satu menit.
+Terlaris
 Termahal
 Termasuk
 Termasuk asuransi perjalanan
+Termasuk pajak
 Termasuk sarapan
 Termurah
 Terpercaya
@@ -2011,8 +2099,8 @@ Tidak ada hasil untuk pencarian Anda.
 Tidak ada hotel ditemukan.
 Tidak ada jadwal ditemukan.
 Tidak ada jadwal ferry ditemukan untuk rute/tanggal ini.
+Tidak ada jadwal ferry ditemukan untuk rute/tanggal ini. Coba rute atau tanggal lain (Batam → Singapore tersedia).
 Tidak ada jadwal ferry untuk rute/tanggal ini.
-Tidak ada jadwal kapal ditemukan untuk rute/tanggal ini. Coba tanggal lain.
 Tidak ada jadwal kapal untuk rute/tanggal ini.
 Tidak ada jadwal kereta ditemukan untuk rute/tanggal ini.
 Tidak ada mobil.
@@ -2023,6 +2111,7 @@ Tidak ada taskId. Ulangi booking.
 Tidak ada tiket ditemukan.
 Tidak ada tour ditemukan
 Tidak ada transfer ditemukan.
+Tidak bisa refund
 Tidak dapat menghapus akun sendiri.
 Tidak dapat menghapus superadmin terakhir.
 Tidak dapat menurunkan peran akun sendiri.
@@ -2033,13 +2122,15 @@ Tier Threshold (Jumlah Booking)
 Tier maksimum tercapai!
 Tiket
 Tiket Lain di
-Tiket Pesawat (Tiket.com-style)
+Tiket Pesawat
 Tiket Tempat Wisata
 Tiket Tidak Ditemukan
 Tiket kereta pilihan — booking instan, harga terbaik.
 Tiket pesawat pilihan — booking instan, harga terbaik.
 Tiket tidak ditemukan
 Tim
+Tim & Dukungan
+Tim dukungan pelanggan melayani pemesanan, perubahan, dan refund melalui WhatsApp, telepon, dan email pada jam operasional yang tertera di footer.
 Tim support siap membantu booking Anda.
 Timeout: server WA tidak menjawab dalam 15 detik. Cek URL server lalu Refresh.
 Tipe
@@ -2057,9 +2148,8 @@ Tipe item
 Tips, panduan, dan cerita perjalanan
 Titik Kumpul
 Titik kumpul
-Toggle
+Toggle Draft/Publish
 Toggle Sidebar
-Toggle status?
 Toilet
 Token Akun WUZAPI
 Token Google tidak valid atau email tidak terverifikasi
@@ -2072,7 +2162,6 @@ Tolak pengajuan refund ini?
 Tolak topup ini?
 Top 10 Produk
 Top Referrer
-Top experiences
 Top stays
 Top stays in
 Topup
@@ -2090,6 +2179,7 @@ Total Booking
 Total HPP
 Total Harga
 Total Pendapatan
+Total Pendapatan (Confirmed+Paid)
 Total Pengeluaran
 Total Referral
 Total Reward
@@ -2097,6 +2187,7 @@ Total Transaksi
 Total peserta
 Total setelah diskon
 Total tamu & kamar
+Total tervalidasi
 Total:
 Tour
 Tour Aktif
@@ -2107,15 +2198,16 @@ Tour berhasil diperbarui
 Tour berhasil ditambahkan
 Tour dan harga wajib diisi.
 Tour dan harga wajib diisi. Tour yang sudah ada harganya tidak bisa ditambah lagi — edit yang sudah ada.
+Tour nonaktif
 Tour sudah memiliki harga reseller. Edit yang sudah ada.
 Tour tidak ditemukan
 Tour tidak ditemukan.
 Tour, Hotel, Pesawat, Semua Fokus
 TourAndTravel — paket tour, hotel, tiket pesawat, dan aktivitas wisata terbaik dengan harga transparan.
-Tracking
 Tracking Booking
 Transfer
 Transfer Bandara
+Transfer Bandara & Antar Jemput
 Transfer Bank
 Transfer Lain
 Transfer Tidak Ditemukan
@@ -2125,8 +2217,7 @@ Transmisi
 Transport AC
 TravelPoints
 TravelPoints Saya
-Tren Pendapatan
-Trip
+Tren Pendapatan (Confirmed+Paid)
 Triple (1 kamar 3 org)
 Tujuan:
 Tukar
@@ -2141,9 +2232,11 @@ Tutup
 Twin
 Twin (1 kamar 2 org)
 URL
+USD — US Dollar
 Ubah
 Ubah Booking
 Ubah Status
+Ubah Status Booking
 Ubah angka ambang/persen, klik Simpan. Poin terbit otomatis saat booking lunas (paid/confirmed) — tidak perlu input manual.
 Ubah status booking ini? Customer akan menerima notifikasi.
 Ubah teks dalam 1 bahasa (lihat Bahasa Konten), klik pratinjau untuk cek hasil, lalu Update — kolom yang masih kosong otomatis diterjemahkan AI saat disimpan.
@@ -2192,7 +2285,6 @@ Varian
 Vertikal
 Vertikal Teratas
 Virtual Account
-Visa
 Visa / Mastercard / Amex. 3DS bila perlu.
 WA, Chat, Email, Mata Uang, Hotel/Flight API (Bab 8, hati-hati).
 WUZAPI Server
@@ -2212,9 +2304,11 @@ Widget tidak dirender sampai Property ID diisi.
 Wishlist
 Wishlist Saya
 Ya
+Ya, lanjutkan
 Yakin ingin memutuskan koneksi WhatsApp?
 Yakin ingin menghapus akun ini?
 Yakin ingin menghapus tour ini?
+Yakin ingin menghapus?
 Yang berubah saat fokus diganti
 Your World of Joy
 add-on gagal: 
@@ -2237,6 +2331,7 @@ breadcrumb
 bulan
 cc/pagename tidak valid
 chat tersimpan muncul %s; buka web — ikon chat melayang harus ada. Email resent sukses balik dengan %s.
+dan
 dan tiba pukul
 dari
 dari pendapatan
@@ -2265,12 +2360,12 @@ harga bervariasi per tanggal
 harga mulai
 hari
 hotel
-hotel ditemukan
 hotel_id tidak valid
 item
 jadwal
 jadwal ditemukan
 jam sejak booking pertama
+kapal PELNI
 karyawan baru bisa kerja tanpa bisa utak-atik gaji/pengaturan; yang keluar langsung dikunci.
 ke TravelPoints
 ke rekening berikut:
@@ -2303,10 +2398,11 @@ orang
 org
 pagename/cc Booking.com tidak valid
 pakai untuk lacak / konfirmasi WA
-paket
+paket tour
 paket tour tersedia
 pax
 pcs
+pelanggan
 pending/sukses/batal
 penerbangan
 penumpang
@@ -2330,9 +2426,7 @@ semua akses
 sent/failed
 setelah tambah pengeluaran, tulisan hijau %s muncul dan baris baru tampil di tabel. Setelah isi COGS, angka laba di Accounting berubah.
 setiap booking lunas/batal, HP kamu bunyi WA otomatis.
-ships
 slot
-stays
 tahu berapa transaksi + omzet masuk periode ini, vertikal mana paling laris, dan unduh datanya.
 tahu laba bersih = %s. Tanpa COGS + pengeluaran, omzet terlihat besar padahal belum dikurangi modal.
 tahu sekilas: berapa booking, pending berapa, omzet, laba bersih, tur aktif.

@@ -1,5 +1,6 @@
 ) + (rooms > 1 ?    [/assets/js/klook.js]
 + I18N.t(    [/assets/js/klook.js]
++ cfg0.symbol +    [/assets/js/currency.js]
 + escapeHtml(text) +    [/assets/js/script.js]
 + rooms +    [/assets/js/klook.js]
 <div class=    [/assets/js/script.js]

@@ -718,6 +718,26 @@ function formatNumber($n) {
 }
 
 /**
+ * Durasi locale-aware: sumber "7j 30m" (jam/menit) dari data/API penyedia.
+ * id: "7j 30m" — en: "7h 30m" — zh: "7小时30分". Format lain dikembalikan apa adanya.
+ */
+function formatDuration($duration) {
+    $duration = trim((string)$duration);
+    if ($duration === '') return '';
+    if (!preg_match('/^(\d+)\s*j\s*(\d+)\s*m$/i', $duration, $m)) return $duration;
+    $h = (int)$m[1];
+    $min = (int)$m[2];
+    switch (getCurrentLang()) {
+        case 'en':
+            return trim(($h ? $h . 'h' : '') . ($min ? ' ' . $min . 'm' : ''));
+        case 'zh':
+            return ($h ? $h . '小时' : '') . ($min ? $min . '分' : '');
+        default:
+            return $h . 'j ' . $min . 'm';
+    }
+}
+
+/**
  * Buat slug dari string
  */
 function buatSlug($string) {

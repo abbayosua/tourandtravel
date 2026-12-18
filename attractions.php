@@ -68,7 +68,7 @@ require_once 'includes/header-shared.php';
                     <div class="col-md-6 col-lg-4">
                         <div class="card tour-card-klook border-0 shadow-sm h-100">
                             <div class="position-relative overflow-hidden rounded-top" style="height: 180px;">
-                                <img src="<?= e($a['cover_image'] ?: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80' . urlencode($a['name'])) ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($a, 'name')) ?>">
+                                <img src="<?= e($a['cover_image'] ?: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=800&q=80') ?>" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($a, 'name')) ?>">
                                 <button class="btn btn-sm position-absolute top-0 end-0 m-1 like-btn wishlist-btn klook-wishlist-btn text-white <?= in_array((int)$a['id'], $attractionWishlistIds) ? 'text-danger' : '' ?>" style="margin-top: 38px !important; z-index:5;"
                                     onclick="return toggleWishlist(this, <?= (int)$a['id'] ?>, 'attraction', event)" title="<?= t('Simpan ke wishlist') ?>">
                                     <i class="bi bi-heart<?= in_array((int)$a['id'], $attractionWishlistIds) ? '-fill' : '' ?>"></i>
@@ -88,7 +88,7 @@ require_once 'includes/header-shared.php';
                             </div>
                             <div class="card-body p-3 d-flex flex-column">
                                 <h6 class="fw-semibold mb-1"><?= e(tContent($a, 'name')) ?></h6>
-                                <p class="small text-muted flex-grow-1 mb-2"><?= e(t($a['city'])) ?> · <?= e($a['duration'] ?? '') ?></p>
+                                <p class="small text-muted flex-grow-1 mb-2"><?= e(t($a['city'])) ?> · <?= e(!empty($a['duration']) ? t($a['duration']) : '') ?></p>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
                                     <div>
                                         <span class="fw-bold text-primary"><?= formatCurrencySpan($a['price'], $a['price_currency'] ?? 'IDR') ?></span>

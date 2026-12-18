@@ -370,6 +370,8 @@ $dynamicKeys = [
     ["Gross Profit", "Gross Profit"], ["Hapus Pengeluaran", "Delete Expense"],
     ["Operasional", "Operations"], ["Gaji", "Salaries"],
     ["Utilitas", "Utilities"], ["Lainnya", "Others"],
+    ["1 hari", "1 day"], ["1-2 jam", "1-2 hours"], ["2-3 jam", "2-3 hours"], ["3 jam", "3 hours"],
+    ["Eksekutif", "Executive"],
 ];
 $newDynamic = 0;
 foreach ($dynamicKeys as [$dk, $dv]) {

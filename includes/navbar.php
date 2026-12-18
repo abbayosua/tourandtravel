@@ -60,9 +60,9 @@ $navMenuItems = array_values(array_filter($voyageMenus, fn($m) => !empty($m['sho
         <div class="dropdown voyage-drop">
             <a class="voyage-icon nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="currencyDropdown" aria-label="<?= e(t('Mata Uang')) ?>"><i class="bi bi-currency-exchange"></i> <span id="currencyLabel"><?= e(getActiveCurrency()) ?></span></a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="currencyDropdown">
-                <li><a class="dropdown-item currency-btn" href="#" data-currency="IDR">IDR — Rupiah</a></li>
-                <li><a class="dropdown-item currency-btn" href="#" data-currency="SGD">SGD — Singapore Dollar</a></li>
-                <li><a class="dropdown-item currency-btn" href="#" data-currency="USD">USD — US Dollar</a></li>
+                <li><a class="dropdown-item currency-btn" href="#" data-currency="IDR"><?= t('IDR — Rupiah') ?></a></li>
+                <li><a class="dropdown-item currency-btn" href="#" data-currency="SGD"><?= t('SGD — Singapore Dollar') ?></a></li>
+                <li><a class="dropdown-item currency-btn" href="#" data-currency="USD"><?= t('USD — US Dollar') ?></a></li>
             </ul>
         </div>
         <div class="dropdown voyage-drop">

@@ -205,7 +205,7 @@ require_once 'includes/header-shared.php';
                             <h6 class="fw-semibold mb-3"><?= t('Detail Tiket') ?></h6>
                             <table class="table table-borderless mb-0 small">
                                 <tr><td class="text-muted ps-0"><?= t('Kereta') ?></td><td class="fw-semibold text-end"><?= e($booking['train_name']) ?> (<?= e($booking['train_code']) ?>)</td></tr>
-                                <tr><td class="text-muted ps-0"><?= t('Kelas') ?></td><td class="fw-semibold text-end"><?= e($booking['train_class']) ?></td></tr>
+                                <tr><td class="text-muted ps-0"><?= t('Kelas') ?></td><td class="fw-semibold text-end"><?= e(t($booking['train_class'])) ?></td></tr>
                                 <tr><td class="text-muted ps-0"><?= t('Rute') ?></td><td class="fw-semibold text-end"><?= e($booking['route_from']) ?> → <?= e($booking['route_to']) ?></td></tr>
                                 <tr><td class="text-muted ps-0"><?= t('Keberangkatan') ?></td><td class="fw-semibold text-end"><?= formatDate($booking['travel_date']) ?> <?= e($booking['departure_datetime']) ?></td></tr>
                                 <tr><td class="text-muted ps-0"><?= t('Penumpang') ?></td><td class="fw-semibold text-end">
@@ -331,7 +331,7 @@ require_once 'includes/header-shared.php';
                         <table class="table table-borderless small mb-0">
                             <tr><td class="text-muted ps-0"><?= t('Kereta') ?></td><td class="fw-semibold text-end"><?= e($sel['name']) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Kode') ?></td><td class="fw-semibold text-end"><?= e($sel['code']) ?></td></tr>
-                            <tr><td class="text-muted ps-0"><?= t('Kelas') ?></td><td class="fw-semibold text-end"><?= e(($sel['class'] ?? '') !== '' ? $sel['class'] : t('Kelas tidak disebutkan')) ?></td></tr>
+                            <tr><td class="text-muted ps-0"><?= t('Kelas') ?></td><td class="fw-semibold text-end"><?= e(($sel['class'] ?? '') !== '' ? t($sel['class']) : t('Kelas tidak disebutkan')) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Rute') ?></td><td class="fw-semibold text-end"><?= e($sel['from']) ?> → <?= e($sel['to']) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Tanggal') ?></td><td class="fw-semibold text-end"><?= formatDate($sel['date']) ?></td></tr>
                             <tr><td class="text-muted ps-0"><?= t('Jam') ?></td><td class="fw-semibold text-end"><?= e($sel['datetime']) ?></td></tr>

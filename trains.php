@@ -160,7 +160,7 @@ $tsShowTrip = false;
 $tsShowClass = true;
 $tsShowMulti = false;
 $tsShowCal = false;
-$tsTitleB = 'Kereta';
+$tsTitleB = t('Kereta');
 $tsSub = t('Pesan tiket kereta — booking instan, harga terbaik.');
 $tsProof = t('trains');
 $tsError = empty($trains) ? $keretaError : null;
@@ -208,7 +208,7 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                                 <select name="class" class="form-select form-select-sm mb-3 auto-filter-select">
                                     <option value=""><?= t('Semua Kelas') ?></option>
                                     <?php foreach ($classes as $v): ?>
-                                        <option value="<?= e($v) ?>" <?= $class === $v ? 'selected' : '' ?>><?= e($v) ?></option>
+                                        <option value="<?= e($v) ?>" <?= $class === $v ? 'selected' : '' ?>><?= e(t($v)) ?></option>
                                     <?php endforeach; ?>
                                 </select>
 
@@ -241,20 +241,20 @@ require __DIR__ . '/includes/homepage/transport-search.php';
                             <?php if (!empty($tr['is_kereta_api'])): ?>
                             <div class="position-relative overflow-hidden rounded-top d-flex align-items-center justify-content-center bg-light" style="height: 160px;">
                                 <i class="bi bi-train-front fs-1 text-primary"></i>
-                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e(($tr['class'] ?? '') !== '' ? $tr['class'] : t('Kelas tidak disebutkan')) ?></span>
+                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e(($tr['class'] ?? '') !== '' ? t($tr['class']) : t('Kelas tidak disebutkan')) ?></span>
                                 <?php if (!empty($tr['seat'])): ?><span class="badge bg-success position-absolute top-0 end-0 m-2 shadow-sm"><?= t('Sisa') ?> <?= (int)$tr['seat'] ?></span><?php endif; ?>
                             </div>
                             <?php else: ?>
                             <div class="position-relative overflow-hidden rounded-top" style="height: 160px;">
                                 <img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=640&q=80" class="w-100 h-100" style="object-fit: cover;" alt="<?= e(tContent($tr, 'name')) ?>">
-                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e(($tr['class'] ?? '') !== '' ? $tr['class'] : t('Kelas tidak disebutkan')) ?></span>
+                                <span class="badge bg-primary position-absolute top-0 start-0 m-2 shadow-sm"><?= e(($tr['class'] ?? '') !== '' ? t($tr['class']) : t('Kelas tidak disebutkan')) ?></span>
                             </div>
                             <?php endif; ?>
                             <div class="card-body p-3 d-flex flex-column">
-                                <h6 class="fw-semibold mb-1"><?= e($tr['name'] ?? $tr['train_name']) ?></h6>
+                                <h6 class="fw-semibold mb-1"><?= e(tContent($tr, 'name')) ?></h6>
                                 <p class="small text-muted flex-grow-1 mb-2">
                                     <i class="bi bi-geo-alt me-1"></i><?= e($tr['route_from']) ?> → <?= e($tr['route_to']) ?>
-                                    <br><i class="bi bi-clock me-1"></i><?= e(substr($tr['departure_time'], 0, 5)) ?> - <?= e(substr($tr['arrival_time'], 0, 5)) ?><?= (substr($tr['arrival_time'], 0, 5) < substr($tr['departure_time'], 0, 5)) ? ' <span class="badge bg-warning text-dark">+1</span>' : '' ?><?php if (!empty($tr['duration'])): ?> · <?= e($tr['duration']) ?><?php endif; ?>
+                                    <br><i class="bi bi-clock me-1"></i><?= e(substr($tr['departure_time'], 0, 5)) ?> - <?= e(substr($tr['arrival_time'], 0, 5)) ?><?= (substr($tr['arrival_time'], 0, 5) < substr($tr['departure_time'], 0, 5)) ? ' <span class="badge bg-warning text-dark">+1</span>' : '' ?><?php if (!empty($tr['duration'])): ?> · <?= e(formatDuration($tr['duration'])) ?><?php endif; ?>
                                 </p>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
                                     <div>

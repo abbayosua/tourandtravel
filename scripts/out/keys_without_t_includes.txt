@@ -1,7 +1,3 @@
 0 && blob.size    [/includes/components/pax-modal.php]
-4.9 • 2M+    [/includes/homepage/transport-search.php]
-IDR    [/includes/navbar.php]
-IDR (Rp)    [/includes/navbar.php]
 NOW() AND (stock_limit IS NULL OR sold_count    [/includes/flash-sales.php]
-SGD (S$)    [/includes/navbar.php]
-USD ($)    [/includes/navbar.php]
+QRIS    [/includes/footer-shared.php]

@@ -18,7 +18,7 @@ if (!$train) {
     exit;
 }
 
-$pageTitle = $train['name'];
+$pageTitle = tContent($train, 'name');
 
 $bookingError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['form_submitted'])) {
@@ -75,20 +75,20 @@ require_once 'includes/header-shared.php';
 <div class="container py-4">
     <?php renderBreadcrumb([
         ['label' => t('Kereta'), 'url' => 'trains.php'],
-        ['label' => $train['name'], 'url' => null],
+        ['label' => tContent($train, 'name'), 'url' => null],
     ]); ?>
 
     <div class="row">
         <div class="col-lg-8">
-            <img src="<?= BASE_URL ?>/assets/img/kai.jpeg" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="<?= e($train['name']) ?>">
+            <img src="<?= BASE_URL ?>/assets/img/kai.jpeg" class="w-100 rounded-4 shadow-sm mb-3" style="max-height: 350px; object-fit: cover;" alt="<?= e(tContent($train, 'name')) ?>">
 
-            <h1 class="h2 fw-bold"><?= e($train['name']) ?></h1>
+            <h1 class="h2 fw-bold"><?= e(tContent($train, 'name')) ?></h1>
             <div class="d-flex flex-wrap gap-3 mb-3">
-                <span class="badge bg-primary"><?= e($train['class']) ?></span>
+                <span class="badge bg-primary"><?= e(t($train['class'])) ?></span>
                 <span class="text-muted"><i class="bi bi-geo-alt me-1"></i><?= e($train['route_from']) ?> → <?= e($train['route_to']) ?></span>
-                <span class="text-muted"><i class="bi bi-clock me-1"></i><?= substr($train['departure_time'], 0, 5) ?> - <?= substr($train['arrival_time'], 0, 5) ?> (<?= e($train['duration']) ?>)</span>
+                <span class="text-muted"><i class="bi bi-clock me-1"></i><?= substr($train['departure_time'], 0, 5) ?> - <?= substr($train['arrival_time'], 0, 5) ?> (<?= e(formatDuration($train['duration'])) ?>)</span>
             </div>
-            <p class="lead"><?= t('Nikmati perjalanan') ?> <?= e($train['route_from']) ?> <?= t('menuju') ?> <?= e($train['route_to']) ?> <?= t('dengan') ?> <?= e($train['name']) ?> <?= t('kelas') ?> <?= e($train['class']) ?>. <?= t('Jadwal keberangkatan pukul') ?> <?= substr($train['departure_time'], 0, 5) ?> <?= t('dan tiba pukul') ?> <?= substr($train['arrival_time'], 0, 5) ?> <?= t('dengan estimasi perjalanan') ?> <?= e($train['duration']) ?>.</p>
+            <p class="lead"><?= t('Nikmati perjalanan') ?> <?= e($train['route_from']) ?> <?= t('menuju') ?> <?= e($train['route_to']) ?> <?= t('dengan') ?> <?= e(tContent($train, 'name')) ?> <?= t('kelas') ?> <?= e(t($train['class'])) ?>. <?= t('Jadwal keberangkatan pukul') ?> <?= substr($train['departure_time'], 0, 5) ?> <?= t('dan tiba pukul') ?> <?= substr($train['arrival_time'], 0, 5) ?> <?= t('dengan estimasi perjalanan') ?> <?= e(formatDuration($train['duration'])) ?>.</p>
 
             <h6 class="fw-semibold"><?= t('Fasilitas') ?></h6>
             <div class="row g-2 mb-4">
@@ -105,7 +105,7 @@ require_once 'includes/header-shared.php';
                     <a href="train-detail.php?slug=<?= e($s['slug']) ?>" class="text-decoration-none">
                         <div class="card border-0 shadow-sm h-100">
                             <div class="card-body p-3">
-                                <h6 class="fw-semibold small mb-1 text-dark"><?= e($s['name']) ?></h6>
+                                <h6 class="fw-semibold small mb-1 text-dark"><?= e(tContent($s, 'name')) ?></h6>
                                 <small class="text-muted"><?= e($s['route_from']) ?> → <?= e($s['route_to']) ?></small>
                                 <div class="fw-bold text-primary small mt-1"><?= formatCurrencySpan($s['price'], $s['price_currency'] ?? 'IDR') ?></div>
                             </div>
